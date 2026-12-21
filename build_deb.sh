@@ -7,7 +7,7 @@ set -e
 
 # Package variables
 PKG_NAME="pardus-boot-analyzer"
-PKG_VERSION="1.2.1"
+PKG_VERSION="1.3.0"
 BUILD_DIR="build_pkg"
 
 echo "Creating clean build directories..."

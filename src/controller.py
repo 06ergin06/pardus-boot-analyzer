@@ -21,10 +21,11 @@ from src.pages.profiles import ProfilesPage
 
 
 from src.utils import (
-    STATUS_COLORS, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
+    FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
     SAFE_TO_DISABLE_SERVICES,
-    parse_blame_time, make_status_markup, _is_dark_theme, _config_data
+    parse_blame_time, make_status_markup, _config_data
 )
+from src import theme
 
 # --- Add Autostart Application Dialog ---
 class Controller:
@@ -60,11 +61,17 @@ class Controller:
             except Exception:
                 pass
 
-        # 1. Always load the base stylesheet (light + neutral tokens)
+        # 1. Load the fixed colour palette for the active light/dark scheme.
+        #    style.css only references these tokens, so they must exist first.
+        dark = theme.is_dark()
+        _load_file(os.path.join(base_dir, "ui",
+                                "tokens-dark.css" if dark else "tokens.css"))
+
+        # 2. Shared application stylesheet.
         _load_file(os.path.join(base_dir, "ui", "style.css"))
 
-        # 2. Layer dark overrides on top if a dark theme is active
-        if _is_dark_theme():
+        # 3. Optional dark-only finishing touches.
+        if dark:
             _load_file(os.path.join(base_dir, "ui", "style-dark.css"))
 
     def set_status(self, text):

@@ -8,7 +8,8 @@ import threading
 from src import locale_mgr
 from src.locale_mgr import tr
 from src.dialogs import ProfileCreatorDialog
-from src.utils import parse_blame_time, profile_service_labels, _config_data, GOOD, MUTED
+from src import theme
+from src.utils import parse_blame_time, profile_service_labels, _config_data
 
 class ProfilesPage:
     def __init__(self, controller):
@@ -78,9 +79,9 @@ class ProfilesPage:
                     lbl_item = Gtk.Label(xalign=0)
                     lbl_item.get_style_context().add_class("profile-desc")
                     if action == "enable":
-                        lbl_item.set_markup(f"<span foreground='{GOOD}'>✔</span>  {friendly_name}")
+                        lbl_item.set_markup(f"<span foreground='{theme.color('success')}'>✔</span>  {friendly_name}")
                     else:
-                        lbl_item.set_markup(f"<span foreground='{MUTED}'>✘</span>  {friendly_name}")
+                        lbl_item.set_markup(f"<span foreground='{theme.color('muted')}'>✘</span>  {friendly_name}")
                     vbox_checklist.pack_start(lbl_item, False, False, 0)
             
             card.pack_start(vbox_checklist, True, True, 0)
@@ -89,7 +90,7 @@ class ProfilesPage:
             savings = self._calculate_profile_savings(p_info)
             lbl_saving = Gtk.Label(xalign=0)
             if savings > 0.05:
-                lbl_saving.set_markup(f"{tr('tahmini_saving')}: <span foreground='{GOOD}' weight='bold'>~{savings:.1f}s</span>")
+                lbl_saving.set_markup(f"{tr('tahmini_saving')}: <span foreground='{theme.color('success')}' weight='bold'>~{savings:.1f}s</span>")
             else:
                 lbl_saving.get_style_context().add_class("dim-label")
                 lbl_saving.set_text(f"{tr('tahmini_saving')}: < 0.1s")

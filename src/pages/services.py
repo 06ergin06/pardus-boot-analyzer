@@ -3,11 +3,12 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib, Pango
 import threading
 
+from src import theme
 from src.locale_mgr import tr
 from src.service_db import get_description
 from src.utils import (
-    STATUS_COLORS, status_label, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
-    parse_blame_time, make_status_markup, GOOD, BAD, WARN, MUTED
+    status_label, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
+    parse_blame_time, make_status_markup
 )
 
 class ServicesPage:
@@ -205,7 +206,7 @@ class ServicesPage:
         v_boot_group.pack_start(self.btn_enable, False, False, 0)
         
         self.lbl_boot_state_status = Gtk.Label()
-        self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
+        self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>{tr('state_bilinmiyor')}</span>")
         v_boot_group.pack_start(self.lbl_boot_state_status, False, False, 0)
         
         # Separator
@@ -225,7 +226,7 @@ class ServicesPage:
         v_current_group.pack_start(self.btn_run, False, False, 0)
         
         self.lbl_current_state_status = Gtk.Label()
-        self.lbl_current_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
+        self.lbl_current_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>{tr('state_bilinmiyor')}</span>")
         v_current_group.pack_start(self.lbl_current_state_status, False, False, 0)
         
         # Separator
@@ -289,23 +290,35 @@ class ServicesPage:
         box.show_all()
         return box
 
-    def load_all(self, *args):
-        self.manager.clear_cache()
-        self._updating_widgets = True
-        self.liststore.clear()
-        self._all_data_map = {}
+    def _clear_detail_panel(self):
+        """Reset the detail card when nothing is selected."""
+        muted = theme.color('muted')
         self.detail_name.set_markup(f"<b>{tr('service_secilmedi')}</b>")
         self.detail_desc.set_text(tr("service_secilmedi_desc"))
         self.detail_suggestion.set_text("")
-        self.service_count_label.set_text("0 " + tr("service_count"))
-        self.set_status(tr("hizmetler_yukleniyor"))
+        self.lbl_boot_state_status.set_markup(
+            f"<span size='small' color='{muted}'>{tr('state_bilinmiyor')}</span>"
+        )
+        self.lbl_current_state_status.set_markup(
+            f"<span size='small' color='{muted}'>{tr('state_bilinmiyor')}</span>"
+        )
+        self.btn_enable.set_label(tr("boot_calistir"))
+        self.btn_run.set_label(tr("simdi_start"))
+        self.btn_mask.set_label(tr("maskele"))
         self.btn_enable.set_sensitive(False)
         self.btn_run.set_sensitive(False)
         self.btn_mask.set_sensitive(False)
         self.btn_log.set_sensitive(False)
         self.btn_dep.set_sensitive(False)
-        self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
-        self.lbl_current_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
+
+    def load_all(self, *args):
+        self.manager.clear_cache()
+        self._updating_widgets = True
+        self.liststore.clear()
+        self._all_data_map = {}
+        self._clear_detail_panel()
+        self.service_count_label.set_text("0 " + tr("service_count"))
+        self.set_status(tr("hizmetler_yukleniyor"))
         self._updating_widgets = False
         
         GLib.timeout_add(10, self._do_load)
@@ -469,20 +482,13 @@ class ServicesPage:
             
         r = self._get_selected_row()
         if r is None:
-            self.detail_name.set_markup(f"<b>{tr('service_secilmedi')}</b>")
-            self.detail_desc.set_text(tr("service_secilmedi_desc"))
-            self.detail_suggestion.set_text("")
-            self.btn_enable.set_sensitive(False)
-            self.btn_run.set_sensitive(False)
-            self.btn_mask.set_sensitive(False)
-            self.btn_log.set_sensitive(False)
-            self.btn_dep.set_sensitive(False)
+            self._clear_detail_panel()
             return
 
         name = r[0]
         d = self._all_data_map.get(name)
         active = d["active"] if d else r[7]
-        color = STATUS_COLORS.get(active, MUTED)
+        color = theme.status_color(active)
         
         self.detail_name.set_markup(
             f"<b>{name}</b>  \u2014  <span foreground='{color}'><b>{status_label(active)}</b></span>"
@@ -494,12 +500,12 @@ class ServicesPage:
         if suggestion:
             if service_type == "critical":
                 self.detail_suggestion.set_markup(
-                    f"<span foreground='{BAD}' weight='bold'>⚠ {tr('critical_service')}: </span>"
+                    f"<span foreground='{theme.color('danger')}' weight='bold'>⚠ {tr('critical_service')}: </span>"
                     f"<span>{suggestion}</span>"
                 )
             elif service_type == "suggestion":
                 self.detail_suggestion.set_markup(
-                    f"<span foreground='{GOOD}' weight='bold'>💡 {tr('user_onerisi')}: </span>"
+                    f"<span foreground='{theme.color('success')}' weight='bold'>💡 {tr('user_onerisi')}: </span>"
                     f"<span>{suggestion}</span>"
                 )
             else:
@@ -545,15 +551,15 @@ class ServicesPage:
         is_masked = sub == "masked" or enabled_state == "masked"
 
         if enabled_state == "static":
-            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>● <b>{tr('statik_sabit')}</b></span>")
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>● <b>{tr('statik_sabit')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         elif enabled_state == "indirect":
-            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>● <b>{tr('dolayli_indirekt')}</b></span>")
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>● <b>{tr('dolayli_indirekt')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         elif enabled_state == "masked":
-            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>🔒 <b>{tr('maskelenmis_kapali')}</b></span>")
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>🔒 <b>{tr('maskelenmis_kapali')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         else:
@@ -561,26 +567,26 @@ class ServicesPage:
                 self.btn_enable.set_label(tr("boot_calistirma"))
                 self.btn_enable.get_style_context().remove_class("success")
                 self.btn_enable.get_style_context().add_class("danger")
-                self.lbl_boot_state_status.set_markup(f"<span size='small' color='{GOOD}'>● <b>{tr('boot_calisacak')}</b></span>")
+                self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('success')}'>● <b>{tr('boot_calisacak')}</b></span>")
             else:
                 self.btn_enable.set_label(tr("boot_calistir"))
                 self.btn_enable.get_style_context().remove_class("danger")
                 self.btn_enable.get_style_context().add_class("success")
-                self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>○ <b>{tr('boot_calismayacak')}</b></span>")
+                self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>○ <b>{tr('boot_calismayacak')}</b></span>")
 
         if is_running:
             self.btn_run.set_label(tr("simdi_stop"))
             self.btn_run.get_style_context().remove_class("suggested-action")
             self.btn_run.get_style_context().add_class("danger")
-            self.lbl_current_state_status.set_markup(f"<span size='small' color='{GOOD}'>● <b>{tr('su_an_calisiyor')}</b></span>")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{theme.color('success')}'>● <b>{tr('su_an_calisiyor')}</b></span>")
         else:
             self.btn_run.set_label(tr("simdi_start"))
             self.btn_run.get_style_context().remove_class("danger")
             self.btn_run.get_style_context().add_class("suggested-action")
-            self.lbl_current_state_status.set_markup(f"<span size='small' color='{MUTED}'>○ <b>{tr('su_an_durduruldu')}</b></span>")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>○ <b>{tr('su_an_durduruldu')}</b></span>")
 
         if active_state in ("activating", "deactivating"):
-            self.lbl_current_state_status.set_markup(f"<span size='small' color='{WARN}'>⏳ <b>{tr('gecis_yapiyor')} ({active_state})</b></span>")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{theme.color('warning')}'>⏳ <b>{tr('gecis_yapiyor')} ({active_state})</b></span>")
             self.btn_run.set_sensitive(False)
 
         if is_masked:

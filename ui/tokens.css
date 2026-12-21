@@ -1,0 +1,35 @@
+/*
+ * Pardus Boot Analyzer — light colour tokens (Pardus 25 / adw-gtk3 palette).
+ *
+ * Self-contained values: no @theme_* reference, so the look is identical on
+ * every desktop and even when no GTK theme package is installed.  Mirrors
+ * LIGHT in src/theme.py; loaded before style.css.
+ */
+
+@define-color pardus_bg #fafafb;
+@define-color pardus_header_bg #ebebed;
+@define-color pardus_header_button_bg #d9d9da;
+@define-color pardus_sidebar_bg #f2f2f5;
+@define-color pardus_sidebar_selected #cfddf2;
+@define-color pardus_surface #ffffff;
+@define-color pardus_surface_alt #f2f2f5;
+@define-color pardus_control_bg #e6e6e7;
+@define-color pardus_control_border #d4d4d6;
+@define-color pardus_control_hover #d9d9da;
+@define-color pardus_tree_header_bg #fafafb;
+@define-color pardus_border #e6e6e7;
+@define-color pardus_border_strong #cfcfd1;
+@define-color pardus_fg #323233;
+@define-color pardus_fg_dim #6f6f70;
+@define-color pardus_fg_faint #878787;
+@define-color pardus_accent #3584e4;
+@define-color pardus_accent_hover #4990e7;
+@define-color pardus_accent_fg #ffffff;
+@define-color pardus_suggested_bg #4990e7;
+@define-color pardus_suggested_hover #3584e4;
+@define-color pardus_selection #3584e4;
+@define-color pardus_selection_fg #ffffff;
+@define-color pardus_muted #6c757d;
+@define-color pardus_success #198754;
+@define-color pardus_danger #c01c28;
+@define-color pardus_warning #9a5b00;

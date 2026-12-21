@@ -1,128 +1,153 @@
 /*
- * Pardus Boot Analyzer — Native GNOME Style
+ * Pardus Boot Analyzer — fixed Pardus 25 / GNOME look on every desktop.
  *
- * Philosophy:
- *  - Let Adwaita render almost everything natively
- *  - Only override what absolutely must differ (page padding, cards, lists)
- *  - Use GTK's own .navigation-sidebar, .view, .background, .dim-label classes
- *  - No hardcoded colors: the accent is the one the user picked
- *  - em-based font sizes so accessibility / text-scaling works correctly
- *
- * Compatible: Adwaita, Adwaita:dark, Breeze-GTK, Yaru, Arc, any GTK3 theme
+ * The app forces an Adwaita base and draws all colours from
+ * ui/tokens.css / ui/tokens-dark.css (mirrored in src/theme.py).  No
+ * @theme_* variables are referenced, so the palette is identical on GNOME,
+ * KDE, XFCE, Hyprland or with any GTK theme installed.
  */
 
-@define-color borders alpha(@theme_fg_color, 0.12);
-@define-color card_surface @theme_base_color;
-/* adw-gtk3 defines error_color as white, so it cannot be used for text */
-@define-color danger_text #c01c28;
-
-
 /* ═══════════════════════════════════════════════════════════
-   WINDOW
+   WINDOW / HEADER BAR
    ═══════════════════════════════════════════════════════════ */
-window {
-    background-color: @theme_bg_color;
+window,
+window.background {
+    background-color: @pardus_bg;
+    color: @pardus_fg;
+}
+
+headerbar {
+    background-image: none;
+    background-color: @pardus_header_bg;
+    border: none;
+    border-bottom: 1px solid @pardus_border;
+    box-shadow: none;
+    color: @pardus_fg;
+    min-height: 46px;
+}
+
+headerbar:backdrop {
+    background-color: @pardus_header_bg;
+}
+
+headerbar .title,
+.app-name {
+    color: @pardus_fg;
+    font-weight: 700;
+}
+
+headerbar button {
+    background-image: none;
+    background-color: @pardus_header_button_bg;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    box-shadow: none;
+    color: @pardus_fg;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 2px 8px;
+}
+
+headerbar button:hover {
+    background-color: @pardus_border_strong;
+}
+
+headerbar button:active,
+headerbar button:checked {
+    background-color: @pardus_border_strong;
+}
+
+headerbar button:disabled {
+    opacity: 0.5;
+}
+
+headerbar button.titlebutton.close:hover {
+    background-color: @pardus_danger;
+    color: @pardus_accent_fg;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
    SIDEBAR
-   Adwaita provides .navigation-sidebar on the ListBox itself.
-   We only add the outer container background + border.
    ═══════════════════════════════════════════════════════════ */
 .sidebar {
-    background-color: @sidebar_background_color;
-    border-right: 1px solid @borders;
+    background-color: @pardus_sidebar_bg;
+    border-right: 1px solid @pardus_border;
     min-width: 210px;
 }
 
-/* Fallback if theme doesn't define @sidebar_background_color */
-@define-color sidebar_background_color shade(@theme_bg_color, 0.97);
-
-/* App name next to the logo in the header bar */
-.app-name {
-    font-weight: 700;
-}
-
-/*
- * .navigation-sidebar is the native GTK class used by Nautilus, GNOME Settings, etc.
- * Adwaita handles hover, selection, focus automatically — we do NOT override those.
- * We only ensure the background is transparent so the outer .sidebar color shows.
- */
 .navigation-sidebar {
     background-color: transparent;
     border: none;
     padding: 8px 4px;
 }
 
-/* Same shape and accent tint as Pardus Greeter */
 .navigation-sidebar > row {
     border-radius: 8px;
     margin: 2px 4px;
 }
 
+.navigation-sidebar > row:hover {
+    background-color: alpha(@pardus_fg, 0.05);
+}
+
 .navigation-sidebar > row:selected {
-    background-color: alpha(@theme_selected_bg_color, 0.18);
-    color: @theme_fg_color;
+    background-color: @pardus_sidebar_selected;
+    color: @pardus_fg;
 }
 
 .navigation-sidebar > row image {
-    color: @theme_fg_color;
+    color: @pardus_fg;
     opacity: 0.75;
 }
 
 .navigation-sidebar > row:selected image,
 .navigation-sidebar > row:focus:selected image {
-    color: @theme_selected_bg_color;
+    color: @pardus_accent;
     opacity: 1;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
-   HEADER BAR
-   ═══════════════════════════════════════════════════════════ */
-headerbar {
-    /* Let the theme handle everything — just ensure consistent height */
-    min-height: 46px;
-}
-
-headerbar button.flat {
-    border-radius: 6px;
-}
-
-
-/* ═══════════════════════════════════════════════════════════
-   CONTENT AREA — page-level padding
-   Applied per-page via a wrapper box with class .page-content
+   CONTENT AREA / PAGE HEADERS
    ═══════════════════════════════════════════════════════════ */
 .page-content {
     padding: 24px;
 }
 
-/* Page title (h1 equivalent) */
 .page-title {
     font-size: 1.3em;
     font-weight: 700;
-    color: @theme_fg_color;
+    color: @pardus_fg;
     margin-bottom: 2px;
 }
 
 .page-subtitle {
     font-size: 0.88em;
-    color: mix(@theme_fg_color, @theme_bg_color, 0.5);
+    color: @pardus_fg_dim;
     margin-bottom: 18px;
+}
+
+.content-title {
+    font-size: 1.5em;
+    font-weight: 700;
+    color: @pardus_fg;
+    margin-bottom: 4px;
+}
+
+.content-subtitle {
+    font-size: 0.95em;
+    color: @pardus_fg_dim;
+    margin-bottom: 8px;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
-   CARDS  — GNOME Preferences Group style
-   Use .card for any bordered content group.
-   Adwaita gives .card a native look automatically in GTK4;
-   in GTK3 we replicate it with @theme_base_color + border.
+   CARDS
    ═══════════════════════════════════════════════════════════ */
 .card {
-    background-color: @card_surface;
-    border: 1px solid @borders;
+    background-color: @pardus_surface;
+    border: 1px solid @pardus_border;
     border-radius: 12px;
     box-shadow: none;
     padding: 18px;
@@ -131,13 +156,12 @@ headerbar button.flat {
 .card-title {
     font-size: 1.05em;
     font-weight: 700;
-    color: @theme_fg_color;
+    color: @pardus_fg;
     margin-bottom: 8px;
 }
 
-/* Frame-style grouping (lighter alternative to card) */
 .group-frame {
-    border: 1px solid @borders;
+    border: 1px solid @pardus_border;
     border-radius: 12px;
 }
 
@@ -148,7 +172,7 @@ headerbar button.flat {
 .boot-time-value {
     font-size: 3.2em;
     font-weight: 700;
-    color: @theme_fg_color;
+    color: @pardus_fg;
 }
 
 .phase-value {
@@ -158,25 +182,28 @@ headerbar button.flat {
 
 .blame-row {
     padding: 10px 0;
-    border-top: 1px solid @borders;
+    border-top: 1px solid @pardus_border;
 }
 
-/* Service name that opens the service; lines up with the text below it */
 button.flat.service-link {
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
     padding: 0;
     min-height: 0;
+    color: @pardus_fg;
     font-weight: 700;
 }
 
 button.flat.service-link:hover {
-    background: none;
-    color: @theme_selected_bg_color;
+    background: transparent;
+    color: @pardus_accent;
 }
 
-/* Badge on slow services */
 .badge-slow {
-    background-color: alpha(@theme_fg_color, 0.10);
-    color: @theme_fg_color;
+    background-color: alpha(@pardus_fg, 0.10);
+    color: @pardus_fg;
     font-size: 0.93em;
     font-weight: 600;
     padding: 3px 8px;
@@ -185,18 +212,18 @@ button.flat.service-link:hover {
 
 
 /* ═══════════════════════════════════════════════════════════
-   BOXED LIST  (autostart apps, custom profiles, restore points)
+   BOXED LIST (autostart apps, custom profiles, restore points)
    ═══════════════════════════════════════════════════════════ */
 .boxed-list {
-    background-color: @card_surface;
-    border: 1px solid @borders;
+    background-color: @pardus_surface;
+    border: 1px solid @pardus_border;
     border-radius: 12px;
 }
 
 .boxed-list > row {
     background-color: transparent;
     padding: 10px 14px;
-    border-bottom: 1px solid @borders;
+    border-bottom: 1px solid @pardus_border;
 }
 
 .boxed-list > row:last-child {
@@ -212,85 +239,229 @@ button.flat.service-link:hover {
    PROFILE CARDS
    ═══════════════════════════════════════════════════════════ */
 .profile-card {
-    background-color: @card_surface;
-    border: 1px solid @borders;
+    background-color: @pardus_surface;
+    border: 1px solid @pardus_border;
     border-radius: 12px;
     padding: 16px;
     transition: border-color 120ms ease-in-out;
 }
 
 .profile-card:hover {
-    border-color: shade(@borders, 0.85);
+    border-color: @pardus_border_strong;
 }
 
 .profile-icon {
     min-width: 36px;
     min-height: 36px;
     border-radius: 8px;
-    background-color: alpha(@theme_fg_color, 0.08);
+    background-color: alpha(@pardus_fg, 0.08);
 }
 
 .profile-title {
     font-size: 1.05em;
     font-weight: 700;
-    color: @theme_fg_color;
+    color: @pardus_fg;
 }
 
 .profile-desc {
+    color: @pardus_fg_dim;
     font-size: 0.85em;
-    opacity: 0.65;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
-   BUTTONS — semantic overrides to neutralize Adwaita coloring
-   We keep the semantic class names for a11y but visually reset
-   the aggressive blue/red that Adwaita applies.
+   BUTTONS
    ═══════════════════════════════════════════════════════════ */
+button {
+    background-image: none;
+    background-color: @pardus_control_bg;
+    border: 1px solid @pardus_control_border;
+    border-radius: 6px;
+    box-shadow: none;
+    color: @pardus_fg;
+    min-height: 30px;
+    padding: 4px 12px;
+}
+
+button:hover {
+    background-color: @pardus_control_hover;
+}
+
+button:active,
+button:checked {
+    background-color: @pardus_border_strong;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
 
 button.flat {
     background: transparent;
     background-image: none;
-    border: none;
+    border-color: transparent;
     box-shadow: none;
     padding: 4px 8px;
 }
 
 button.flat:hover {
-    background-color: alpha(@theme_fg_color, 0.08);
+    background-color: alpha(@pardus_fg, 0.08);
 }
 
-/* Stops, masks or disables a service */
+button.suggested-action {
+    background-image: none;
+    background-color: @pardus_suggested_bg;
+    border-color: @pardus_suggested_bg;
+    box-shadow: none;
+    color: @pardus_accent_fg;
+    font-weight: 700;
+}
+
+button.suggested-action:hover {
+    background-color: @pardus_suggested_hover;
+    border-color: @pardus_suggested_hover;
+}
+
 button.danger:not(:disabled) {
-    color: @danger_text;
+    color: @pardus_danger;
+}
+
+button.success:not(:disabled) {
+    color: @pardus_success;
+}
+
+button.warning:not(:disabled) {
+    color: @pardus_warning;
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   ENTRIES / SEARCH / SPIN BUTTONS / COMBO BOXES
+   ═══════════════════════════════════════════════════════════ */
+entry {
+    background-image: none;
+    background-color: @pardus_control_bg;
+    border: 1px solid @pardus_control_border;
+    border-radius: 6px;
+    box-shadow: none;
+    color: @pardus_fg;
+    min-height: 30px;
+    padding: 5px 10px;
+}
+
+entry:focus {
+    border-color: @pardus_accent;
+    box-shadow: 0 0 0 2px alpha(@pardus_accent, 0.22);
+}
+
+entry.search {
+    padding: 5px 10px;
+}
+
+entry selection {
+    background-color: @pardus_selection;
+    color: @pardus_selection_fg;
+}
+
+combobox button {
+    background-image: none;
+    background-color: @pardus_control_bg;
+    border: 1px solid @pardus_control_border;
+    border-radius: 6px;
+    box-shadow: none;
+    color: @pardus_fg;
+    min-height: 30px;
+    padding: 4px 10px;
+}
+
+combobox button:hover {
+    background-color: @pardus_control_hover;
+}
+
+combobox arrow {
+    color: @pardus_fg;
+    min-width: 14px;
+    min-height: 14px;
+}
+
+spinbutton {
+    background-image: none;
+    background-color: @pardus_control_bg;
+    border: 1px solid @pardus_control_border;
+    border-radius: 6px;
+    box-shadow: none;
+    color: @pardus_fg;
+}
+
+spinbutton entry {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+spinbutton button {
+    background-color: transparent;
+    border: none;
+    min-height: 22px;
+    min-width: 22px;
+    padding: 0 4px;
+}
+
+spinbutton button:hover {
+    background-color: @pardus_control_hover;
+}
+
+menu,
+popover {
+    background-color: @pardus_surface;
+    border: 1px solid @pardus_border;
+    border-radius: 8px;
+    box-shadow: none;
+    color: @pardus_fg;
+}
+
+menu menuitem,
+popover modelbutton {
+    color: @pardus_fg;
+    padding: 5px 10px;
+}
+
+menu menuitem:hover,
+popover modelbutton:hover {
+    background-color: @pardus_selection;
+    color: @pardus_selection_fg;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
    TREEVIEW (Services list)
-   Let the theme handle row height, colors, selection.
-   We only ensure header looks consistent.
    ═══════════════════════════════════════════════════════════ */
 treeview.view {
-    background-color: @card_surface;
+    background-color: @pardus_surface;
+    color: @pardus_fg;
     -GtkTreeView-vertical-separator: 10;
-    /* No font-size — inherit system default */
 }
 
 treeview.view:selected {
-    background-color: @theme_selected_bg_color;
-    color: @theme_selected_fg_color;
+    background-color: @pardus_selection;
+    color: @pardus_selection_fg;
 }
 
 treeview.view header button {
+    background-image: none;
+    background-color: @pardus_tree_header_bg;
+    border: none;
+    border-bottom: 1px solid @pardus_border;
+    border-radius: 0;
+    box-shadow: none;
     font-weight: 600;
     font-size: 0.88em;
-    color: mix(@theme_fg_color, @theme_bg_color, 0.35);
-    border-bottom: 1px solid @borders;
+    color: @pardus_fg_dim;
     padding: 5px 8px;
-    background-color: @theme_bg_color;
-    background-image: none;
-    box-shadow: none;
+}
+
+treeview.view header button:hover {
+    background-color: @pardus_control_hover;
 }
 
 
@@ -298,31 +469,31 @@ treeview.view header button {
    DETAIL / INFO PANELS
    ═══════════════════════════════════════════════════════════ */
 .detail-panel {
-    background-color: shade(@theme_bg_color, 0.97);
-    border-top: 1px solid @borders;
+    background-color: @pardus_surface_alt;
+    border-top: 1px solid @pardus_border;
     padding: 10px 16px;
 }
 
 .detail-name {
     font-size: 0.93em;
     font-weight: 700;
-    color: @theme_fg_color;
+    color: @pardus_fg;
 }
 
 .detail-desc {
+    color: @pardus_fg_dim;
     font-size: 0.87em;
-    opacity: 0.65;
 }
 
 .detail-tip {
+    color: @pardus_fg_faint;
     font-size: 0.84em;
-    opacity: 0.55;
     font-style: italic;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
-   AUTH DIALOG
+   DIALOGS / MISC UTILITIES
    ═══════════════════════════════════════════════════════════ */
 .auth-head {
     font-size: 1.1em;
@@ -330,72 +501,31 @@ treeview.view header button {
 }
 
 .auth-sub {
-    font-size: 0.88em;
-    opacity: 0.7;
-}
-
-.error-text {
-    color: @danger_text;
+    color: @pardus_fg_dim;
     font-size: 0.88em;
 }
 
-
-/* ═══════════════════════════════════════════════════════════
-   SEARCH ENTRY  (consistent look across themes)
-   ═══════════════════════════════════════════════════════════ */
-searchentry {
-    border-radius: 6px;
-    border: 1px solid @borders;
-    background-color: @theme_base_color;
-    color: @theme_text_color;
-    padding: 5px 10px;
-}
-
-searchentry:focus {
-    border-color: @theme_selected_bg_color;
-    box-shadow: 0 0 0 2px alpha(@theme_selected_bg_color, 0.2);
-}
-
-
-/* ═══════════════════════════════════════════════════════════
-   MISC UTILITIES  (keep these — used across pages)
-   ═══════════════════════════════════════════════════════════ */
-
-/* dim-label is a standard GTK class — just ensure it's available */
 .dim-label {
-    opacity: 0.7;
+    color: @pardus_fg_dim;
+    opacity: 1;
 }
 
 .success-text {
-    color: @success_color;
+    color: @pardus_success;
 }
 
 .warning-text {
-    color: @warning_color;
+    color: @pardus_warning;
 }
 
 .error-text {
-    color: @danger_text;
+    color: @pardus_danger;
+    font-size: 0.88em;
 }
 
-/* status label at sidebar bottom — inherits dim-label */
 .status-label {
+    color: @pardus_fg_faint;
     font-size: 0.82em;
-    opacity: 0.55;
-}
-
-/* content-title / content-subtitle used on older page headers */
-.content-title {
-    font-size: 1.5em;
-    font-weight: 700;
-    color: @theme_fg_color;
-    margin-bottom: 4px;
-}
-
-.content-subtitle {
-    font-size: 0.95em;
-    opacity: 0.7;
-    margin-bottom: 8px;
 }
 
 .sidebar-item-label {

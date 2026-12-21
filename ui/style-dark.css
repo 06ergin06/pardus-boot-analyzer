@@ -1,27 +1,4 @@
 /*
- * Pardus Boot Analyzer — Dark Mode Overrides
- * Loaded on top of style.css only when a dark theme is active.
- * Most dark adaptation is automatic via @theme_* tokens.
+ * Dark variant is handled completely by ui/tokens-dark.css + ui/style.css.
+ * Kept as a placeholder for future dark-only tweaks.
  */
-@define-color danger_text #ff7b7b;
-
-/* In dark, cards sit above the window: lighter than the background, not darker */
-.card,
-.profile-card,
-.boxed-list,
-treeview.view:not(:selected) {
-    background-color: mix(@theme_bg_color, @theme_fg_color, 0.06);
-}
-
-treeview.view header button {
-    background-color: mix(@theme_bg_color, @theme_fg_color, 0.03);
-}
-
-button.danger:not(:disabled),
-.error-text {
-    color: @danger_text;
-}
-
-searchentry {
-    background-color: shade(@theme_base_color, 1.05);
-}
