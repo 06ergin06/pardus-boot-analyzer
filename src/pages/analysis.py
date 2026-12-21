@@ -4,10 +4,11 @@ from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 import threading
 import cairo
 import datetime
+import math
 import re
 
 from src.locale_mgr import tr
-from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES
+from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES, PHASE_COLORS, GOOD, MUTED
 from src.service_db import get_description
 try:
     from gi.repository import Pango
@@ -39,56 +40,48 @@ class AnalysisPage:
         lbl_sub.get_style_context().add_class("content-subtitle")
         box.pack_start(lbl_sub, False, False, 0)
         
-        h_split = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
-        box.pack_start(h_split, True, True, 0)
-        
-        vbox_left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        vbox_left.set_size_request(340, -1)
-        h_split.pack_start(vbox_left, False, False, 0)
-        
-        # Left Card 1 - Boot Time
-        self.card_boot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        # Boot time: total plus one bar split into the boot phases
+        self.card_boot = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=32)
         self.card_boot.get_style_context().add_class("card")
-        vbox_left.pack_start(self.card_boot, False, False, 0)
+        box.pack_start(self.card_boot, False, False, 0)
         
-        lbl_boot_title = Gtk.Label(xalign=0)
-        lbl_boot_title.set_text(tr("boot_suresi_ozeti"))
-        lbl_boot_title.get_style_context().add_class("card-title")
-        self.card_boot.pack_start(lbl_boot_title, False, False, 0)
+        vbox_total = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        vbox_total.set_valign(Gtk.Align.CENTER)
+        self.card_boot.pack_start(vbox_total, False, False, 0)
         
-        vbox_circle = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        vbox_circle.set_size_request(160, 160)
-        vbox_circle.get_style_context().add_class("boot-circle-container")
-        vbox_circle.set_valign(Gtk.Align.CENTER)
-        vbox_circle.set_halign(Gtk.Align.CENTER)
-        
-        vbox_inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        vbox_inner.set_valign(Gtk.Align.CENTER)
-        vbox_inner.set_halign(Gtk.Align.CENTER)
-        vbox_circle.pack_start(vbox_inner, True, False, 0)
-        
-        self.lbl_boot_val = Gtk.Label()
+        self.lbl_boot_val = Gtk.Label(xalign=0)
         self.lbl_boot_val.get_style_context().add_class("boot-time-value")
         self.lbl_boot_val.set_text("--")
-        self.lbl_boot_val.set_justify(Gtk.Justification.CENTER)
-        vbox_inner.pack_start(self.lbl_boot_val, False, False, 0)
+        vbox_total.pack_start(self.lbl_boot_val, False, False, 0)
         
-        lbl_circle_sub = Gtk.Label()
-        lbl_circle_sub.get_style_context().add_class("boot-time-label")
-        lbl_circle_sub.set_text(tr("toplam_boot"))
-        lbl_circle_sub.set_justify(Gtk.Justification.CENTER)
-        vbox_inner.pack_start(lbl_circle_sub, False, False, 0)
+        lbl_total = Gtk.Label(xalign=0)
+        lbl_total.get_style_context().add_class("dim-label")
+        lbl_total.set_text(tr("toplam_boot"))
+        vbox_total.pack_start(lbl_total, False, False, 0)
         
-        self.card_boot.pack_start(vbox_circle, False, False, 8)
+        vbox_phases = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        vbox_phases.set_valign(Gtk.Align.CENTER)
+        self.card_boot.pack_start(vbox_phases, True, True, 0)
         
-        self.breakdown_grid = Gtk.Grid(column_spacing=18, row_spacing=6)
-        self.breakdown_grid.set_halign(Gtk.Align.CENTER)
-        self.card_boot.pack_start(self.breakdown_grid, False, False, 4)
+        self._phases = []
+        self.phase_bar = Gtk.DrawingArea()
+        self.phase_bar.set_size_request(-1, 14)
+        self.phase_bar.set_has_tooltip(True)
+        self.phase_bar.connect("draw", self._draw_phase_bar)
+        self.phase_bar.connect("query-tooltip", self._on_phase_tooltip)
+        vbox_phases.pack_start(self.phase_bar, False, False, 0)
         
-        # Left Card 2 - System Info & PDF Report
+        self.breakdown_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, homogeneous=True, spacing=12)
+        vbox_phases.pack_start(self.breakdown_box, False, False, 0)
+        
+        h_split = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=16)
+        box.pack_start(h_split, True, True, 0)
+        
+        # Side card - System Info & PDF Report
         self.card_sysinfo = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.card_sysinfo.get_style_context().add_class("card")
-        vbox_left.pack_start(self.card_sysinfo, False, False, 0)
+        self.card_sysinfo.set_valign(Gtk.Align.START)
+        h_split.pack_end(self.card_sysinfo, False, False, 0)
         
         lbl_sys_title = Gtk.Label(xalign=0)
         lbl_sys_title.set_text(tr("system_bilgileri"))
@@ -96,14 +89,13 @@ class AnalysisPage:
         self.card_sysinfo.pack_start(lbl_sys_title, False, False, 0)
         
         self.sysinfo_grid = Gtk.Grid(column_spacing=12, row_spacing=6)
-        self.sysinfo_grid.set_margin_start(6)
         self.card_sysinfo.pack_start(self.sysinfo_grid, False, False, 4)
         
         self.btn_pdf = Gtk.Button(label=tr("pdf_create"))
         self.btn_pdf.connect("clicked", self._on_pdf_clicked)
         self.card_sysinfo.pack_start(self.btn_pdf, False, False, 4)
         
-        # Right Card - Quick Optimization
+        # Main card - Quick Optimization
         self.card_optimize = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.card_optimize.get_style_context().add_class("card")
         h_split.pack_start(self.card_optimize, True, True, 0)
@@ -119,17 +111,12 @@ class AnalysisPage:
         lbl_opt_desc.set_line_wrap(True)
         self.card_optimize.pack_start(lbl_opt_desc, False, False, 0)
         
-        self.opt_savings_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self.opt_savings_box.set_margin_top(4)
-        self.opt_savings_box.set_margin_bottom(4)
-        self.card_optimize.pack_start(self.opt_savings_box, False, False, 0)
-        
         self.lbl_savings_val = Gtk.Label(xalign=0)
         self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <b>-- {tr('select_lbl')}</b>")
-        self.opt_savings_box.pack_start(self.lbl_savings_val, True, True, 0)
+        self.card_optimize.pack_start(self.lbl_savings_val, False, False, 0)
         
         self.btn_quick_optimize = Gtk.Button(label=tr("tum_onerilenleri_disable"))
-        self.btn_quick_optimize.get_style_context().add_class("success")
+        self.btn_quick_optimize.get_style_context().add_class("suggested-action")
         self.btn_quick_optimize.connect("clicked", self._on_quick_optimize_clicked)
         self.card_optimize.pack_start(self.btn_quick_optimize, False, False, 4)
         
@@ -137,7 +124,7 @@ class AnalysisPage:
         scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         self.card_optimize.pack_start(scrolled, True, True, 0)
         
-        self.opt_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.opt_list_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         scrolled.add(self.opt_list_box)
         
         box.show_all()
@@ -172,9 +159,57 @@ class AnalysisPage:
                     
         return optimizable_services, total_savings_sec
 
+    def _boot_phases(self, full_text):
+        """(index, name, time) of each phase in systemd-analyze output, in boot order."""
+        names = {
+            "firmware": tr("comp_firmware"),
+            "loader": tr("comp_loader"),
+            "kernel": tr("comp_kernel"),
+            "initrd": tr("comp_initrd"),
+            "userspace": tr("comp_userspace")
+        }
+        time_pattern = r"(\d+(?:\.\d+)?\s*(?:s|ms|min|m|h)(?:\s+\d+(?:\.\d+)?\s*(?:s|ms|min|m|h))*)"
+        phases = []
+        for i, (key, name) in enumerate(names.items()):
+            match = re.search(time_pattern + r"\s*\(" + key + r"\)", full_text)
+            if match:
+                phases.append((i, name, match.group(1)))
+        return phases
+
+    def _phase_spans(self, width):
+        """(index, name, time, x, w) of each phase on a bar of the given width."""
+        total = sum(parse_blame_time(val) for _, _, val in self._phases)
+        x = 0
+        for i, name, val in self._phases:
+            w = width * parse_blame_time(val) / total if total else 0
+            yield i, name, val, x, w
+            x += w
+
+    def _draw_phase_bar(self, area, cr):
+        width, height = area.get_allocated_width(), area.get_allocated_height()
+        r = height / 2
+        cr.arc(r, r, r, math.pi / 2, 3 * math.pi / 2)
+        cr.arc(width - r, r, r, -math.pi / 2, math.pi / 2)
+        cr.clip()
+        for i, _name, _val, x, w in self._phase_spans(width):
+            color = Gdk.RGBA()
+            color.parse(PHASE_COLORS[i])
+            Gdk.cairo_set_source_rgba(cr, color)
+            gap = 2 if x + w < width - 1 else 0
+            cr.rectangle(x, 0, max(w - gap, 1), height)
+            cr.fill()
+
+    def _on_phase_tooltip(self, area, px, _py, _keyboard, tooltip):
+        width = area.get_allocated_width()
+        for _i, name, val, x, w in self._phase_spans(width):
+            if x <= px < x + w:
+                tooltip.set_text(f"{name}: {self._format_time(val)} (%{100 * w / width:.0f})")
+                return True
+        return False
+
     def load_analysis_page(self):
-        for child in self.breakdown_grid.get_children():
-            self.breakdown_grid.remove(child)
+        for child in self.breakdown_box.get_children():
+            self.breakdown_box.remove(child)
             
         for child in self.sysinfo_grid.get_children():
             self.sysinfo_grid.remove(child)
@@ -186,29 +221,23 @@ class AnalysisPage:
             total_time, full_text = self.manager.get_total_boot_time()
             self.lbl_boot_val.set_text(self._format_time(total_time))
             
-            components = {
-                "firmware": tr("comp_firmware"),
-                "loader": tr("comp_loader"),
-                "kernel": tr("comp_kernel"),
-                "initrd": tr("comp_initrd"),
-                "userspace": tr("comp_userspace")
-            }
-            
-            row = 0
-            time_pattern = r"(\d+(?:\.\d+)?\s*(?:s|ms|min|m|h)(?:\s+\d+(?:\.\d+)?\s*(?:s|ms|min|m|h))*)"
-            for key, name in components.items():
-                match = re.search(time_pattern + r"\s*\((?:Donanım|Önyükleyici|Çekirdek|Başlangıç Arayüzü|Kullanıcı Alanı|" + key + r")\)", full_text) or \
-                        re.search(time_pattern + r"\s*\(" + key + r"\)", full_text)
-                if match:
-                    val = match.group(1)
-                    
-                    lbl_name = Gtk.Label(xalign=0)
-                    lbl_name.set_markup(f"<b>{name}:</b>")
-                    self.breakdown_grid.attach(lbl_name, 0, row, 1, 1)
-                    
-                    lbl_val = Gtk.Label(xalign=0, label=self._format_time(val))
-                    self.breakdown_grid.attach(lbl_val, 1, row, 1, 1)
-                    row += 1
+            self._phases = self._boot_phases(full_text)
+            for i, name, val in self._phases:
+                cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                lbl_name = Gtk.Label(xalign=0)
+                lbl_name.set_markup(f"<span foreground='{PHASE_COLORS[i]}'>\u25cf</span> {GLib.markup_escape_text(name.split(' (')[0])}")
+                lbl_name.set_ellipsize(Pango.EllipsizeMode.END)
+                lbl_name.set_tooltip_text(name)
+                cell.pack_start(lbl_name, False, False, 0)
+                
+                lbl_val = Gtk.Label(xalign=0, label=self._format_time(val))
+                lbl_val.get_style_context().add_class("phase-value")
+                cell.pack_start(lbl_val, False, False, 0)
+                self.breakdown_box.pack_start(cell, True, True, 0)
+            self.phase_bar.get_accessible().set_name(
+                ", ".join(f"{name}: {self._format_time(val)}" for _, name, val in self._phases)
+            )
+            self.phase_bar.queue_draw()
             
             info = self.manager.get_system_info()
             sys_items = [
@@ -220,8 +249,9 @@ class AnalysisPage:
             
             s_row = 0
             for label, value in sys_items:
-                lbl_l = Gtk.Label(xalign=1)
-                lbl_l.set_markup(f"<b>{label}</b>")
+                lbl_l = Gtk.Label(xalign=0)
+                lbl_l.set_text(label)
+                lbl_l.get_style_context().add_class("dim-label")
                 self.sysinfo_grid.attach(lbl_l, 0, s_row, 1, 1)
                 
                 lbl_v = Gtk.Label(xalign=0, label=value)
@@ -233,12 +263,12 @@ class AnalysisPage:
             
             if total_savings_sec > 0:
                 self.lbl_savings_val.set_markup(
-                    f"{tr('savings_potansiyeli')}: <span foreground='#198754' weight='bold'>~{total_savings_sec:.2f} {tr('select_lbl')}</span>"
+                    f"{tr('savings_potansiyeli')}: <span foreground='{GOOD}' weight='bold'>~{total_savings_sec:.2f} {tr('select_lbl')}</span>"
                 )
                 self.btn_quick_optimize.set_label(f"{tr('tum_onerilenleri_disable')} (+{total_savings_sec:.1f} {tr('seconds_gain')})")
                 self.btn_quick_optimize.set_sensitive(True)
             else:
-                self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <span color='#6c757d'><b>0.00 {tr('select_lbl')}</b></span>")
+                self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <span color='{MUTED}'><b>0.00 {tr('select_lbl')}</b></span>")
                 self.btn_quick_optimize.set_label(tr("system_optimize_edilmis"))
                 self.btn_quick_optimize.set_sensitive(False)
                 
@@ -257,6 +287,7 @@ class AnalysisPage:
                     btn_go = Gtk.Button(label=name)
                     btn_go.set_relief(Gtk.ReliefStyle.NONE)
                     btn_go.set_halign(Gtk.Align.START)
+                    btn_go.get_style_context().add_class("service-link")
                     btn_go.connect("clicked", lambda b, n=name: self._go_to_service(n))
                     vbox_info.pack_start(btn_go, False, False, 0)
                     
@@ -266,7 +297,7 @@ class AnalysisPage:
                     lbl_suggestion.set_line_wrap(True)
                     vbox_info.pack_start(lbl_suggestion, False, False, 0)
                     
-                    lbl_time = Gtk.Label(label=time_str)
+                    lbl_time = Gtk.Label(label=self._format_time(time_str))
                     lbl_time.get_style_context().add_class("badge-slow")
                     lbl_time.set_valign(Gtk.Align.CENTER)
                     row_box.pack_start(lbl_time, False, False, 0)
@@ -274,7 +305,7 @@ class AnalysisPage:
                     btn_disable_one = Gtk.Button()
                     btn_disable_one.get_style_context().add_class("flat")
                     btn_disable_one.set_valign(Gtk.Align.CENTER)
-                    img_dis = Gtk.Image.new_from_icon_name("media-playback-stop-symbolic", Gtk.IconSize.BUTTON)
+                    img_dis = Gtk.Image.new_from_icon_name("system-shutdown-symbolic", Gtk.IconSize.BUTTON)
                     btn_disable_one.set_image(img_dis)
                     btn_disable_one.set_tooltip_text(tr("disable_single_tooltip"))
                     btn_disable_one.connect("clicked", lambda b, n=name: self._disable_single_service(n))
@@ -595,29 +626,16 @@ class AnalysisPage:
         cr.line_to(545, 237)
         cr.stroke()
         
-        components = {
-            "firmware": tr("comp_firmware"),
-            "loader": tr("comp_loader"),
-            "kernel": tr("comp_kernel"),
-            "initrd": tr("comp_initrd"),
-            "userspace": tr("comp_userspace")
-        }
-        
         y = 255
         cr.set_source_rgb(0.3, 0.3, 0.3)
         cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
         cr.set_font_size(10)
         
-        time_pattern = r"(\d+(?:\.\d+)?\s*(?:s|ms|min|m|h)(?:\s+\d+(?:\.\d+)?\s*(?:s|ms|min|m|h))*)"
-        for key, name in components.items():
-            match = re.search(time_pattern + r"\s*\((?:Donanım|Önyükleyici|Çekirdek|Başlangıç Arayüzü|Kullanıcı Alanı|" + key + r")\)", full_text) or \
-                    re.search(time_pattern + r"\s*\(" + key + r"\)", full_text)
-            if match:
-                val = match.group(1)
-                cr.move_to(70, y); cr.show_text(f"•  {name}:")
-                cr.move_to(250, y); cr.show_text(self._format_time(val))
-                y += 18
-                
+        for _i, name, val in self._boot_phases(full_text):
+            cr.move_to(70, y); cr.show_text(f"•  {name}:")
+            cr.move_to(250, y); cr.show_text(self._format_time(val))
+            y += 18
+            
         cr.set_source_rgb(0.2, 0.2, 0.2)
         cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         cr.set_font_size(12)
