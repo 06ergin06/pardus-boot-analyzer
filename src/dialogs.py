@@ -3,6 +3,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 
 from src.locale_mgr import tr
+from src.utils import BAD, MUTED
 
 class AddAutostartDialog(Gtk.Dialog):
     def __init__(self, parent, manager):
@@ -220,7 +221,7 @@ class PasswordDialog(Gtk.Dialog):
             self.response(Gtk.ResponseType.OK)
         else:
             self.lbl_error.set_markup(
-                f"<span foreground='#dc3545'>{tr('hatali_password')}</span>"
+                f"<span foreground='{BAD}'>{tr('hatali_password')}</span>"
             )
         return False
 
@@ -256,7 +257,7 @@ class ProfileCreatorDialog(Gtk.Dialog):
         
         # Services label
         lbl_services = Gtk.Label(xalign=0)
-        lbl_services.set_markup(f"<b>{tr('service_kurallari_lbl')}</b>\n<span size='small' foreground='#666666'>{tr('service_kurallari_sub')}</span>")
+        lbl_services.set_markup(f"<b>{tr('service_kurallari_lbl')}</b>\n<span size='small' foreground='{MUTED}'>{tr('service_kurallari_sub')}</span>")
         lbl_services.set_margin_top(8)
         box.pack_start(lbl_services, False, False, 0)
         

@@ -8,7 +8,7 @@ import threading
 from src import locale_mgr
 from src.locale_mgr import tr
 from src.dialogs import ProfileCreatorDialog
-from src.utils import parse_blame_time, profile_service_labels, _config_data
+from src.utils import parse_blame_time, profile_service_labels, _config_data, GOOD, MUTED
 
 class ProfilesPage:
     def __init__(self, controller):
@@ -24,10 +24,6 @@ class ProfilesPage:
         main_scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        box.set_margin_start(16)
-        box.set_margin_end(16)
-        box.set_margin_top(16)
-        box.set_margin_bottom(16)
         main_scrolled.add(box)
         
         lbl_title = Gtk.Label(xalign=0)
@@ -40,7 +36,7 @@ class ProfilesPage:
         lbl_sub.get_style_context().add_class("content-subtitle")
         box.pack_start(lbl_sub, False, False, 0)
         
-        grid = Gtk.Grid(column_spacing=16, row_spacing=16)
+        grid = Gtk.Grid(column_spacing=16, row_spacing=16, column_homogeneous=True)
         box.pack_start(grid, False, False, 0)
         
         lang = locale_mgr.LANG
@@ -58,11 +54,12 @@ class ProfilesPage:
         for p_id, p_info in self.profiles_data.items():
             card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             card.get_style_context().add_class("profile-card")
-            card.set_size_request(240, 240)
+            card.set_hexpand(True)
             
             h_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            img = Gtk.Image.new_from_icon_name(p_info["icon"], Gtk.IconSize.DND)
-            img.set_pixel_size(40)
+            img = Gtk.Image.new_from_icon_name(p_info["icon"] + "-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
+            img.set_pixel_size(20)
+            img.get_style_context().add_class("profile-icon")
             h_box.pack_start(img, False, False, 0)
             
             lbl_pname = Gtk.Label(xalign=0)
@@ -81,19 +78,18 @@ class ProfilesPage:
                     lbl_item = Gtk.Label(xalign=0)
                     lbl_item.get_style_context().add_class("profile-desc")
                     if action == "enable":
-                        lbl_item.set_markup(f"<span foreground='#2ec27e'>✔</span>  {friendly_name}")
+                        lbl_item.set_markup(f"<span foreground='{GOOD}'>✔</span>  {friendly_name}")
                     else:
-                        lbl_item.set_markup(f"<span foreground='#e01b24'>✘</span>  {friendly_name}")
+                        lbl_item.set_markup(f"<span foreground='{MUTED}'>✘</span>  {friendly_name}")
                     vbox_checklist.pack_start(lbl_item, False, False, 0)
             
             card.pack_start(vbox_checklist, True, True, 0)
             
             # Calculate and display estimated savings
             savings = self._calculate_profile_savings(p_info)
-            lbl_saving = Gtk.Label()
+            lbl_saving = Gtk.Label(xalign=0)
             if savings > 0.05:
-                lbl_saving.get_style_context().add_class("success-text")
-                lbl_saving.set_markup(f"<b>{tr('tahmini_saving')}: ~{savings:.1f}s</b>")
+                lbl_saving.set_markup(f"{tr('tahmini_saving')}: <span foreground='{GOOD}' weight='bold'>~{savings:.1f}s</span>")
             else:
                 lbl_saving.get_style_context().add_class("dim-label")
                 lbl_saving.set_text(f"{tr('tahmini_saving')}: < 0.1s")
@@ -110,14 +106,12 @@ class ProfilesPage:
         lbl_custom_title = Gtk.Label(xalign=0)
         lbl_custom_title.set_text(tr("user_custom_profilleri"))
         lbl_custom_title.get_style_context().add_class("card-title")
-        lbl_custom_title.set_margin_top(16)
-        box.pack_start(lbl_custom_title, False, False, 8)
-        
         h_custom_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        h_custom_bar.set_margin_top(20)
+        h_custom_bar.pack_start(lbl_custom_title, True, True, 0)
         box.pack_start(h_custom_bar, False, False, 0)
         
         btn_save_curr = Gtk.Button(label=tr("mevcut_durumu_save"))
-        btn_save_curr.get_style_context().add_class("success")
         btn_save_curr.connect("clicked", self._on_save_custom_profile_clicked)
         h_custom_bar.pack_start(btn_save_curr, False, False, 0)
         
@@ -127,25 +121,25 @@ class ProfilesPage:
         
         self.custom_profiles_listbox = Gtk.ListBox()
         self.custom_profiles_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        self.custom_profiles_listbox.get_style_context().add_class("boxed-list")
         box.pack_start(self.custom_profiles_listbox, False, False, 0)
         
         # Restore Points (Backups)
         lbl_backup_title = Gtk.Label(xalign=0)
         lbl_backup_title.set_text(tr("system_restore_yukleme_noktalari"))
         lbl_backup_title.get_style_context().add_class("card-title")
-        lbl_backup_title.set_margin_top(24)
-        box.pack_start(lbl_backup_title, False, False, 8)
-        
         h_backup_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        h_backup_bar.set_margin_top(20)
+        h_backup_bar.pack_start(lbl_backup_title, True, True, 0)
         box.pack_start(h_backup_bar, False, False, 0)
         
         btn_create_backup = Gtk.Button(label=tr("yeni_backup_noktasi_btn"))
-        btn_create_backup.get_style_context().add_class("warning")
         btn_create_backup.connect("clicked", self._on_create_backup_clicked)
         h_backup_bar.pack_start(btn_create_backup, False, False, 0)
         
         self.backups_listbox = Gtk.ListBox()
         self.backups_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        self.backups_listbox.get_style_context().add_class("boxed-list")
         box.pack_start(self.backups_listbox, False, False, 0)
         
         main_scrolled.show_all()
@@ -200,17 +194,17 @@ class ProfilesPage:
                         p_info = json.load(f)
                     
                     row = Gtk.ListBoxRow()
-                    row.get_style_context().add_class("autostart-row")
                     
                     h_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                     row.add(h_box)
                     
-                    img = Gtk.Image.new_from_icon_name("avatar-default", Gtk.IconSize.LARGE_TOOLBAR)
+                    img = Gtk.Image.new_from_icon_name("view-list-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
                     h_box.pack_start(img, False, False, 0)
                     
                     v_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                     lbl_name = Gtk.Label(xalign=0)
-                    lbl_name.set_markup(f"<b>{p_info['name']}</b>")
+                    lbl_name.set_text(p_info['name'])
+                    lbl_name.get_style_context().add_class("row-title")
                     v_box.pack_start(lbl_name, False, False, 0)
                     
                     count = len(p_info["services"])
@@ -227,6 +221,7 @@ class ProfilesPage:
                     h_box.pack_start(btn_apply, False, False, 6)
                     
                     btn_del = Gtk.Button()
+                    btn_del.get_style_context().add_class("flat")
                     btn_del.set_valign(Gtk.Align.CENTER)
                     img_del = Gtk.Image.new_from_icon_name("user-trash-symbolic", Gtk.IconSize.BUTTON)
                     btn_del.set_image(img_del)
@@ -256,17 +251,17 @@ class ProfilesPage:
             for b in backups:
                 fpath = b["filepath"]
                 row = Gtk.ListBoxRow()
-                row.get_style_context().add_class("autostart-row")
                 
                 h_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                 row.add(h_box)
                 
-                img = Gtk.Image.new_from_icon_name("system-run", Gtk.IconSize.LARGE_TOOLBAR)
+                img = Gtk.Image.new_from_icon_name("document-open-recent-symbolic", Gtk.IconSize.LARGE_TOOLBAR)
                 h_box.pack_start(img, False, False, 0)
                 
                 v_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                 lbl_name = Gtk.Label(xalign=0)
-                lbl_name.set_markup(f"<b>{b['name']}</b>")
+                lbl_name.set_text(b['name'])
+                lbl_name.get_style_context().add_class("row-title")
                 v_box.pack_start(lbl_name, False, False, 0)
                 
                 count = len(b["services"])
@@ -284,6 +279,7 @@ class ProfilesPage:
                 
                 btn_del = Gtk.Button()
                 btn_del.set_valign(Gtk.Align.CENTER)
+                btn_del.get_style_context().add_class("flat")
                 img_del = Gtk.Image.new_from_icon_name("user-trash-symbolic", Gtk.IconSize.BUTTON)
                 btn_del.set_image(img_del)
                 btn_del.connect("clicked", self._on_delete_backup_clicked, fpath)

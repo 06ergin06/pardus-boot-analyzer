@@ -21,7 +21,7 @@ from src.pages.profiles import ProfilesPage
 
 
 from src.utils import (
-    STATUS_COLORS, STATUS_LABELS, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
+    STATUS_COLORS, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
     SAFE_TO_DISABLE_SERVICES,
     parse_blame_time, make_status_markup, _is_dark_theme, _config_data
 )
@@ -123,25 +123,6 @@ class Controller:
         sidebar_box.get_style_context().add_class("sidebar")
         main_box.pack_start(sidebar_box, False, False, 0)
 
-        # App title block
-        vbox_logo = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        vbox_logo.set_margin_start(16)
-        vbox_logo.set_margin_end(16)
-        vbox_logo.set_margin_top(16)
-        vbox_logo.set_margin_bottom(12)
-
-        lbl_p = Gtk.Label(xalign=0)
-        lbl_p.set_text("Pardus")
-        lbl_p.get_style_context().add_class("sidebar-title")
-        vbox_logo.pack_start(lbl_p, False, False, 0)
-
-        lbl_sub = Gtk.Label(xalign=0)
-        lbl_sub.set_text(tr("side_title_sub"))
-        lbl_sub.get_style_context().add_class("sidebar-subtitle")
-        vbox_logo.pack_start(lbl_sub, False, False, 0)
-
-        sidebar_box.pack_start(vbox_logo, False, False, 0)
-
         # Navigation list — use GTK's built-in .navigation-sidebar class
         self.sidebar_listbox = Gtk.ListBox()
         self.sidebar_listbox.get_style_context().add_class("navigation-sidebar")
@@ -149,35 +130,7 @@ class Controller:
         self.sidebar_listbox.connect("row-selected", self._on_sidebar_row_selected)
         sidebar_box.pack_start(self.sidebar_listbox, False, False, 0)
 
-        items = [
-            ("dialog-information-symbolic",   tr("side_analiz"),    "analysis"),
-            ("system-run-symbolic",            tr("side_autostart"), "autostart"),
-            ("preferences-system-symbolic",    tr("side_hizmetler"),"services"),
-            ("avatar-default-symbolic",        tr("side_profiller"),"profiles"),
-        ]
-
-        for icon_name, text, name in items:
-            row = Gtk.ListBoxRow()
-            row.set_name(name)
-
-            box_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-            box_row.set_margin_start(8)
-            box_row.set_margin_end(8)
-            box_row.set_margin_top(8)
-            box_row.set_margin_bottom(8)
-
-            img = Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.MENU)
-            img.set_pixel_size(16)
-            img.set_valign(Gtk.Align.CENTER)
-            box_row.pack_start(img, False, False, 0)
-
-            lbl = Gtk.Label(xalign=0)
-            lbl.set_text(text)
-            lbl.set_valign(Gtk.Align.CENTER)
-            box_row.pack_start(lbl, True, True, 0)
-
-            row.add(box_row)
-            self.sidebar_listbox.add(row)
+        self._fill_sidebar()
 
         # Push status label to bottom
         spacer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -213,30 +166,18 @@ class Controller:
 
         self.sidebar_listbox.select_row(self.sidebar_listbox.get_row_at_index(0))
 
-    # --- Page 1: Analiz (Dashboard) ---
-
-    def rebuild_ui_for_language(self):
-        selected_row = self.sidebar_listbox.get_selected_row()
-        selected_index = selected_row.get_index() if selected_row else 0
-
-        for child in self.stack.get_children():
-            self.stack.remove(child)
-            child.destroy()
-
-        for child in self.sidebar_listbox.get_children():
-            self.sidebar_listbox.remove(child)
-            child.destroy()
-
+    def _fill_sidebar(self):
         items = [
-            ("dialog-information-symbolic",   tr("side_analiz"),    "analysis"),
+            ("alarm-symbolic",   tr("side_analiz"),    "analysis"),
             ("system-run-symbolic",            tr("side_autostart"), "autostart"),
-            ("preferences-system-symbolic",    tr("side_hizmetler"), "services"),
-            ("avatar-default-symbolic",        tr("side_profiller"), "profiles"),
+            ("preferences-system-symbolic",    tr("side_hizmetler"),"services"),
+            ("view-list-symbolic",        tr("side_profiller"),"profiles"),
         ]
 
         for icon_name, text, name in items:
             row = Gtk.ListBoxRow()
             row.set_name(name)
+
             box_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             box_row.set_margin_start(8)
             box_row.set_margin_end(8)
@@ -256,6 +197,19 @@ class Controller:
             row.add(box_row)
             self.sidebar_listbox.add(row)
 
+    def rebuild_ui_for_language(self):
+        selected_row = self.sidebar_listbox.get_selected_row()
+        selected_index = selected_row.get_index() if selected_row else 0
+
+        for child in self.stack.get_children():
+            self.stack.remove(child)
+            child.destroy()
+
+        for child in self.sidebar_listbox.get_children():
+            self.sidebar_listbox.remove(child)
+            child.destroy()
+
+        self._fill_sidebar()
         self.sidebar_listbox.show_all()
 
         self.analysis_page  = AnalysisPage(self)

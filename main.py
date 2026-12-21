@@ -90,7 +90,7 @@ except Exception:
 
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, GLib, GdkPixbuf
+from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 from src.controller import Controller
 from src.locale_mgr import tr
 
@@ -124,8 +124,12 @@ class PardusAboutDialog(Gtk.AboutDialog):
             else:
                 self.set_logo_icon_name("utilities-system-monitor")
             
-        self.set_authors(["İbrahim Hakkı Ergin (Oluşturan, Tasarım, Grafikler)"])
+        self.set_authors(["İbrahim Hakkı Ergin"])
         self.set_artists(["İbrahim Hakkı Ergin"])
+        self.add_credit_section(
+            tr("contributors"),
+            ["Ali Haydar Sucu", "Huzeyfe Çağılcı"],
+        )
         
         self.connect("response", lambda dialog, response_id: dialog.destroy())
 
@@ -147,17 +151,23 @@ class PardusBootManager:
         hb.set_title(tr("title"))
         self.window.set_titlebar(hb)
         
-        # Load logo for HeaderBar using Pixbuf to handle SVG scaling cleanly and pack on the left
+        # Logo and name on the left of the header, like Pardus Software Center
         try:
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_path, 28, 28, True)
-            img_logo = Gtk.Image.new_from_pixbuf(pixbuf)
-        except Exception:
+            Gtk.Window.set_default_icon_from_file(icon_path)
+            scale = self.window.get_scale_factor()
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_path, 28 * scale, 28 * scale, True)
+            img_logo = Gtk.Image.new_from_surface(Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, None))
+        except GLib.Error:
             img_logo = Gtk.Image.new_from_icon_name("utilities-system-monitor", Gtk.IconSize.MENU)
-            
-        img_logo.set_margin_start(6)
-        img_logo.set_margin_end(6)
-        hb.pack_start(img_logo)
-        
+        self.lbl_app = Gtk.Label(label=tr("title"))
+        self.lbl_app.get_style_context().add_class("app-name")
+        h_brand = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        h_brand.set_margin_start(6)
+        h_brand.pack_start(img_logo, False, False, 0)
+        h_brand.pack_start(self.lbl_app, False, False, 0)
+        hb.pack_start(h_brand)
+        hb.set_custom_title(Gtk.Box())
+
         # Add About button to HeaderBar
         btn_about = Gtk.Button()
         btn_about.set_image(Gtk.Image.new_from_icon_name("help-about-symbolic", Gtk.IconSize.BUTTON))
@@ -194,6 +204,7 @@ class PardusBootManager:
         button.set_label("EN" if new_lang == "tr" else "TR")
         self.window.set_title(tr("title"))
         self.hb.set_title(tr("title"))
+        self.lbl_app.set_text(tr("title"))
         
         # 2. Update About button tooltip text
         for child in self.window.get_titlebar().get_children():

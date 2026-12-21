@@ -6,8 +6,8 @@ import threading
 from src.locale_mgr import tr
 from src.service_db import get_description
 from src.utils import (
-    STATUS_COLORS, STATUS_LABELS, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
-    parse_blame_time, make_status_markup
+    STATUS_COLORS, status_label, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
+    parse_blame_time, make_status_markup, GOOD, BAD, WARN, MUTED
 )
 
 class ServicesPage:
@@ -33,7 +33,14 @@ class ServicesPage:
         lbl_title = Gtk.Label(xalign=0)
         lbl_title.set_text(tr("side_hizmetler"))
         lbl_title.get_style_context().add_class("content-title")
-        box.pack_start(lbl_title, False, False, 0)
+        h_title = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        h_title.pack_start(lbl_title, True, True, 0)
+        box.pack_start(h_title, False, False, 0)
+        
+        self.btn_refresh = Gtk.Button.new_from_icon_name("view-refresh-symbolic", Gtk.IconSize.BUTTON)
+        self.btn_refresh.set_tooltip_text(tr("refresh"))
+        self.btn_refresh.get_accessible().set_name(tr("refresh"))
+        h_title.pack_start(self.btn_refresh, False, False, 0)
         
         lbl_sub = Gtk.Label(xalign=0)
         lbl_sub.set_text(tr("hizmetler_subtitle"))
@@ -76,6 +83,7 @@ class ServicesPage:
         
         scrolled = Gtk.ScrolledWindow()
         scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scrolled.get_style_context().add_class("group-frame")
         box.pack_start(scrolled, True, True, 0)
         
         from gi.repository import Pango
@@ -112,7 +120,6 @@ class ServicesPage:
         self.liststore.set_sort_func(3, time_sort_func)
         
         self.treeview = Gtk.TreeView(model=self.liststore)
-        self.treeview.set_rules_hint(True)
         scrolled.add(self.treeview)
         
         col_name = Gtk.TreeViewColumn(tr("service_name"))
@@ -163,11 +170,12 @@ class ServicesPage:
         self.detail_area.set_margin_top(8)
         box.pack_start(self.detail_area, False, False, 0)
         
-        h_detail = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        self.detail_area.pack_start(h_detail, True, True, 0)
-        
         v_detail_text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        h_detail.pack_start(v_detail_text, True, True, 0)
+        self.detail_area.pack_start(v_detail_text, False, False, 0)
+        
+        h_detail = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        h_detail.set_margin_top(6)
+        self.detail_area.pack_start(h_detail, False, False, 0)
         
         self.detail_name = Gtk.Label(xalign=0)
         self.detail_name.set_markup(f"<b>{tr('service_secilmedi')}</b>")
@@ -184,10 +192,6 @@ class ServicesPage:
         self.detail_suggestion.set_line_wrap(True)
         v_detail_text.pack_start(self.detail_suggestion, False, False, 0)
         
-        # Vertical separators and grouped action boxes
-        sep1 = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-        h_detail.pack_start(sep1, False, False, 4)
-        
         # 1. Boot Configuration Group
         v_boot_group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         v_boot_group.set_size_request(160, -1)
@@ -201,7 +205,7 @@ class ServicesPage:
         v_boot_group.pack_start(self.btn_enable, False, False, 0)
         
         self.lbl_boot_state_status = Gtk.Label()
-        self.lbl_boot_state_status.set_markup(f"<span size='small' color='#6c757d'>{tr('state_bilinmiyor')}</span>")
+        self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
         v_boot_group.pack_start(self.lbl_boot_state_status, False, False, 0)
         
         # Separator
@@ -221,7 +225,7 @@ class ServicesPage:
         v_current_group.pack_start(self.btn_run, False, False, 0)
         
         self.lbl_current_state_status = Gtk.Label()
-        self.lbl_current_state_status.set_markup(f"<span size='small' color='#6c757d'>{tr('state_bilinmiyor')}</span>")
+        self.lbl_current_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
         v_current_group.pack_start(self.lbl_current_state_status, False, False, 0)
         
         # Separator
@@ -230,18 +234,17 @@ class ServicesPage:
         
         # 3. Other Operations Group
         v_utility_group = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        v_utility_group.set_size_request(170, -1)
-        h_detail.pack_start(v_utility_group, False, False, 0)
+        h_detail.pack_start(v_utility_group, True, True, 0)
         
         lbl_utility_title = Gtk.Label()
         lbl_utility_title.set_markup(f"<span weight='bold' size='medium'>{tr('other_islemler')}</span>")
         v_utility_group.pack_start(lbl_utility_title, False, False, 0)
         
         self.btn_mask = Gtk.Button(label=tr("maskele"))
-        v_utility_group.pack_start(self.btn_mask, False, False, 0)
-        
         h_bottom_actions1 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         v_utility_group.pack_start(h_bottom_actions1, False, False, 0)
+        
+        h_bottom_actions1.pack_start(self.btn_mask, True, True, 0)
         
         self.btn_log = Gtk.Button(label=tr("gunluk_kaydi"))
         h_bottom_actions1.pack_start(self.btn_log, True, True, 0)
@@ -249,8 +252,6 @@ class ServicesPage:
         self.btn_dep = Gtk.Button(label=tr("bagimliliklar"))
         h_bottom_actions1.pack_start(self.btn_dep, True, True, 0)
         
-        self.btn_refresh = Gtk.Button(label=tr("refresh"))
-        v_utility_group.pack_start(self.btn_refresh, False, False, 0)
 
         # Add explanatory tip/info note to the bottom
         sep_help = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
@@ -266,9 +267,10 @@ class ServicesPage:
         
         lbl_help = Gtk.Label(xalign=0)
         lbl_help.set_markup(
-            f"<span size='small' style='italic' color='#555555'>{tr('info_tip')}</span>"
+            f"<span size='small'>{tr('info_tip')}</span>"
         )
         lbl_help.set_line_wrap(True)
+        lbl_help.get_style_context().add_class("dim-label")
         h_help_note.pack_start(lbl_help, True, True, 0)
         
         self.view_combo.connect("changed", self._on_view_changed)
@@ -302,8 +304,8 @@ class ServicesPage:
         self.btn_mask.set_sensitive(False)
         self.btn_log.set_sensitive(False)
         self.btn_dep.set_sensitive(False)
-        self.lbl_boot_state_status.set_markup(f"<span size='small' color='#6c757d'>{tr('state_bilinmiyor')}</span>")
-        self.lbl_current_state_status.set_markup(f"<span size='small' color='#6c757d'>{tr('state_bilinmiyor')}</span>")
+        self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
+        self.lbl_current_state_status.set_markup(f"<span size='small' color='{MUTED}'>{tr('state_bilinmiyor')}</span>")
         self._updating_widgets = False
         
         GLib.timeout_add(10, self._do_load)
@@ -480,10 +482,10 @@ class ServicesPage:
         name = r[0]
         d = self._all_data_map.get(name)
         active = d["active"] if d else r[7]
-        color = STATUS_COLORS.get(active, "#6c757d")
+        color = STATUS_COLORS.get(active, MUTED)
         
         self.detail_name.set_markup(
-            f"<b>{name}</b>  \u2014  <span foreground='{color}'><b>{STATUS_LABELS.get(active, active)}</b></span>"
+            f"<b>{name}</b>  \u2014  <span foreground='{color}'><b>{status_label(active)}</b></span>"
         )
         self.detail_desc.set_text(r[4] or tr("description_none"))
         
@@ -492,12 +494,12 @@ class ServicesPage:
         if suggestion:
             if service_type == "critical":
                 self.detail_suggestion.set_markup(
-                    f"<span foreground='#e01b24' weight='bold'>⚠ {tr('critical_service')}: </span>"
+                    f"<span foreground='{BAD}' weight='bold'>⚠ {tr('critical_service')}: </span>"
                     f"<span>{suggestion}</span>"
                 )
             elif service_type == "suggestion":
                 self.detail_suggestion.set_markup(
-                    f"<span foreground='#2ec27e' weight='bold'>💡 {tr('user_onerisi')}: </span>"
+                    f"<span foreground='{GOOD}' weight='bold'>💡 {tr('user_onerisi')}: </span>"
                     f"<span>{suggestion}</span>"
                 )
             else:
@@ -543,15 +545,15 @@ class ServicesPage:
         is_masked = sub == "masked" or enabled_state == "masked"
 
         if enabled_state == "static":
-            self.lbl_boot_state_status.set_markup(f"<span size='small' color='#6c757d'>● <b>{tr('statik_sabit')}</b></span>")
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>● <b>{tr('statik_sabit')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         elif enabled_state == "indirect":
-            self.lbl_boot_state_status.set_markup(f"<span size='small' color='#6c757d'>● <b>{tr('dolayli_indirekt')}</b></span>")
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>● <b>{tr('dolayli_indirekt')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         elif enabled_state == "masked":
-            self.lbl_boot_state_status.set_markup(f"<span size='small' color='#6c757d'>🔒 <b>{tr('maskelenmis_kapali')}</b></span>")
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>🔒 <b>{tr('maskelenmis_kapali')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         else:
@@ -559,26 +561,26 @@ class ServicesPage:
                 self.btn_enable.set_label(tr("boot_calistirma"))
                 self.btn_enable.get_style_context().remove_class("success")
                 self.btn_enable.get_style_context().add_class("danger")
-                self.lbl_boot_state_status.set_markup(f"<span size='small' color='#198754'>● <b>{tr('boot_calisacak')}</b></span>")
+                self.lbl_boot_state_status.set_markup(f"<span size='small' color='{GOOD}'>● <b>{tr('boot_calisacak')}</b></span>")
             else:
                 self.btn_enable.set_label(tr("boot_calistir"))
                 self.btn_enable.get_style_context().remove_class("danger")
                 self.btn_enable.get_style_context().add_class("success")
-                self.lbl_boot_state_status.set_markup(f"<span size='small' color='#dc3545'>○ <b>{tr('boot_calismayacak')}</b></span>")
+                self.lbl_boot_state_status.set_markup(f"<span size='small' color='{MUTED}'>○ <b>{tr('boot_calismayacak')}</b></span>")
 
         if is_running:
             self.btn_run.set_label(tr("simdi_stop"))
             self.btn_run.get_style_context().remove_class("suggested-action")
             self.btn_run.get_style_context().add_class("danger")
-            self.lbl_current_state_status.set_markup(f"<span size='small' color='#198754'>● <b>{tr('su_an_calisiyor')}</b></span>")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{GOOD}'>● <b>{tr('su_an_calisiyor')}</b></span>")
         else:
             self.btn_run.set_label(tr("simdi_start"))
             self.btn_run.get_style_context().remove_class("danger")
             self.btn_run.get_style_context().add_class("suggested-action")
-            self.lbl_current_state_status.set_markup(f"<span size='small' color='#dc3545'>○ <b>{tr('su_an_durduruldu')}</b></span>")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{MUTED}'>○ <b>{tr('su_an_durduruldu')}</b></span>")
 
         if active_state in ("activating", "deactivating"):
-            self.lbl_current_state_status.set_markup(f"<span size='small' color='#ffc107'>⏳ <b>{tr('gecis_yapiyor')} ({active_state})</b></span>")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{WARN}'>⏳ <b>{tr('gecis_yapiyor')} ({active_state})</b></span>")
             self.btn_run.set_sensitive(False)
 
         if is_masked:
