@@ -21,14 +21,34 @@ try:
 except Exception:
     pass
 
-def _detect_dark_preference():
-    """Returns True if user prefers dark mode — checks portal, env, settings.ini."""
-    # 1. GTK_THEME env var (highest priority)
-    val = (os.environ.get("GTK_THEME") or "").lower()
-    if "dark" in val or "black" in val or "night" in val:
-        return True
+def _read_gtk_settings():
+    """Read the user's GTK3 settings.ini without importing GTK."""
+    path = os.path.expanduser("~/.config/gtk-3.0/settings.ini")
+    settings = {}
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                settings[key.strip()] = value.strip()
+    except Exception:
+        pass
+    return settings
 
-    # 2. Freedesktop color-scheme portal (Wayland standard, KDE, GNOME)
+
+def _detect_dark_preference():
+    """Return True when the desktop requests a dark colour scheme."""
+    # 1. An explicit GTK_THEME with a clear light/dark name decides the direction.
+    value = (os.environ.get("GTK_THEME") or "").lower()
+    if value:
+        if any(word in value for word in ("dark", "black", "night", "dracula", "nokto")):
+            return True
+        if "light" in value or "bright" in value or value in ("adwaita", "adwaita:light"):
+            return False
+
+    # 2. Freedesktop colour-scheme portal (Wayland, GNOME, KDE, Hyprland).
     try:
         import subprocess
         out = subprocess.check_output(
@@ -39,52 +59,57 @@ def _detect_dark_preference():
         ).decode("utf-8")
         if "uint32 1" in out:
             return True
+        if "uint32 2" in out:
+            return False
     except Exception:
         pass
 
-    # 3. gtk-3.0/settings.ini
-    try:
-        path = os.path.expanduser("~/.config/gtk-3.0/settings.ini")
-        if os.path.exists(path):
-            with open(path, "r", encoding="utf-8") as f:
-                content = f.read().lower()
-            if "gtk-application-prefer-dark-theme=1" in content or \
-               "gtk-application-prefer-dark-theme=true" in content:
-                return True
-            for line in content.splitlines():
-                if line.strip().startswith("gtk-theme-name"):
-                    if any(x in line for x in ("dark", "black", "night", "dracula")):
-                        return True
-    except Exception:
-        pass
+    # 3. gtk-3.0/settings.ini (X11 sessions and older setups).
+    settings = _read_gtk_settings()
+    prefer = (settings.get("gtk-application-prefer-dark-theme") or "").lower()
+    if prefer in ("1", "true", "yes"):
+        return True
+
+    theme_name = (settings.get("gtk-theme-name") or "").lower()
+    if any(word in theme_name for word in ("dark", "black", "night", "dracula")):
+        return True
 
     return False
 
-def _needs_adwaita_fallback():
+
+def _system_uses_high_contrast():
+    """High-contrast themes are an accessibility choice; never override them."""
+    value = (os.environ.get("GTK_THEME") or "").lower()
+    if "highcontrast" in value or "high-contrast" in value:
+        return True
+    theme_name = (_read_gtk_settings().get("gtk-theme-name") or "").lower()
+    return "highcontrast" in theme_name or "high-contrast" in theme_name
+
+
+def _configure_theme_environment():
     """
-    Returns True if we should force Adwaita.
-    We do NOT touch the theme on full desktop environments (GNOME, KDE, etc.)
-    — they have their own theme engines and the user has made their choice.
-    We only force Adwaita on minimal WMs or when GTK has no theme configured.
+    Use Adwaita everywhere so the application looks the same on GNOME, KDE,
+    XFCE, bare window managers and every third-party GTK theme.
     """
-    desktop = (os.environ.get("XDG_CURRENT_DESKTOP") or "").lower()
-    session = (os.environ.get("DESKTOP_SESSION") or "").lower()
+    if _system_uses_high_contrast():
+        # Keep the user's HighContrast GTK theme untouched, but tell our
+        # palette which variant it is so CSS and Python markup stay in sync.
+        value = " ".join((
+            os.environ.get("GTK_THEME") or "",
+            _read_gtk_settings().get("gtk-theme-name") or "",
+        )).lower()
+        dark = "inverse" in value
+        os.environ["PARDUS_BA_DARK"] = "1" if dark else "0"
+        return
 
-    # Full DEs — respect system theme completely
-    full_de_keywords = ("gnome", "kde", "plasma", "xfce", "cinnamon",
-                        "mate", "lxde", "lxqt", "pantheon", "budgie",
-                        "deepin", "unity", "enlightenment")
-    if any(kw in desktop or kw in session for kw in full_de_keywords):
-        return False
+    dark = _detect_dark_preference()
+    os.environ["PARDUS_BA_DARK"] = "1" if dark else "0"
+    os.environ["GTK_THEME"] = "Adwaita:dark" if dark else "Adwaita"
 
-    # No DE detected (bare WM: i3, Hyprland, Sway, openbox, etc.)
-    return True
 
-# Apply Adwaita only where needed — before GTK is imported
+# Apply the controlled theme before GTK is imported.
 try:
-    if _needs_adwaita_fallback():
-        is_dark = _detect_dark_preference()
-        os.environ["GTK_THEME"] = "Adwaita:dark" if is_dark else "Adwaita"
+    _configure_theme_environment()
 except Exception:
     pass
 

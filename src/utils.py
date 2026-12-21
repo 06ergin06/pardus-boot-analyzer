@@ -6,39 +6,7 @@ import json
 import re
 from src import locale_mgr
 from src.locale_mgr import tr
-
-def _is_dark_theme():
-    val = (os.environ.get("GTK_THEME") or "").lower()
-    if "dark" in val:
-        return True
-    try:
-        s = Gtk.Settings.get_default()
-        if s.get_property("gtk-application-prefer-dark-theme"):
-            return True
-        name = (s.get_property("gtk-theme-name") or "").lower()
-        if any(w in name for w in ("dark", "black", "night", "adwaita", "tokyo", "dracula")):
-            if "adwaita" in name:
-                return s.get_property("gtk-application-prefer-dark-theme")
-            return True
-    except Exception:
-        pass
-    return False
-
-# Text colors readable on the light and dark card surfaces
-if _is_dark_theme():
-    GOOD, BAD, WARN, MUTED = "#4cc38a", "#ff7b7b", "#ffb454", "#a0a0a6"
-    PHASE_COLORS = ("#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b")
-else:
-    GOOD, BAD, WARN, MUTED = "#198754", "#c01c28", "#9a5b00", "#6c757d"
-    PHASE_COLORS = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac")
-
-STATUS_COLORS = {
-    "active": GOOD,
-    "inactive": MUTED,  # stopped is a normal state, only "failed" is an error
-    "failed": BAD,
-    "activating": WARN,
-    "deactivating": WARN,
-}
+from src import theme
 
 STATUS_LABEL_KEYS = {
     "active": "su_an_calisiyor",
@@ -129,7 +97,12 @@ def parse_blame_time(time_str):
         return float(time_str.rstrip("h")) * 3600
     return 0
 
+def _is_dark_theme():
+    """Compatibility wrapper: src.theme is the single source of truth."""
+    return theme.is_dark()
+
+
 def make_status_markup(status):
     translation = status_label(status)
-    color = STATUS_COLORS.get(status, MUTED)
+    color = theme.status_color(status)
     return f'<span foreground="{color}">\u25cf</span> <b>{translation}</b>'

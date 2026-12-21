@@ -1,0 +1,33 @@
+/*
+ * Pardus Boot Analyzer — dark colour tokens (Pardus 25 / adw-gtk3 palette).
+ * Loaded instead of tokens.css when the dark Adwaita base is active.
+ * Mirrors DARK in src/theme.py.
+ */
+
+@define-color pardus_bg #222226;
+@define-color pardus_header_bg #2e2e32;
+@define-color pardus_header_button_bg #434346;
+@define-color pardus_sidebar_bg #212124;
+@define-color pardus_sidebar_selected #243247;
+@define-color pardus_surface #2f2f33;
+@define-color pardus_surface_alt #28282c;
+@define-color pardus_control_bg #38383b;
+@define-color pardus_control_border #47474b;
+@define-color pardus_control_hover #434346;
+@define-color pardus_tree_header_bg #28282c;
+@define-color pardus_border #47474b;
+@define-color pardus_border_strong #5a5a5e;
+@define-color pardus_fg #ffffff;
+@define-color pardus_fg_dim #a9a9aa;
+@define-color pardus_fg_faint #86868a;
+@define-color pardus_accent #3584e4;
+@define-color pardus_accent_hover #62a0ea;
+@define-color pardus_accent_fg #ffffff;
+@define-color pardus_suggested_bg #4990e7;
+@define-color pardus_suggested_hover #3584e4;
+@define-color pardus_selection #3584e4;
+@define-color pardus_selection_fg #ffffff;
+@define-color pardus_muted #a0a0a6;
+@define-color pardus_success #4cc38a;
+@define-color pardus_danger #ff7b7b;
+@define-color pardus_warning #ffb454;

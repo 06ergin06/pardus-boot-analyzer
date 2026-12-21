@@ -7,8 +7,9 @@ import datetime
 import math
 import re
 
+from src import theme
 from src.locale_mgr import tr
-from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES, PHASE_COLORS, GOOD, MUTED
+from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES
 from src.service_db import get_description
 try:
     from gi.repository import Pango
@@ -193,7 +194,7 @@ class AnalysisPage:
         cr.clip()
         for i, _name, _val, x, w in self._phase_spans(width):
             color = Gdk.RGBA()
-            color.parse(PHASE_COLORS[i])
+            color.parse(theme.phase_colors()[i])
             Gdk.cairo_set_source_rgba(cr, color)
             gap = 2 if x + w < width - 1 else 0
             cr.rectangle(x, 0, max(w - gap, 1), height)
@@ -225,7 +226,7 @@ class AnalysisPage:
             for i, name, val in self._phases:
                 cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                 lbl_name = Gtk.Label(xalign=0)
-                lbl_name.set_markup(f"<span foreground='{PHASE_COLORS[i]}'>\u25cf</span> {GLib.markup_escape_text(name.split(' (')[0])}")
+                lbl_name.set_markup(f"<span foreground='{theme.phase_colors()[i]}'>\u25cf</span> {GLib.markup_escape_text(name.split(' (')[0])}")
                 lbl_name.set_ellipsize(Pango.EllipsizeMode.END)
                 lbl_name.set_tooltip_text(name)
                 cell.pack_start(lbl_name, False, False, 0)
@@ -263,12 +264,12 @@ class AnalysisPage:
             
             if total_savings_sec > 0:
                 self.lbl_savings_val.set_markup(
-                    f"{tr('savings_potansiyeli')}: <span foreground='{GOOD}' weight='bold'>~{total_savings_sec:.2f} {tr('select_lbl')}</span>"
+                    f"{tr('savings_potansiyeli')}: <span foreground='{theme.color('success')}' weight='bold'>~{total_savings_sec:.2f} {tr('select_lbl')}</span>"
                 )
                 self.btn_quick_optimize.set_label(f"{tr('tum_onerilenleri_disable')} (+{total_savings_sec:.1f} {tr('seconds_gain')})")
                 self.btn_quick_optimize.set_sensitive(True)
             else:
-                self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <span color='{MUTED}'><b>0.00 {tr('select_lbl')}</b></span>")
+                self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <span color='{theme.color('muted')}'><b>0.00 {tr('select_lbl')}</b></span>")
                 self.btn_quick_optimize.set_label(tr("system_optimize_edilmis"))
                 self.btn_quick_optimize.set_sensitive(False)
                 
