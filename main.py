@@ -124,8 +124,12 @@ class PardusAboutDialog(Gtk.AboutDialog):
             else:
                 self.set_logo_icon_name("utilities-system-monitor")
             
-        self.set_authors(["İbrahim Hakkı Ergin (Oluşturan, Tasarım, Grafikler)"])
+        self.set_authors(["İbrahim Hakkı Ergin"])
         self.set_artists(["İbrahim Hakkı Ergin"])
+        self.add_credit_section(
+            tr("contributors"),
+            ["Ali Haydar Sucu", "Huzeyfe Çağılcı"],
+        )
         
         self.connect("response", lambda dialog, response_id: dialog.destroy())
 
