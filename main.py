@@ -147,17 +147,11 @@ class PardusBootManager:
         hb.set_title(tr("title"))
         self.window.set_titlebar(hb)
         
-        # Load logo for HeaderBar using Pixbuf to handle SVG scaling cleanly and pack on the left
         try:
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_path, 28, 28, True)
-            img_logo = Gtk.Image.new_from_pixbuf(pixbuf)
-        except Exception:
-            img_logo = Gtk.Image.new_from_icon_name("utilities-system-monitor", Gtk.IconSize.MENU)
-            
-        img_logo.set_margin_start(6)
-        img_logo.set_margin_end(6)
-        hb.pack_start(img_logo)
-        
+            Gtk.Window.set_default_icon_from_file(icon_path)
+        except GLib.Error:
+            pass
+
         # Add About button to HeaderBar
         btn_about = Gtk.Button()
         btn_about.set_image(Gtk.Image.new_from_icon_name("help-about-symbolic", Gtk.IconSize.BUTTON))

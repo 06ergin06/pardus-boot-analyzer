@@ -14,6 +14,7 @@
 /* ── Pardus brand accent (only hardcoded value) ── */
 @define-color pardus_accent #f1b82d;
 @define-color borders alpha(@theme_fg_color, 0.12);
+@define-color card_surface @theme_base_color;
 
 
 /* ═══════════════════════════════════════════════════════════
@@ -42,14 +43,12 @@ window {
 .sidebar-title {
     font-size: 1.05em;
     font-weight: 800;
-    color: @pardus_accent;
+    color: @theme_fg_color;
 }
 
 .sidebar-subtitle {
-    font-size: 0.8em;
-    font-weight: 600;
-    opacity: 0.6;
-    margin-bottom: 6px;
+    font-size: 0.85em;
+    opacity: 0.7;
 }
 
 /*
@@ -63,9 +62,19 @@ window {
     padding: 4px;
 }
 
-/* Individual rows inside navigation-sidebar — Adwaita styles these natively */
+/* Selection: neutral tint plus a Pardus yellow marker, the same on every theme */
 .navigation-sidebar > row {
     border-radius: 6px;
+    margin: 1px 4px;
+}
+
+.navigation-sidebar > row:selected {
+    background-color: alpha(@theme_fg_color, 0.09);
+    background-image: linear-gradient(@pardus_accent, @pardus_accent);
+    background-repeat: no-repeat;
+    background-size: 3px 18px;
+    background-position: left center;
+    color: @theme_fg_color;
 }
 
 .navigation-sidebar > row image {
@@ -123,15 +132,14 @@ headerbar button.flat {
    in GTK3 we replicate it with @theme_base_color + border.
    ═══════════════════════════════════════════════════════════ */
 .card {
-    background-color: @theme_base_color;
+    background-color: @card_surface;
     border: 1px solid @borders;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 12px;
+    border-radius: 10px;
+    padding: 18px;
 }
 
 .card-title {
-    font-size: 0.95em;
+    font-size: 1.05em;
     font-weight: 700;
     color: @theme_fg_color;
     margin-bottom: 8px;
@@ -140,40 +148,39 @@ headerbar button.flat {
 /* Frame-style grouping (lighter alternative to card) */
 .group-frame {
     border: 1px solid @borders;
-    border-radius: 8px;
-    margin-bottom: 12px;
+    border-radius: 10px;
 }
 
 
 /* ═══════════════════════════════════════════════════════════
-   BOOT TIME CIRCLE  (Analysis dashboard)
+   ANALYSIS DASHBOARD
    ═══════════════════════════════════════════════════════════ */
-.boot-circle-container {
-    background-color: @theme_bg_color;
-    border: 2px solid @borders;
-    border-radius: 84px;
-    min-width: 160px;
-    min-height: 160px;
-    margin: 12px;
-}
-
 .boot-time-value {
-    font-size: 1.9em;
-    font-weight: 800;
-    color: @theme_selected_bg_color;
+    font-size: 3.2em;
+    font-weight: 700;
+    color: @theme_fg_color;
 }
 
-.boot-time-label {
-    font-size: 0.8em;
-    opacity: 0.6;
+.phase-value {
+    font-size: 1.15em;
+    font-weight: 700;
 }
 
-
-/* ═══════════════════════════════════════════════════════════
-   ANALYSIS / BLAME ROWS
-   ═══════════════════════════════════════════════════════════ */
 .blame-row {
-    padding: 3px 0;
+    padding: 10px 0;
+    border-top: 1px solid @borders;
+}
+
+/* Service name that opens the service; lines up with the text below it */
+button.flat.service-link {
+    padding: 0;
+    min-height: 0;
+    font-weight: 700;
+}
+
+button.flat.service-link:hover {
+    background: none;
+    color: @theme_selected_bg_color;
 }
 
 /* Badge on slow services */
@@ -186,29 +193,28 @@ headerbar button.flat {
     border-radius: 4px;
 }
 
-.optimizable-row {
-    background-color: alpha(@pardus_accent, 0.08);
-    border-left: 3px solid @pardus_accent;
-    border-radius: 4px;
-    padding: 6px 8px;
-    margin-bottom: 4px;
-}
-
 
 /* ═══════════════════════════════════════════════════════════
-   AUTOSTART ROWS
+   BOXED LIST  (autostart apps, custom profiles, restore points)
    ═══════════════════════════════════════════════════════════ */
-.autostart-row {
-    background-color: @theme_base_color;
+.boxed-list {
+    background-color: @card_surface;
     border: 1px solid @borders;
-    border-radius: 6px;
-    margin-bottom: 6px;
-    padding: 10px 14px;
-    transition: border-color 100ms ease-in-out;
+    border-radius: 10px;
 }
 
-.autostart-row:hover {
-    border-color: shade(@theme_bg_color, 0.78);
+.boxed-list > row {
+    background-color: transparent;
+    padding: 10px 14px;
+    border-bottom: 1px solid @borders;
+}
+
+.boxed-list > row:last-child {
+    border-bottom: none;
+}
+
+.row-title {
+    font-weight: 700;
 }
 
 
@@ -216,9 +222,9 @@ headerbar button.flat {
    PROFILE CARDS
    ═══════════════════════════════════════════════════════════ */
 .profile-card {
-    background-color: @theme_base_color;
+    background-color: @card_surface;
     border: 1px solid @borders;
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 16px;
     transition: border-color 120ms ease-in-out;
 }
@@ -227,8 +233,15 @@ headerbar button.flat {
     border-color: shade(@borders, 0.85);
 }
 
+.profile-icon {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
+    background-color: alpha(@pardus_accent, 0.22);
+}
+
 .profile-title {
-    font-size: 0.95em;
+    font-size: 1.05em;
     font-weight: 700;
     color: @theme_fg_color;
 }
@@ -257,23 +270,29 @@ button.flat:hover {
     background-color: alpha(@theme_fg_color, 0.08);
 }
 
+/* Stops, masks or disables a service */
+button.danger:not(:disabled) {
+    color: @error_color;
+}
+
 
 /* ═══════════════════════════════════════════════════════════
    TREEVIEW (Services list)
    Let the theme handle row height, colors, selection.
    We only ensure header looks consistent.
    ═══════════════════════════════════════════════════════════ */
-treeview {
-    background-color: @theme_base_color;
+treeview.view {
+    background-color: @card_surface;
+    -GtkTreeView-vertical-separator: 10;
     /* No font-size — inherit system default */
 }
 
-treeview:selected {
+treeview.view:selected {
     background-color: @theme_selected_bg_color;
     color: @theme_selected_fg_color;
 }
 
-treeview header button {
+treeview.view header button {
     font-weight: 600;
     font-size: 0.88em;
     color: mix(@theme_fg_color, @theme_bg_color, 0.35);
@@ -354,7 +373,7 @@ searchentry:focus {
 
 /* dim-label is a standard GTK class — just ensure it's available */
 .dim-label {
-    opacity: 0.55;
+    opacity: 0.7;
 }
 
 .success-text {
@@ -377,16 +396,16 @@ searchentry:focus {
 
 /* content-title / content-subtitle used on older page headers */
 .content-title {
-    font-size: 1.3em;
+    font-size: 1.5em;
     font-weight: 700;
     color: @theme_fg_color;
     margin-bottom: 4px;
 }
 
 .content-subtitle {
-    font-size: 0.88em;
-    opacity: 0.6;
-    margin-bottom: 16px;
+    font-size: 0.95em;
+    opacity: 0.7;
+    margin-bottom: 8px;
 }
 
 /* sidebar-title / sidebar-subtitle kept for branding block */

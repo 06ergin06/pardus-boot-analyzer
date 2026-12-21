@@ -2,46 +2,20 @@
  * Pardus Boot Analyzer — Dark Mode Overrides
  * Loaded on top of style.css only when a dark theme is active.
  * Most dark adaptation is automatic via @theme_* tokens.
- * This file only tweaks values that need explicit dark-mode adjustments.
  */
 
-/* Slightly more visible card borders in dark */
+/* In dark, cards sit above the window: lighter than the background, not darker */
 .card,
 .profile-card,
-.autostart-row,
-.group-frame {
-    border-color: shade(@theme_bg_color, 0.72);
+.boxed-list,
+treeview.view:not(:selected) {
+    background-color: mix(@theme_bg_color, @theme_fg_color, 0.06);
 }
 
-/* Sidebar separator slightly brighter in dark */
-.sidebar {
-    border-right-color: shade(@theme_bg_color, 0.72);
+treeview.view header button {
+    background-color: mix(@theme_bg_color, @theme_fg_color, 0.03);
 }
 
-/* Boot circle in dark */
-.boot-circle-container {
-    border-color: shade(@theme_bg_color, 0.72);
-}
-
-/* Treeview header in dark */
-treeview header button {
-    background-color: shade(@theme_bg_color, 0.93);
-    border-bottom-color: shade(@theme_bg_color, 0.72);
-}
-
-/* Detail panel in dark */
-.detail-panel {
-    background-color: shade(@theme_bg_color, 0.90);
-    border-top-color: shade(@theme_bg_color, 0.72);
-}
-
-/* Search entry in dark */
 searchentry {
     background-color: shade(@theme_base_color, 1.05);
-    border-color: shade(@theme_bg_color, 0.72);
-}
-
-/* Optimizable row accent in dark — slightly more visible */
-.optimizable-row {
-    background-color: alpha(@pardus_accent, 0.10);
 }
