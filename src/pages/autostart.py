@@ -44,6 +44,8 @@ class AutostartPage:
         
         self.autostart_listbox = Gtk.ListBox()
         self.autostart_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        self.autostart_listbox.set_valign(Gtk.Align.START)
+        self.autostart_listbox.get_style_context().add_class("boxed-list")
         scrolled.add(self.autostart_listbox)
         
         box.show_all()
@@ -66,7 +68,6 @@ class AutostartPage:
         else:
             for entry in entries:
                 row = Gtk.ListBoxRow()
-                row.get_style_context().add_class("autostart-row")
                 
                 h_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                 row.add(h_box)
@@ -77,7 +78,8 @@ class AutostartPage:
                 
                 v_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                 lbl_name = Gtk.Label(xalign=0)
-                lbl_name.set_markup(f"<b>{entry['name']}</b>")
+                lbl_name.set_text(entry['name'])
+                lbl_name.get_style_context().add_class("row-title")
                 v_box.pack_start(lbl_name, False, False, 0)
                 
                 lbl_cmd = Gtk.Label(xalign=0)
@@ -90,6 +92,7 @@ class AutostartPage:
                 
                 lbl_delay = Gtk.Label(label=tr("delay") + ":")
                 lbl_delay.set_valign(Gtk.Align.CENTER)
+                lbl_delay.get_style_context().add_class("dim-label")
                 h_box.pack_start(lbl_delay, False, False, 6)
                 
                 spin = Gtk.SpinButton.new_with_range(0, 120, 1)
@@ -106,6 +109,7 @@ class AutostartPage:
                 h_box.pack_start(switch, False, False, 12)
                 
                 btn_delete = Gtk.Button()
+                btn_delete.get_style_context().add_class("flat")
                 btn_delete.set_valign(Gtk.Align.CENTER)
                 img_del = Gtk.Image.new_from_icon_name("user-trash-symbolic", Gtk.IconSize.BUTTON)
                 btn_delete.set_image(img_del)
