@@ -1,6 +1,6 @@
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
+from gi.repository import Gtk, Gdk, GLib
 import threading
 import re
 import os
@@ -123,38 +123,6 @@ class Controller:
         sidebar_box.get_style_context().add_class("sidebar")
         main_box.pack_start(sidebar_box, False, False, 0)
 
-        # App title block
-        h_brand = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        h_brand.set_margin_start(14)
-        h_brand.set_margin_end(14)
-        h_brand.set_margin_top(16)
-        h_brand.set_margin_bottom(14)
-
-        icon_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pardus-boot-analyzer.svg")
-        try:
-            scale = self.window.get_scale_factor()
-            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_path, 40 * scale, 40 * scale, True)
-            img_logo = Gtk.Image.new_from_surface(Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, None))
-        except GLib.Error:
-            img_logo = Gtk.Image.new_from_icon_name("utilities-system-monitor", Gtk.IconSize.DND)
-        h_brand.pack_start(img_logo, False, False, 0)
-
-        v_brand = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
-        v_brand.set_valign(Gtk.Align.CENTER)
-        h_brand.pack_start(v_brand, True, True, 0)
-
-        lbl_p = Gtk.Label(xalign=0)
-        lbl_p.set_text("Pardus")
-        lbl_p.get_style_context().add_class("sidebar-title")
-        v_brand.pack_start(lbl_p, False, False, 0)
-
-        self.lbl_side_sub = Gtk.Label(xalign=0)
-        self.lbl_side_sub.set_text(tr("side_title_sub"))
-        self.lbl_side_sub.get_style_context().add_class("sidebar-subtitle")
-        v_brand.pack_start(self.lbl_side_sub, False, False, 0)
-
-        sidebar_box.pack_start(h_brand, False, False, 0)
-
         # Navigation list — use GTK's built-in .navigation-sidebar class
         self.sidebar_listbox = Gtk.ListBox()
         self.sidebar_listbox.get_style_context().add_class("navigation-sidebar")
@@ -230,7 +198,6 @@ class Controller:
             self.sidebar_listbox.add(row)
 
     def rebuild_ui_for_language(self):
-        self.lbl_side_sub.set_text(tr("side_title_sub"))
         selected_row = self.sidebar_listbox.get_selected_row()
         selected_index = selected_row.get_index() if selected_row else 0
 

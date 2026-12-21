@@ -3,6 +3,7 @@
  * Loaded on top of style.css only when a dark theme is active.
  * Most dark adaptation is automatic via @theme_* tokens.
  */
+@define-color danger_text #ff7b7b;
 
 /* In dark, cards sit above the window: lighter than the background, not darker */
 .card,
@@ -14,6 +15,11 @@ treeview.view:not(:selected) {
 
 treeview.view header button {
     background-color: mix(@theme_bg_color, @theme_fg_color, 0.03);
+}
+
+button.danger:not(:disabled),
+.error-text {
+    color: @danger_text;
 }
 
 searchentry {

@@ -90,7 +90,7 @@ except Exception:
 
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, GLib, GdkPixbuf
+from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 from src.controller import Controller
 from src.locale_mgr import tr
 
@@ -147,10 +147,22 @@ class PardusBootManager:
         hb.set_title(tr("title"))
         self.window.set_titlebar(hb)
         
+        # Logo and name on the left of the header, like Pardus Software Center
         try:
             Gtk.Window.set_default_icon_from_file(icon_path)
+            scale = self.window.get_scale_factor()
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_path, 28 * scale, 28 * scale, True)
+            img_logo = Gtk.Image.new_from_surface(Gdk.cairo_surface_create_from_pixbuf(pixbuf, scale, None))
         except GLib.Error:
-            pass
+            img_logo = Gtk.Image.new_from_icon_name("utilities-system-monitor", Gtk.IconSize.MENU)
+        self.lbl_app = Gtk.Label(label=tr("title"))
+        self.lbl_app.get_style_context().add_class("app-name")
+        h_brand = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        h_brand.set_margin_start(6)
+        h_brand.pack_start(img_logo, False, False, 0)
+        h_brand.pack_start(self.lbl_app, False, False, 0)
+        hb.pack_start(h_brand)
+        hb.set_custom_title(Gtk.Box())
 
         # Add About button to HeaderBar
         btn_about = Gtk.Button()
@@ -188,6 +200,7 @@ class PardusBootManager:
         button.set_label("EN" if new_lang == "tr" else "TR")
         self.window.set_title(tr("title"))
         self.hb.set_title(tr("title"))
+        self.lbl_app.set_text(tr("title"))
         
         # 2. Update About button tooltip text
         for child in self.window.get_titlebar().get_children():

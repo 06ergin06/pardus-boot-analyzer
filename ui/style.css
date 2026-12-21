@@ -3,18 +3,18 @@
  *
  * Philosophy:
  *  - Let Adwaita render almost everything natively
- *  - Only override what absolutely must differ (sidebar branding, page padding)
+ *  - Only override what absolutely must differ (page padding, cards, lists)
  *  - Use GTK's own .navigation-sidebar, .view, .background, .dim-label classes
- *  - No hardcoded colors except the single Pardus brand accent
+ *  - No hardcoded colors: the accent is the one the user picked
  *  - em-based font sizes so accessibility / text-scaling works correctly
  *
  * Compatible: Adwaita, Adwaita:dark, Breeze-GTK, Yaru, Arc, any GTK3 theme
  */
 
-/* ── Pardus brand accent (only hardcoded value) ── */
-@define-color pardus_accent #f1b82d;
 @define-color borders alpha(@theme_fg_color, 0.12);
 @define-color card_surface @theme_base_color;
+/* adw-gtk3 defines error_color as white, so it cannot be used for text */
+@define-color danger_text #c01c28;
 
 
 /* ═══════════════════════════════════════════════════════════
@@ -39,16 +39,9 @@ window {
 /* Fallback if theme doesn't define @sidebar_background_color */
 @define-color sidebar_background_color shade(@theme_bg_color, 0.97);
 
-/* App branding label (Pardus / Boot Analyzer) */
-.sidebar-title {
-    font-size: 1.05em;
-    font-weight: 800;
-    color: @theme_fg_color;
-}
-
-.sidebar-subtitle {
-    font-size: 0.85em;
-    opacity: 0.7;
+/* App name next to the logo in the header bar */
+.app-name {
+    font-weight: 700;
 }
 
 /*
@@ -59,21 +52,17 @@ window {
 .navigation-sidebar {
     background-color: transparent;
     border: none;
-    padding: 4px;
+    padding: 8px 4px;
 }
 
-/* Selection: neutral tint plus a Pardus yellow marker, the same on every theme */
+/* Same shape and accent tint as Pardus Greeter */
 .navigation-sidebar > row {
-    border-radius: 6px;
-    margin: 1px 4px;
+    border-radius: 8px;
+    margin: 2px 4px;
 }
 
 .navigation-sidebar > row:selected {
-    background-color: alpha(@theme_fg_color, 0.09);
-    background-image: linear-gradient(@pardus_accent, @pardus_accent);
-    background-repeat: no-repeat;
-    background-size: 3px 18px;
-    background-position: left center;
+    background-color: alpha(@theme_selected_bg_color, 0.18);
     color: @theme_fg_color;
 }
 
@@ -84,7 +73,7 @@ window {
 
 .navigation-sidebar > row:selected image,
 .navigation-sidebar > row:focus:selected image {
-    color: @theme_fg_color;
+    color: @theme_selected_bg_color;
     opacity: 1;
 }
 
@@ -134,7 +123,8 @@ headerbar button.flat {
 .card {
     background-color: @card_surface;
     border: 1px solid @borders;
-    border-radius: 10px;
+    border-radius: 12px;
+    box-shadow: none;
     padding: 18px;
 }
 
@@ -148,7 +138,7 @@ headerbar button.flat {
 /* Frame-style grouping (lighter alternative to card) */
 .group-frame {
     border: 1px solid @borders;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 
@@ -200,7 +190,7 @@ button.flat.service-link:hover {
 .boxed-list {
     background-color: @card_surface;
     border: 1px solid @borders;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .boxed-list > row {
@@ -224,7 +214,7 @@ button.flat.service-link:hover {
 .profile-card {
     background-color: @card_surface;
     border: 1px solid @borders;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 16px;
     transition: border-color 120ms ease-in-out;
 }
@@ -237,7 +227,7 @@ button.flat.service-link:hover {
     min-width: 36px;
     min-height: 36px;
     border-radius: 8px;
-    background-color: alpha(@pardus_accent, 0.22);
+    background-color: alpha(@theme_fg_color, 0.08);
 }
 
 .profile-title {
@@ -272,7 +262,7 @@ button.flat:hover {
 
 /* Stops, masks or disables a service */
 button.danger:not(:disabled) {
-    color: @error_color;
+    color: @danger_text;
 }
 
 
@@ -345,7 +335,7 @@ treeview.view header button {
 }
 
 .error-text {
-    color: @error_color;
+    color: @danger_text;
     font-size: 0.88em;
 }
 
@@ -385,7 +375,7 @@ searchentry:focus {
 }
 
 .error-text {
-    color: @error_color;
+    color: @danger_text;
 }
 
 /* status label at sidebar bottom — inherits dim-label */
@@ -408,7 +398,6 @@ searchentry:focus {
     margin-bottom: 8px;
 }
 
-/* sidebar-title / sidebar-subtitle kept for branding block */
 .sidebar-item-label {
     font-size: 0.93em;
 }
