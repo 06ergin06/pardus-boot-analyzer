@@ -500,6 +500,7 @@ class AnalysisPage:
         
         dialog.set_current_folder(os.path.expanduser("~"))
         dialog.set_current_name(tr("pdf_default_filename"))
+        dialog.set_do_overwrite_confirmation(True)
         
         resp = dialog.run()
         path = dialog.get_filename()
