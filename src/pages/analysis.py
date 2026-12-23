@@ -5,6 +5,7 @@ import threading
 import cairo
 import datetime
 import math
+import os
 import re
 
 from src import theme
@@ -497,6 +498,7 @@ class AnalysisPage:
         filter_pdf.add_pattern("*.pdf")
         dialog.add_filter(filter_pdf)
         
+        dialog.set_current_folder(os.path.expanduser("~"))
         dialog.set_current_name(tr("pdf_default_filename"))
         
         resp = dialog.run()
