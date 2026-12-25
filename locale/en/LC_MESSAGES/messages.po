@@ -760,3 +760,27 @@ msgstr "Authorize"
 msgid "yetkilendirildi"
 msgstr "Authorized, loading logs..."
 
+
+msgid "report_title"
+msgstr "Boot Analysis Report"
+
+msgid "report_longest_phase"
+msgstr "Total boot time. Longest phase: {name}, {percent}."
+
+msgid "report_percent"
+msgstr "{}%"
+
+msgid "report_slowest_title"
+msgstr "Slowest services"
+
+msgid "report_slowest_note"
+msgstr "Services start in parallel, so these times overlap and do not add up to the boot time."
+
+msgid "report_suggestions_title"
+msgstr "Services you can turn off"
+
+msgid "report_suggestions_note"
+msgstr "Their start times add up to {}. The real gain can be smaller, because services start in parallel."
+
+msgid "report_no_suggestions"
+msgstr "None of the enabled services are on the list of services that are safe to turn off."

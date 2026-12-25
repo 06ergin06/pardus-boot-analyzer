@@ -2,14 +2,13 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 import threading
-import cairo
-import datetime
 import math
 import os
 import re
 
 from src import theme
 from src.locale_mgr import tr
+from src.report import write_report
 from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES
 from src.service_db import get_description
 try:
@@ -483,7 +482,7 @@ class AnalysisPage:
                 
         threading.Thread(target=task, daemon=True).start()
 
-    # --- PDF Report Generation (Cairo) ---
+    # --- PDF Report ---
     def _on_pdf_clicked(self, button):
         dialog = Gtk.FileChooserDialog(
             title=tr("pdf_title"), parent=self.window,
@@ -514,214 +513,38 @@ class AnalysisPage:
             
             def task():
                 try:
-                    print_op = Gtk.PrintOperation()
-                    print_op.set_export_filename(path)
-                    print_op.connect("draw-page", self._draw_pdf_page)
-                    print_op.set_n_pages(1)
-                    GLib.idle_add(run_print_op, print_op)
+                    write_report(path, self._report_data())
+                    GLib.idle_add(done)
                 except Exception as e:
                     GLib.idle_add(self.set_status, f"{tr('pdf_hatasi')}{e}")
                     
-            def run_print_op(print_op):
-                try:
-                    result = print_op.run(Gtk.PrintOperationAction.EXPORT, self.window)
-                    if result == Gtk.PrintOperationResult.APPLY:
-                        self.set_status(tr("pdf_saved").format(path))
-                        info = Gtk.MessageDialog(
-                            parent=self.window, flags=Gtk.DialogFlags.MODAL,
-                            type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
-                            message_format=tr("pdf_done_title")
-                        )
-                        info.add_button(tr("ok"), Gtk.ResponseType.OK)
-                        info.format_secondary_text(tr("pdf_done_select").format(path))
-                        info.run()
-                        info.hide()
-                        GLib.idle_add(info.destroy)
-                    else:
-                        self.set_status(tr("pdf_tamamlanamadi"))
-                except Exception as e:
-                    self.set_status(f"{tr('pdf_hatasi')}{e}")
+            def done():
+                self.set_status(tr("pdf_saved").format(path))
+                info = Gtk.MessageDialog(
+                    parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                    type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
+                    message_format=tr("pdf_done_title")
+                )
+                info.add_button(tr("ok"), Gtk.ResponseType.OK)
+                info.format_secondary_text(tr("pdf_done_select").format(path))
+                info.run()
+                info.hide()
+                GLib.idle_add(info.destroy)
                     
             threading.Thread(target=task, daemon=True).start()
 
-    def _draw_wrapped_text(self, cr, text, x, y, max_width, line_height):
-        words = text.split(" ")
-        lines = []
-        current_line = []
-        for word in words:
-            test_line = " ".join(current_line + [word])
-            extents = cr.text_extents(test_line)
-            if extents.x_advance > max_width:
-                if current_line:
-                    lines.append(" ".join(current_line))
-                    current_line = [word]
-                else:
-                    lines.append(word)
-                    current_line = []
-            else:
-                current_line.append(word)
-        if current_line:
-            lines.append(" ".join(current_line))
-            
-        for line in lines:
-            cr.move_to(x, y)
-            cr.show_text(line)
-            y += line_height
-        return y
-
-    def _draw_pdf_page(self, operation, context, page_nr):
-        cr = context.get_cairo_context()
-        
-        cr.set_source_rgb(0.05, 0.5, 0.7)
-        cr.rectangle(50, 50, 495, 45)
-        cr.fill()
-        
-        cr.set_source_rgb(1.0, 1.0, 1.0)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(12)
-        cr.move_to(70, 78)
-        cr.show_text(tr("pdf_baslik").upper())
-        
-        date_str = datetime.datetime.now().strftime("%d.%m.%Y %H:%M")
-        cr.set_font_size(8)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.move_to(390, 76)
-        cr.show_text(f"{tr('pdf_date')}: {date_str}")
-        
-        cr.set_source_rgb(0.2, 0.2, 0.2)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(12)
-        cr.move_to(50, 125)
-        cr.show_text(tr("pdf_system_ozeti"))
-        
-        cr.set_source_rgb(0.8, 0.8, 0.8)
-        cr.set_line_width(1)
-        cr.move_to(50, 132)
-        cr.line_to(545, 132)
-        cr.stroke()
-        
-        info = self.manager.get_system_info()
+    def _report_data(self):
         total_time, full_text = self.manager.get_total_boot_time()
-        
-        cr.set_source_rgb(0.3, 0.3, 0.3)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(10)
-        
-        y = 150
-        cr.move_to(60, y); cr.show_text(f"{tr('sys_os')} {info['os']}")
-        cr.move_to(300, y); cr.show_text(f"{tr('sys_kernel')} {info['kernel']}")
-        
-        y = 170
-        cr.move_to(60, y); cr.show_text(f"{tr('sys_ram')} {info['ram']}")
-        cr.move_to(300, y); cr.show_text(f"{tr('sys_uptime')} {info['uptime']}")
-        
-        y = 190
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.move_to(60, y); cr.show_text(f"{tr('toplam_boot')}: {self._format_time(total_time)}")
-        
-        cr.set_source_rgb(0.2, 0.2, 0.2)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(12)
-        cr.move_to(50, 230)
-        cr.show_text(tr("pdf_boot_asamalari"))
-        
-        cr.set_source_rgb(0.8, 0.8, 0.8)
-        cr.move_to(50, 237)
-        cr.line_to(545, 237)
-        cr.stroke()
-        
-        y = 255
-        cr.set_source_rgb(0.3, 0.3, 0.3)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(10)
-        
-        for _i, name, val in self._boot_phases(full_text):
-            cr.move_to(70, y); cr.show_text(f"•  {name}:")
-            cr.move_to(250, y); cr.show_text(self._format_time(val))
-            y += 18
-            
-        cr.set_source_rgb(0.2, 0.2, 0.2)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(12)
-        cr.move_to(50, y + 15)
-        cr.show_text(tr("pdf_yavas_hizmetler"))
-        
-        cr.set_source_rgb(0.8, 0.8, 0.8)
-        cr.move_to(50, y + 22)
-        cr.line_to(545, y + 22)
-        cr.stroke()
-        
-        enabled_map = self.manager.get_unit_file_states()
-        blame_list, _ = self.manager.get_blame_data()
-        
-        y += 38
-        cr.set_source_rgb(0.3, 0.3, 0.3)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(10)
-        
-        for item in blame_list[:5]:
-            cr.move_to(70, y); cr.show_text(f"•  {item['name']}:")
-            cr.move_to(350, y); cr.show_text(self._format_time(item['time']))
-            y += 16
-            
-        cr.set_source_rgb(0.2, 0.2, 0.2)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-        cr.set_font_size(12)
-        cr.move_to(50, y + 15)
-        cr.show_text(tr("pdf_opt_onerileri"))
-        
-        cr.set_source_rgb(0.8, 0.8, 0.8)
-        cr.move_to(50, y + 22)
-        cr.line_to(545, y + 22)
-        cr.stroke()
-        
-        optimizable_services, total_savings_sec = self._get_optimizable_services()
-        y += 40
-        cr.set_source_rgb(0.3, 0.3, 0.3)
-        cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(10)
-        
-        if total_savings_sec > 0:
-            cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-            cr.set_source_rgb(0.1, 0.5, 0.3)
-            cr.move_to(60, y)
-            cr.show_text(f"{tr('savings_potansiyeli')}: ~{total_savings_sec:.2f} {tr('select_gained_lbl')}")
-            cr.set_source_rgb(0.3, 0.3, 0.3)
-            cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-            
-            y += 20
-            remaining = len(optimizable_services)
-            for i, item in enumerate(optimizable_services):
-                if y > 710:
-                    cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-                    cr.move_to(70, y)
-                    more_count = remaining - i
-                    msg = tr("pdf_ve_other_oneriler").format(more_count)
-                    cr.show_text(msg)
-                    break
-                
-                cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
-                cr.move_to(70, y); cr.show_text(f"- {item['name']} ({self._format_time(item['time_str'])})")
-                cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
-                y += 14
-                
-                # Draw wrapped suggestion text dynamically to prevent clipping and line overflow
-                y = self._draw_wrapped_text(cr, item['suggestion'], 85, y, 440, 14)
-                y += 8
-        else:
-            cr.move_to(60, y)
-            cr.show_text(tr("pdf_no_opt"))
-            y += 20
-            
-        cr.set_source_rgb(0.6, 0.6, 0.6)
-        cr.set_font_size(8)
-        cr.move_to(50, 780)
-        cr.line_to(545, 780)
-        cr.stroke()
-        cr.move_to(50, 792)
-        cr.show_text(tr("pdf_footer"))
-        cr.move_to(480, 792)
-        cr.show_text(tr("pdf_sayfa_1_1"))
+        optimizable, savings = self._get_optimizable_services()
+        return {
+            "info": self.manager.get_system_info(),
+            "total_time": total_time,
+            "phases": self._boot_phases(full_text),
+            "blame": self.manager.get_blame_data()[0],
+            "optimizable": optimizable,
+            "savings": savings,
+            "format_time": self._format_time,
+        }
 
     # --- Page 2: Autostart ---
 
