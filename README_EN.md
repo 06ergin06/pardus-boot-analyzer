@@ -32,7 +32,7 @@ This application was developed independently for the 2026 TEKNOFEST Pardus Bug C
 * **Boot & Current State Separation:** Allows managing service startup configuration (start at boot / do not start) and current runtime state (start now / stop now) independently. Offers dual-action prompt options.
 * **Custom Profile Management:** Apply presets like Network, Server, Office, or add and backup your custom services.
 * **Startup Applications:** List, add, or remove applications configured to auto-start when the user session begins.
-* **PDF Reporting:** Generates a PDF report with the boot phases, a timeline of the units that held up the boot, the 10 slowest services, and the services you can turn off.
+* **PDF Reporting:** Generates a PDF report with the boot phases, the 10 slowest services, and the services you can turn off.
 * **Native Log Viewer:** Displays systemd journal logs (journalctl) with automatic administrator privilege prompt when needed.
 
 ## Requirements

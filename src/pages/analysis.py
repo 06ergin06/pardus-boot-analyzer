@@ -540,7 +540,6 @@ class AnalysisPage:
             "info": self.manager.get_system_info(),
             "total_time": total_time,
             "phases": self._boot_phases(full_text),
-            "chain": self.manager.get_critical_chain(),
             "blame": self.manager.get_blame_data()[0],
             "optimizable": optimizable,
             "savings": savings,

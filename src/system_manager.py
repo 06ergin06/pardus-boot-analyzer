@@ -127,22 +127,6 @@ class SystemManager:
         self._total_boot_time_cache = (res, output.strip())
         return self._total_boot_time_cache
 
-    def get_critical_chain(self):
-        """Units the boot had to wait for, in start order; empty when systemd cannot tell."""
-        try:
-            output = subprocess.check_output(
-                ["systemd-analyze", "critical-chain", "--no-pager"],
-                encoding="utf-8", env={**os.environ, "LC_ALL": "C.UTF-8"}, stderr=subprocess.DEVNULL
-            )
-        except (OSError, subprocess.CalledProcessError):
-            return []
-        return self.parse_critical_chain(output)
-
-    @staticmethod
-    def parse_critical_chain(output):
-        units = re.findall(r"^[\s└─]*(\S+) @(.+?) \+(.+?)\s*$", output, re.MULTILINE)
-        return [{"name": n, "start": s, "time": t} for n, s, t in reversed(units)]
-
     def enable_service(self, name):
         return self._run_auth(["enable", name])
 

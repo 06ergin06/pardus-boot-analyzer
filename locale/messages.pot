@@ -761,3 +761,27 @@ msgstr ""
 msgid "yetkilendirildi"
 msgstr ""
 
+
+msgid "report_title"
+msgstr ""
+
+msgid "report_longest_phase"
+msgstr ""
+
+msgid "report_percent"
+msgstr ""
+
+msgid "report_slowest_title"
+msgstr ""
+
+msgid "report_slowest_note"
+msgstr ""
+
+msgid "report_suggestions_title"
+msgstr ""
+
+msgid "report_suggestions_note"
+msgstr ""
+
+msgid "report_no_suggestions"
+msgstr ""

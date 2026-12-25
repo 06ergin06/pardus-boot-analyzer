@@ -760,3 +760,27 @@ msgstr "Yetkilendir"
 msgid "yetkilendirildi"
 msgstr "Yetkilendirildi, loglar yükleniyor..."
 
+
+msgid "report_title"
+msgstr "Açılış Analiz Raporu"
+
+msgid "report_longest_phase"
+msgstr "Toplam açılış süresi. En uzun aşama: {name}, {percent}."
+
+msgid "report_percent"
+msgstr "%{}"
+
+msgid "report_slowest_title"
+msgstr "En yavaş başlayan hizmetler"
+
+msgid "report_slowest_note"
+msgstr "Hizmetler paralel başlar; bu süreler üst üste biner ve toplamları açılış süresini vermez."
+
+msgid "report_suggestions_title"
+msgstr "Kapatılabilecek hizmetler"
+
+msgid "report_suggestions_note"
+msgstr "Başlama sürelerinin toplamı {}. Hizmetler paralel başladığı için gerçek kazanç daha az olabilir."
+
+msgid "report_no_suggestions"
+msgstr "Açık olan hizmetler arasında, kapatılması güvenli olanlar listesinden bir hizmet yok."

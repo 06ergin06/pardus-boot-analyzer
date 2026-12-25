@@ -43,7 +43,6 @@ class _Report:
     def draw(self):
         self._header()
         self._phases()
-        self._chain()
         self._slowest()
         self._suggestions()
         self._footer()
@@ -148,28 +147,6 @@ class _Report:
             self._text(name, MARGIN + 14, self.y, 240)
             self._text(self.fmt(val), PAGE_W - MARGIN - 130, self.y, 70, right=True)
             self._text(tr("report_percent").format(round(100 * sec / total)), PAGE_W - MARGIN - 50, self.y, 50, color="fg_dim", right=True)
-            self.y += 16
-
-    def _chain(self):
-        """Units that held up the boot, placed on the userspace timeline."""
-        chain = [
-            (unit["name"], parse_blame_time(unit["start"]), parse_blame_time(unit["time"]), unit["time"])
-            for unit in self.data["chain"]
-        ]
-        end = max((start + sec for _, start, sec, _ in chain), default=0)
-        if not end:
-            return
-        self._section(tr("report_chain_title"), tr("report_chain_note"), 40)
-        x0, width = MARGIN + 190, WIDTH - 190 - 50
-        self._text("0s", x0, self.y, 60, 7.5, "fg_faint")
-        self._text(self.fmt(f"{end:.3f}s"), x0 + width - 60, self.y, 60, 7.5, "fg_faint", right=True)
-        self.y += 13
-        for name, start, sec, time in chain:
-            self._need(16)
-            self._text(name, MARGIN, self.y, 180)
-            self._bar(x0, self.y + 6, width, 0.75, "border")
-            self._bar(x0 + width * start / end, self.y + 2, width * sec / end, 8, "accent")
-            self._text(self.fmt(time), PAGE_W - MARGIN - 45, self.y, 45, right=True)
             self.y += 16
 
     def _slowest(self):

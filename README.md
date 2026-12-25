@@ -32,7 +32,7 @@ Bu uygulama, bağımsız bir geliştirici tarafından 2026 TEKNOFEST Pardus Hata
 * **Açılış ve Anlık Durum Ayrımı:** Servislerin başlangıç ayarlarını (açılışta çalışsın/çalışmasın) ve o anki çalışma durumlarını (şimdi başlat/durdur) ayrı ayrı yönetebilmenizi sağlar. Çift yönlü işlem önerileri sunar.
 * **Özel Profil Yönetimi:** Ağ, Sunucu, Ofis gibi hazır optimizasyon profillerini uygulayabilir veya kendi özel servisinizi ekleyip yedekleyebilirsiniz.
 * **Başlangıç Uygulamaları:** Kullanıcı oturumu başladığında otomatik çalışan uygulamaları listeleyebilir, yenilerini ekleyebilir veya kaldırabilirsiniz.
-* **PDF Raporlama:** Açılış aşamalarını, açılışı bekleten birimlerin zaman çizelgesini, en yavaş başlayan 10 hizmeti ve kapatılabilecek hizmetleri içeren bir PDF raporu oluşturur.
+* **PDF Raporlama:** Açılış aşamalarını, en yavaş başlayan 10 hizmeti ve kapatılabilecek hizmetleri içeren bir PDF raporu oluşturur.
 * **Yerel Log İzleyici:** Yetki gerektiğinde otomatik olarak yönetici doğrulaması talep ederek servislerin systemd günlük kayıtlarını (journalctl) gösterir.
 
 ## Gereksinimler
