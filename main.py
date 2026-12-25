@@ -114,8 +114,11 @@ except Exception:
     pass
 
 import gi
+from gi.repository import GLib
+# Desktops find the panel icon by matching this name to the .desktop file; GTK reads it on import.
+GLib.set_prgname("pardus-boot-analyzer")
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
+from gi.repository import Gtk, Gdk, GdkPixbuf
 from src.controller import Controller
 from src.locale_mgr import tr
 
