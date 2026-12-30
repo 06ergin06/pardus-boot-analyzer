@@ -1030,10 +1030,7 @@ class ServicesPage:
             try:
                 log = self.manager.get_journal_log(n)
                 out = log.strip() if log else ""
-                lowered = out.lower()
-                if (not out or "-- no entries --" in lowered
-                        or "not seeing messages" in lowered
-                        or "permission denied" in lowered):
+                if self.manager.journal_output_needs_auth(out):
                     if self.manager.password is None:
                         GLib.idle_add(prompt_auth)
                         return

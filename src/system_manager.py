@@ -161,6 +161,11 @@ class SystemManager:
         return env
 
     def verify_sudo_password(self, password):
+        """Check a password without caching it.
+
+        The caller decides whether to keep the password (for example only
+        after the password dialog actually succeeded).
+        """
         if not password:
             return False
         try:
@@ -171,10 +176,7 @@ class SystemManager:
                 timeout=15,
                 env=self._c_env()
             )
-            if result.returncode == 0:
-                self.password = password
-                return True
-            return False
+            return result.returncode == 0
         except (subprocess.TimeoutExpired, OSError):
             return False
 
@@ -228,6 +230,17 @@ class SystemManager:
         else:
             return False, msg
 
+    @staticmethod
+    def journal_output_needs_auth(text):
+        lowered = (text or "").strip().lower()
+        return (
+            not lowered
+            or "-- no entries --" in lowered
+            or "not seeing messages" in lowered
+            or "insufficient permissions" in lowered
+            or "no journal files were found" in lowered
+        )
+
     def get_journal_log(self, name, lines=100):
         env = self._c_env()
         result = subprocess.run(
@@ -235,15 +248,7 @@ class SystemManager:
             capture_output=True, text=True, timeout=15, env=env
         )
         out = result.stdout.strip()
-        lowered = out.lower()
-        needs_root = (
-            not out
-            or "-- no entries --" in lowered
-            or "not seeing messages" in lowered
-            or "insufficient permissions" in lowered
-            or "permission denied" in lowered
-        )
-        if needs_root and self.password is not None:
+        if self.journal_output_needs_auth(out) and self.password is not None:
             try:
                 res = subprocess.run(
                     ["sudo", "-S", "-p", "", "journalctl", "-u", name, "--no-pager", "-n", str(lines)],
@@ -252,6 +257,12 @@ class SystemManager:
                 )
                 if res.returncode == 0:
                     return res.stdout
+                err = (res.stderr or res.stdout or "").lower()
+                if any(marker in err for marker in (
+                    "incorrect password", "sorry, try again",
+                    "authentication failure", "password is required",
+                )):
+                    self.password = None
             except Exception:
                 pass
         return result.stdout if result.returncode == 0 else result.stderr

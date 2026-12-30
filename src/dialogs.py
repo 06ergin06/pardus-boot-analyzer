@@ -155,14 +155,13 @@ class PasswordDialog(Gtk.Dialog):
         self.btn_auth = Gtk.Button(label=tr("yetkilendir"))
         self.btn_auth.get_style_context().add_class("suggested-action")
         self.btn_auth.connect("clicked", self._on_auth_clicked)
-        self.add_action_widget(self.btn_auth, Gtk.ResponseType.OK)
-        
+
         content = self.get_content_area()
         content.set_margin_start(16)
         content.set_margin_end(16)
         content.set_margin_top(16)
         content.set_margin_bottom(16)
-        
+
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         content.pack_start(vbox, True, True, 0)
         
@@ -193,7 +192,12 @@ class PasswordDialog(Gtk.Dialog):
         self.lbl_error = Gtk.Label(xalign=0)
         self.lbl_error.get_style_context().add_class("error-text")
         vbox.pack_start(self.lbl_error, False, False, 0)
-        
+
+        h_actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        h_actions.set_halign(Gtk.Align.END)
+        h_actions.pack_start(self.btn_auth, False, False, 0)
+        vbox.pack_start(h_actions, False, False, 0)
+
         self.show_all()
 
     def _on_show_toggled(self, widget):

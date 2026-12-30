@@ -19,7 +19,7 @@ class SystemManagerTest(unittest.TestCase):
         with mock.patch("src.system_manager.subprocess.run", return_value=completed) as run:
             ok = self.manager.verify_sudo_password("secret")
         self.assertTrue(ok)
-        self.assertEqual(self.manager.password, "secret")
+        self.assertIsNone(self.manager.password)
         args, kwargs = run.call_args
         self.assertEqual(args[0], ["sudo", "-S", "-p", "", "-v"])
         self.assertEqual(kwargs["input"], "secret\n")
@@ -32,6 +32,56 @@ class SystemManagerTest(unittest.TestCase):
         with mock.patch("src.system_manager.subprocess.run", return_value=completed):
             ok = self.manager.verify_sudo_password("wrong")
         self.assertFalse(ok)
+        self.assertIsNone(self.manager.password)
+
+    def test_ensure_auth_only_stores_password_after_success(self):
+        from src.controller import Controller
+
+        class Dummy:
+            window = None
+
+            class _Manager:
+                password = None
+
+            manager = _Manager()
+
+        dummy = Dummy()
+        with mock.patch("src.controller.PasswordDialog") as dialog_cls:
+            dialog = dialog_cls.return_value
+            dialog.run.return_value = None
+            dialog.success = False
+            dialog.entered_password = "secret"
+            self.assertFalse(Controller._ensure_auth(dummy))
+            self.assertIsNone(dummy.manager.password)
+
+        with mock.patch("src.controller.PasswordDialog") as dialog_cls:
+            dialog = dialog_cls.return_value
+            dialog.run.return_value = None
+            dialog.success = True
+            dialog.entered_password = "secret"
+            self.assertTrue(Controller._ensure_auth(dummy))
+            self.assertEqual(dummy.manager.password, "secret")
+            dialog.cancel_pending.assert_called_once()
+
+    def test_journal_output_needs_auth_markers(self):
+        self.assertTrue(self.manager.journal_output_needs_auth(""))
+        self.assertTrue(self.manager.journal_output_needs_auth("-- No entries --"))
+        self.assertTrue(self.manager.journal_output_needs_auth(
+            "Hint: You are not seeing messages from other users and the system."
+        ))
+        self.assertTrue(self.manager.journal_output_needs_auth("insufficient permissions"))
+        self.assertFalse(self.manager.journal_output_needs_auth(
+            "Dec 31 10:00:00 host app[1]: permission denied while reading /tmp/x"
+        ))
+        self.assertFalse(self.manager.journal_output_needs_auth("Started Foo."))
+
+    def test_get_journal_log_clears_password_on_sudo_auth_failure(self):
+        self.manager.password = "wrong"
+        first = subprocess.CompletedProcess(args=[], returncode=0, stdout="-- No entries --", stderr="")
+        sudo_fail = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="Sorry, try again.")
+        with mock.patch("src.system_manager.subprocess.run", side_effect=[first, sudo_fail]):
+            out = self.manager.get_journal_log("foo.service")
+        self.assertIn("No entries", out)
         self.assertIsNone(self.manager.password)
 
     def test_verify_sudo_password_timeout_returns_false(self):
