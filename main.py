@@ -14,22 +14,27 @@ def _read_version():
 
 # Tell gettext/GTK which application language to use without overriding the
 # user's locale. Internal commands force LC_ALL=C where they parse output.
-try:
+locale_value = (
+    os.environ.get("LC_ALL")
+    or os.environ.get("LC_MESSAGES")
+    or os.environ.get("LANG")
+    or "tr"
+)
+lang = locale_value.split(".")[0].split("_")[0].lower()
+if lang not in ("en", "tr"):
     lang = "tr"
-    sys_lang = os.environ.get("LANG", "tr").split(".")[0].split("_")[0].lower()
-    if sys_lang in ("en", "tr"):
-        lang = sys_lang
+try:
     config_path = os.path.join(
         os.path.expanduser("~/.config/pardus-boot-analyzer"), "config.json"
     )
     if os.path.exists(config_path):
         with open(config_path, "r", encoding="utf-8") as f:
             cfg = json.load(f)
-            if cfg.get("lang") in ("en", "tr"):
-                lang = cfg["lang"]
-    os.environ["LANGUAGE"] = lang
+        if isinstance(cfg, dict) and cfg.get("lang") in ("en", "tr"):
+            lang = cfg["lang"]
 except Exception:
     pass
+os.environ["LANGUAGE"] = lang
 
 def _read_gtk_settings():
     """Read the user's GTK3 settings.ini without importing GTK."""

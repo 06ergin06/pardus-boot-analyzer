@@ -49,7 +49,7 @@ Uygulamanın çalışması için aşağıdaki paketlerin sisteminizde kurulu olm
 
 Pardus/Debian üzerinde yüklemek için:
 ```bash
-sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo systemd sudo
 ```
 
 ## Kurulum ve Çalıştırma

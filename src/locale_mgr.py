@@ -7,7 +7,13 @@ CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 # Default: auto-detect language from system environment variables
 LANG = "tr"
 try:
-    sys_lang = os.environ.get("LANG", "tr").split(".")[0].split("_")[0].lower()
+    locale_value = (
+        os.environ.get("LC_ALL")
+        or os.environ.get("LC_MESSAGES")
+        or os.environ.get("LANG")
+        or "tr"
+    )
+    sys_lang = locale_value.split(".")[0].split("_")[0].lower()
     if sys_lang in ("en", "tr"):
         LANG = sys_lang
 except Exception:

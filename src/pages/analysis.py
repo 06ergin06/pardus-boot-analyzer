@@ -256,6 +256,12 @@ class AnalysisPage:
 
         if error is not None:
             self.lbl_boot_val.set_text(tr("error"))
+            self._phases = []
+            self.phase_bar.get_accessible().set_name("")
+            self.phase_bar.queue_draw()
+            self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <b>-- {tr('select_lbl')}</b>")
+            self.btn_quick_optimize.set_label(tr("error"))
+            self.btn_quick_optimize.set_sensitive(False)
             lbl = Gtk.Label(label=tr("analysis_load_error").format(error))
             self.opt_list_box.pack_start(lbl, False, False, 0)
         else:
@@ -513,7 +519,6 @@ class AnalysisPage:
                 info.hide()
                 GLib.idle_add(info.destroy)
                 self.load_all()
-                self.load_analysis_page()
             else:
                 err = Gtk.MessageDialog(
                     parent=self.window, modal=True,

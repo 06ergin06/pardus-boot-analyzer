@@ -49,7 +49,7 @@ The following packages must be installed on your system:
 
 To install them on Pardus/Debian:
 ```bash
-sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo systemd sudo
 ```
 
 ## Installation and Usage

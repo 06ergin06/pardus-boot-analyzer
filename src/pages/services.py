@@ -605,7 +605,12 @@ class ServicesPage:
                 self.btn_enable.get_style_context().add_class("success")
                 self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>○ <b>{tr('boot_calismayacak')}</b></span>")
 
-        if is_running:
+        if active_state == "failed":
+            self.btn_run.set_label(tr("simdi_start"))
+            self.btn_run.get_style_context().remove_class("danger")
+            self.btn_run.get_style_context().add_class("suggested-action")
+            self.lbl_current_state_status.set_markup(f"<span size='small' color='{theme.color('danger')}'>● <b>{tr('failed_state')}</b></span>")
+        elif is_running:
             self.btn_run.set_label(tr("simdi_stop"))
             self.btn_run.get_style_context().remove_class("suggested-action")
             self.btn_run.get_style_context().add_class("danger")
@@ -679,9 +684,9 @@ class ServicesPage:
                 GLib.idle_add(dlg.destroy)
                 
                 if resp == 2:
-                    self._run_systemctl_batch(["disable", "stop"], name, self.load_all)
+                    self._run_systemctl_batch(["disable", "stop"], name, self._reload_services)
                 elif resp == 1:
-                    self._run_systemctl_batch(["disable"], name, self.load_all)
+                    self._run_systemctl_batch(["disable"], name, self._reload_services)
                 else:
                     return
             else:
@@ -709,9 +714,9 @@ class ServicesPage:
                     GLib.idle_add(dlg.destroy)
                     if resp != Gtk.ResponseType.YES:
                         return
-                    self._run_systemctl("disable", name, self.load_all, confirm=False)
+                    self._run_systemctl("disable", name, self._reload_services, confirm=False)
                 else:
-                    self._run_systemctl("disable", name, self.load_all, confirm=True)
+                    self._run_systemctl("disable", name, self._reload_services, confirm=True)
         else:
             if not is_running:
                 dlg = Gtk.MessageDialog(
@@ -737,13 +742,13 @@ class ServicesPage:
                 GLib.idle_add(dlg.destroy)
                 
                 if resp == 2:
-                    self._run_systemctl_batch(["enable", "start"], name, self.load_all)
+                    self._run_systemctl_batch(["enable", "start"], name, self._reload_services)
                 elif resp == 1:
-                    self._run_systemctl_batch(["enable"], name, self.load_all)
+                    self._run_systemctl_batch(["enable"], name, self._reload_services)
                 else:
                     return
             else:
-                self._run_systemctl("enable", name, self.load_all)
+                self._run_systemctl("enable", name, self._reload_services)
 
     def _on_service_run_clicked(self, button):
         name = self._get_selected_name()
@@ -782,13 +787,13 @@ class ServicesPage:
                 GLib.idle_add(dlg.destroy)
                 
                 if resp == 2:
-                    self._run_systemctl_batch(["disable", "stop"], name, self.load_all)
+                    self._run_systemctl_batch(["disable", "stop"], name, self._reload_services)
                 elif resp == 1:
-                    self._run_systemctl_batch(["stop"], name, self.load_all)
+                    self._run_systemctl_batch(["stop"], name, self._reload_services)
                 else:
                     return
             else:
-                self._run_systemctl("stop", name, self.load_all)
+                self._run_systemctl("stop", name, self._reload_services)
         else:
             # Action is start
             is_enabled = d.get("enabled", "unknown") in ENABLED_UNIT_STATES
@@ -818,13 +823,13 @@ class ServicesPage:
                 GLib.idle_add(dlg.destroy)
                 
                 if resp == 2:
-                    self._run_systemctl_batch(["enable", "start"], name, self.load_all)
+                    self._run_systemctl_batch(["enable", "start"], name, self._reload_services)
                 elif resp == 1:
-                    self._run_systemctl_batch(["start"], name, self.load_all)
+                    self._run_systemctl_batch(["start"], name, self._reload_services)
                 else:
                     return
             else:
-                self._run_systemctl("start", name, self.load_all)
+                self._run_systemctl("start", name, self._reload_services)
 
     def _on_service_mask_clicked(self, button):
         name = self._get_selected_name()
@@ -869,9 +874,9 @@ class ServicesPage:
             GLib.idle_add(dlg.destroy)
             if resp != Gtk.ResponseType.YES:
                 return
-            self._run_systemctl(action, name, self.load_all, confirm=False)
+            self._run_systemctl(action, name, self._reload_services, confirm=False)
         else:
-            self._run_systemctl(action, name, self.load_all, confirm=True)
+            self._run_systemctl(action, name, self._reload_services, confirm=True)
 
     def _run_systemctl(self, action, name, cb, confirm=True):
         action_map = {
@@ -979,6 +984,12 @@ class ServicesPage:
                 
         threading.Thread(target=task, daemon=True).start()
 
+    def _reload_services(self):
+        """Reload whichever ServicesPage instance is currently alive."""
+        page = getattr(self.controller, "services_page", None)
+        if page is not None:
+            page.load_all()
+
     def _on_cmd_done(self, ok, msg, cb):
         try:
             self.set_status(msg or "")
@@ -1075,7 +1086,7 @@ class ServicesPage:
         content.set_margin_bottom(10)
         
         lbl_info = Gtk.Label(xalign=0)
-        lbl_info.set_markup(tr("dep_info_lbl").format(n))
+        lbl_info.set_markup(tr("dep_info_lbl").format(GLib.markup_escape_text(n)))
         content.pack_start(lbl_info, False, False, 6)
         
         scrolled = Gtk.ScrolledWindow()
