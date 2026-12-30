@@ -250,6 +250,9 @@ msgstr "Gecikme"
 msgid "delay_guncellendi"
 msgstr "Gecikme süresi güncellendi."
 
+msgid "delete_custom_profile_confirm"
+msgstr "Bu özel profili silmek istiyor musunuz?"
+
 msgid "delete_onay_app"
 msgstr "Seçilen uygulamayı silmek istiyor musunuz?"
 

@@ -246,6 +246,9 @@ msgstr ""
 msgid "delay_guncellendi"
 msgstr ""
 
+msgid "delete_custom_profile_confirm"
+msgstr ""
+
 msgid "delete_onay_app"
 msgstr ""
 

@@ -11,6 +11,34 @@ from src.dialogs import ProfileCreatorDialog
 from src import theme
 from src.utils import parse_blame_time, profile_service_labels, _config_data
 
+
+def _write_json_atomic(filepath, data, indent=2):
+    import tempfile
+    directory = os.path.dirname(os.path.abspath(filepath))
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=indent, ensure_ascii=False)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, filepath)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def _unique_profile_path(directory, base_name):
+    base = base_name or "custom"
+    fpath = os.path.join(directory, f"{base}.json")
+    counter = 1
+    while os.path.exists(fpath):
+        fpath = os.path.join(directory, f"{base}-{counter}.json")
+        counter += 1
+    return fpath
+
 class ProfilesPage:
     def __init__(self, controller):
         self.controller = controller
@@ -73,16 +101,16 @@ class ProfilesPage:
             vbox_checklist.set_margin_top(6)
             vbox_checklist.set_margin_bottom(6)
             
-            for svc_name, friendly_name in labels.items():
-                action = p_info["services"].get(svc_name)
-                if action is not None:
-                    lbl_item = Gtk.Label(xalign=0)
-                    lbl_item.get_style_context().add_class("profile-desc")
-                    if action == "enable":
-                        lbl_item.set_markup(f"<span foreground='{theme.color('success')}'>✔</span>  {friendly_name}")
-                    else:
-                        lbl_item.set_markup(f"<span foreground='{theme.color('muted')}'>✘</span>  {friendly_name}")
-                    vbox_checklist.pack_start(lbl_item, False, False, 0)
+            for svc_name, action in p_info["services"].items():
+                friendly_name = labels.get(svc_name) or svc_name
+                safe_label = GLib.markup_escape_text(friendly_name)
+                lbl_item = Gtk.Label(xalign=0)
+                lbl_item.get_style_context().add_class("profile-desc")
+                if action == "enable":
+                    lbl_item.set_markup(f"<span foreground='{theme.color('success')}'>✔</span>  {safe_label}")
+                else:
+                    lbl_item.set_markup(f"<span foreground='{theme.color('muted')}'>✘</span>  {safe_label}")
+                vbox_checklist.pack_start(lbl_item, False, False, 0)
             
             card.pack_start(vbox_checklist, True, True, 0)
             
@@ -648,29 +676,33 @@ class ProfilesPage:
                     
         p_dir = self.get_custom_profiles_dir()
         safe_fname = "".join(c for c in p_name if c.isalnum() or c in ("-", "_")).lower()
-        if not safe_fname:
-            safe_fname = "custom"
-            
-        fpath = os.path.join(p_dir, f"{safe_fname}.json")
-        counter = 1
-        while os.path.exists(fpath):
-            fpath = os.path.join(p_dir, f"{safe_fname}-{counter}.json")
-            counter += 1
-            
+        fpath = _unique_profile_path(p_dir, safe_fname)
+
         profile_data = {
             "name": p_name,
             "services": profile_services
         }
-        
+
         try:
-            with open(fpath, "w", encoding="utf-8") as f:
-                json.dump(profile_data, f, ensure_ascii=False, indent=2)
+            _write_json_atomic(fpath, profile_data)
             self.set_status(f"'{p_name}' " + tr("profili_kaydedildi"))
             self.load_profiles_page()
         except Exception as e:
             self.set_status(f"{tr('kaydetme_hatasi')}{e}")
 
     def _on_delete_custom_profile_clicked(self, button, fpath):
+        dlg = Gtk.MessageDialog(
+            parent=self.window, flags=Gtk.DialogFlags.MODAL,
+            type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+            message_format=tr("delete_custom_profile_confirm")
+        )
+        dlg.add_button(tr("no"), Gtk.ResponseType.NO)
+        dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
+        resp = dlg.run()
+        dlg.hide()
+        GLib.idle_add(dlg.destroy)
+        if resp != Gtk.ResponseType.YES:
+            return
         try:
             if os.path.exists(fpath):
                 os.remove(fpath)
@@ -693,14 +725,12 @@ class ProfilesPage:
                 return
                 
             p_dir = self.get_custom_profiles_dir()
-            clean_name = "".join(c for c in data["name"] if c.isalnum() or c in (" ", "_", "-")).rstrip()
-            filename = clean_name.replace(" ", "_").lower() + ".json"
-            fpath = os.path.join(p_dir, filename)
-            
+            clean_name = "".join(c for c in data["name"] if c.isalnum() or c in (" ", "_", "-")).strip()
+            base_name = clean_name.replace(" ", "_").lower()
+            fpath = _unique_profile_path(p_dir, base_name)
             try:
-                with open(fpath, "w", encoding="utf-8") as f:
-                    json.dump(data, f, indent=4, ensure_ascii=False)
-                self.set_status(f"{tr('custom_profile_olusturuldu')}".format(data['name']))
+                _write_json_atomic(fpath, data, indent=4)
+                self.set_status(tr("custom_profile_olusturuldu").format(data['name']))
                 self.load_profiles_page()
             except Exception as e:
                 self.set_status(f"{tr('error')}: {e}")
