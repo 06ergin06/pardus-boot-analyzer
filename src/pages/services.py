@@ -654,101 +654,128 @@ class ServicesPage:
         action = "disable" if is_enabled else "enable"
         
         if action == "disable":
-            deps = self.manager.get_reverse_dependencies(name)
-            if is_running:
-                dlg = Gtk.MessageDialog(
-                    transient_for=self.window, modal=True,
-                    message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
-                    text=tr("double_way_kapatma")
-                )
-                dlg.add_button(tr("ikisini_de_disable"), 2)
-                dlg.add_button(tr("sadece_startup_degistir"), 1)
-                dlg.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
-                
-                sec_text = tr("disable_boot_running_select").format(name)
-                if deps:
-                    dep_list_str = "\n".join(f"- {dep}" for dep in deps[:8])
-                    if len(deps) > 8:
-                        dep_list_str += f"\n- {tr('ve_daha_fazla_service').format(len(deps) - 8).strip()}"
-                    sec_text += "\n\n" + tr("action_dep_uyari").format(dep_list_str)
-                
-                dlg.format_secondary_text(sec_text)
-                
-                self._add_command_expander(dlg, [
-                    (tr("ikisini_de_disable"), [f"disable {name}", f"stop {name}"]),
-                    (tr("sadece_startup_degistir"), [f"disable {name}"])
-                ])
-                
-                resp = dlg.run()
-                dlg.hide()
-                GLib.idle_add(dlg.destroy)
-                
-                if resp == 2:
-                    self._run_systemctl_batch(["disable", "stop"], name, self._reload_services)
-                elif resp == 1:
-                    self._run_systemctl_batch(["disable"], name, self._reload_services)
-                else:
-                    return
+            self._lookup_reverse_dependencies(
+                name,
+                lambda deps, error: self._continue_disable_service(name, is_running, deps, error)
+            )
+            return
+
+        if not is_running:
+            dlg = Gtk.MessageDialog(
+                transient_for=self.window, modal=True,
+                message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                text=tr("double_way_etkinlestirme")
+            )
+            dlg.add_button(tr("simdi_start_ve_etkinlestir"), 2)
+            dlg.add_button(tr("sadece_boot_etkinlestir"), 1)
+            dlg.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
+            
+            dlg.format_secondary_text(
+                tr("enable_boot_stopped_select").format(name)
+            )
+            
+            self._add_command_expander(dlg, [
+                (tr("simdi_start_ve_etkinlestir"), [f"enable {name}", f"start {name}"]),
+                (tr("sadece_boot_etkinlestir"), [f"enable {name}"])
+            ])
+            
+            resp = dlg.run()
+            dlg.hide()
+            GLib.idle_add(dlg.destroy)
+            
+            if resp == 2:
+                self._run_systemctl_batch(["enable", "start"], name, self._reload_services)
+            elif resp == 1:
+                self._run_systemctl_batch(["enable"], name, self._reload_services)
             else:
-                if deps:
-                    dlg = Gtk.MessageDialog(
-                        transient_for=self.window, modal=True,
-                        message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
-                        text=tr("disable_boot_stopped_title").format(name)
-                    )
-                    dlg.add_button(tr("no"), Gtk.ResponseType.NO)
-                    dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
-                    dep_list_str = "\n".join(f"- {dep}" for dep in deps[:8])
-                    if len(deps) > 8:
-                        dep_list_str += f"\n- {tr('ve_daha_fazla_service').format(len(deps) - 8).strip()}"
-                    dlg.format_secondary_text(
-                        tr("disable_boot_stopped_dep").format(name, dep_list_str)
-                    )
-                    
-                    self._add_command_expander(dlg, [
-                        (tr("yes"), [f"disable {name}"])
-                    ])
-                    
-                    resp = dlg.run()
-                    dlg.hide()
-                    GLib.idle_add(dlg.destroy)
-                    if resp != Gtk.ResponseType.YES:
-                        return
-                    self._run_systemctl("disable", name, self._reload_services, confirm=False)
-                else:
-                    self._run_systemctl("disable", name, self._reload_services, confirm=True)
+                return
         else:
-            if not is_running:
+            self._run_systemctl("enable", name, self._reload_services)
+
+
+    def _lookup_reverse_dependencies(self, name, callback):
+        def task():
+            try:
+                deps = self.manager.get_reverse_dependencies(name)
+                error = None
+            except Exception as e:
+                deps, error = [], e
+
+            def deliver():
+                if self is getattr(self.controller, "services_page", None):
+                    callback(deps, error)
+                return False
+
+            GLib.idle_add(deliver)
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _continue_disable_service(self, name, is_running, deps, error):
+        if error is not None:
+            self.set_status(f"{tr('error')}: {error}")
+            return
+        if is_running:
+            dlg = Gtk.MessageDialog(
+                transient_for=self.window, modal=True,
+                message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                text=tr("double_way_kapatma")
+            )
+            dlg.add_button(tr("ikisini_de_disable"), 2)
+            dlg.add_button(tr("sadece_startup_degistir"), 1)
+            dlg.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
+            
+            sec_text = tr("disable_boot_running_select").format(name)
+            if deps:
+                dep_list_str = "\n".join(f"- {dep}" for dep in deps[:8])
+                if len(deps) > 8:
+                    dep_list_str += f"\n- {tr('ve_daha_fazla_service').format(len(deps) - 8).strip()}"
+                sec_text += "\n\n" + tr("action_dep_uyari").format(dep_list_str)
+            
+            dlg.format_secondary_text(sec_text)
+            
+            self._add_command_expander(dlg, [
+                (tr("ikisini_de_disable"), [f"disable {name}", f"stop {name}"]),
+                (tr("sadece_startup_degistir"), [f"disable {name}"])
+            ])
+            
+            resp = dlg.run()
+            dlg.hide()
+            GLib.idle_add(dlg.destroy)
+            
+            if resp == 2:
+                self._run_systemctl_batch(["disable", "stop"], name, self._reload_services)
+            elif resp == 1:
+                self._run_systemctl_batch(["disable"], name, self._reload_services)
+            else:
+                return
+        else:
+            if deps:
                 dlg = Gtk.MessageDialog(
                     transient_for=self.window, modal=True,
-                    message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
-                    text=tr("double_way_etkinlestirme")
+                    message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
+                    text=tr("disable_boot_stopped_title").format(name)
                 )
-                dlg.add_button(tr("simdi_start_ve_etkinlestir"), 2)
-                dlg.add_button(tr("sadece_boot_etkinlestir"), 1)
-                dlg.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
-                
+                dlg.add_button(tr("no"), Gtk.ResponseType.NO)
+                dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
+                dep_list_str = "\n".join(f"- {dep}" for dep in deps[:8])
+                if len(deps) > 8:
+                    dep_list_str += f"\n- {tr('ve_daha_fazla_service').format(len(deps) - 8).strip()}"
                 dlg.format_secondary_text(
-                    tr("enable_boot_stopped_select").format(name)
+                    tr("disable_boot_stopped_dep").format(name, dep_list_str)
                 )
                 
                 self._add_command_expander(dlg, [
-                    (tr("simdi_start_ve_etkinlestir"), [f"enable {name}", f"start {name}"]),
-                    (tr("sadece_boot_etkinlestir"), [f"enable {name}"])
+                    (tr("yes"), [f"disable {name}"])
                 ])
                 
                 resp = dlg.run()
                 dlg.hide()
                 GLib.idle_add(dlg.destroy)
-                
-                if resp == 2:
-                    self._run_systemctl_batch(["enable", "start"], name, self._reload_services)
-                elif resp == 1:
-                    self._run_systemctl_batch(["enable"], name, self._reload_services)
-                else:
+                if resp != Gtk.ResponseType.YES:
                     return
+                self._run_systemctl("disable", name, self._reload_services, confirm=False)
             else:
-                self._run_systemctl("enable", name, self._reload_services)
+                self._run_systemctl("disable", name, self._reload_services, confirm=True)
 
     def _on_service_run_clicked(self, button):
         name = self._get_selected_name()
