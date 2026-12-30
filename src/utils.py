@@ -16,6 +16,7 @@ STATUS_LABEL_KEYS = {
     "static": "statik_sabit",
     "activating": "gecis_yapiyor",
     "deactivating": "gecis_yapiyor",
+    "failed": "failed_state",
 }
 
 def status_label(status):

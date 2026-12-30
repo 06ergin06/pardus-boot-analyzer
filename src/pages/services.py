@@ -11,6 +11,11 @@ from src.utils import (
     parse_blame_time, make_status_markup
 )
 
+ENABLED_UNIT_STATES = ("enabled", "enabled-runtime", "linked", "linked-runtime", "alias")
+MASKED_UNIT_STATES = ("masked", "masked-runtime")
+IMMUTABLE_UNIT_STATES = ("static", "indirect", "generated", "transient", "bad")
+
+
 class ServicesPage:
     def __init__(self, controller):
         self.controller = controller
@@ -87,29 +92,22 @@ class ServicesPage:
         scrolled.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
         scrolled.get_style_context().add_class("group-frame")
         box.pack_start(scrolled, True, True, 0)
-        
-        from gi.repository import Pango
-        
+
         self.liststore = Gtk.ListStore(str, str, str, str, str, str, str, str)
-        
+
         # Define custom sort function for column 3 (Time column)
         def time_sort_func(model, iter1, iter2, user_data):
             val1 = model.get_value(iter1, 3)
             val2 = model.get_value(iter2, 3)
-            
+
             def parse_to_ms(s):
                 if not s or s == "--" or s == "":
                     return -1.0
-                s = s.strip()
                 try:
-                    if s.endswith("ms"):
-                        return float(s[:-2])
-                    elif s.endswith("s"):
-                        return float(s[:-1]) * 1000.0
-                except ValueError:
-                    pass
-                return 0.0
-                
+                    return parse_blame_time(s) * 1000.0
+                except (TypeError, ValueError):
+                    return -1.0
+
             ms1 = parse_to_ms(val1)
             ms2 = parse_to_ms(val2)
             
@@ -396,10 +394,20 @@ class ServicesPage:
         self.set_status(tr("service_listesi_guncellendi"))
         return False
 
+    @staticmethod
+    def _name_in_view(name, view):
+        if view == "services":
+            return name.endswith(".service")
+        if view == "devices":
+            return name.endswith(".device")
+        if view == "other":
+            return not (name.endswith(".service") or name.endswith(".device"))
+        return True
+
     def _update_count_label(self):
         view = VIEW_MAP.get(self.view_combo.get_active(), "services")
         n = len(self.liststore)
-        t = len(self._all_data)
+        t = sum(1 for d in self._all_data if self._name_in_view(d["name"], view))
         self.service_count_label.set_text(f"{n} {tr('service_count')}" if n == t else f"{n}/{t} {tr('service_count')}")
 
     def _apply_filters(self):
@@ -412,18 +420,11 @@ class ServicesPage:
         q = self._search_text.lower()
         for d in self._all_data:
             name = d["name"]
-            
+
             # Filter by unit type
-            if view == "services":
-                if not name.endswith(".service"):
-                    continue
-            elif view == "devices":
-                if not name.endswith(".device"):
-                    continue
-            elif view == "other":
-                if name.endswith(".service") or name.endswith(".device"):
-                    continue
-            
+            if not self._name_in_view(name, view):
+                continue
+
             if q and q not in name.lower() and q not in d["desc"].lower():
                 continue
             if not self._matches_status(d["active"], d["sub"], d.get("enabled", "")):
@@ -458,13 +459,13 @@ class ServicesPage:
         if f == "all":
             return True
         if f == "active":
-            return active == "active"
+            return active in ("active", "reloading")
         if f == "inactive":
-            return active == "inactive"
+            return active in ("inactive", "failed")
         if f == "disabled":
-            return sub == "disabled" or enabled == "disabled"
+            return sub == "disabled" or enabled in ("disabled", "disabled-runtime")
         if f == "masked":
-            return sub == "masked" or enabled == "masked"
+            return sub in ("masked", "masked-runtime") or enabled in MASKED_UNIT_STATES
         return True
 
     def _on_view_changed(self, *args):
@@ -514,14 +515,16 @@ class ServicesPage:
         d = self._all_data_map.get(name)
         active = d["active"] if d else r[7]
         color = theme.status_color(active)
-        
+        safe_name = GLib.markup_escape_text(name)
+        safe_status = GLib.markup_escape_text(status_label(active))
+
         self.detail_name.set_markup(
-            f"<b>{name}</b>  \u2014  <span foreground='{color}'><b>{status_label(active)}</b></span>"
+            f"<b>{safe_name}</b>  \u2014  <span foreground='{color}'><b>{safe_status}</b></span>"
         )
         self.detail_desc.set_text(r[4] or tr("description_none"))
-        
+
         service_type = r[5]
-        suggestion = r[6]
+        suggestion = GLib.markup_escape_text(r[6] or "")
         if suggestion:
             if service_type == "critical":
                 self.detail_suggestion.set_markup(
@@ -571,9 +574,9 @@ class ServicesPage:
         active_state = d["active"]
         enabled_state = d.get("enabled", "unknown")
 
-        is_enabled = enabled_state in ("enabled", "enabled-runtime", "generated")
-        is_running = active_state == "active"
-        is_masked = sub == "masked" or enabled_state == "masked"
+        is_enabled = enabled_state in ENABLED_UNIT_STATES
+        is_running = active_state in ("active", "reloading")
+        is_masked = sub in ("masked", "masked-runtime") or enabled_state in MASKED_UNIT_STATES
 
         if enabled_state == "static":
             self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>● <b>{tr('statik_sabit')}</b></span>")
@@ -583,8 +586,12 @@ class ServicesPage:
             self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>● <b>{tr('dolayli_indirekt')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
-        elif enabled_state == "masked":
+        elif enabled_state in MASKED_UNIT_STATES:
             self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>🔒 <b>{tr('maskelenmis_kapali')}</b></span>")
+            self.btn_enable.set_label(tr("degistirilemez"))
+            self.btn_enable.set_sensitive(False)
+        elif enabled_state in ("generated", "transient", "bad"):
+            self.lbl_boot_state_status.set_markup(f"<span size='small' color='{theme.color('muted')}'>● <b>{tr('degistirilemez')}</b></span>")
             self.btn_enable.set_label(tr("degistirilemez"))
             self.btn_enable.set_sensitive(False)
         else:
@@ -623,9 +630,9 @@ class ServicesPage:
             self.btn_mask.get_style_context().remove_class("warning")
             self.btn_mask.get_style_context().add_class("danger")
 
-        if enabled_state in ("static", "indirect", "masked", "generated"):
+        if enabled_state in IMMUTABLE_UNIT_STATES or enabled_state in MASKED_UNIT_STATES:
             self.btn_enable.set_sensitive(False)
-        if sub == "masked" or enabled_state == "masked":
+        if is_masked:
             self.btn_run.set_sensitive(False)
         if active_state in ("activating", "deactivating"):
             self.btn_run.set_sensitive(False)
@@ -638,8 +645,8 @@ class ServicesPage:
         if not d:
             return
             
-        is_enabled = d.get("enabled", "unknown") in ("enabled", "enabled-runtime", "generated")
-        is_running = d["active"] == "active"
+        is_enabled = d.get("enabled", "unknown") in ENABLED_UNIT_STATES
+        is_running = d["active"] in ("active", "reloading")
         action = "disable" if is_enabled else "enable"
         
         if action == "disable":
@@ -746,12 +753,12 @@ class ServicesPage:
         d = self._all_data_map.get(name)
         if not d:
             return
-        is_running = d["active"] == "active"
+        is_running = d["active"] in ("active", "reloading")
         action = "stop" if is_running else "start"
-        
+
         # When stopping a service, suggest disabling it as well (Dual Action)
         if action == "stop":
-            is_enabled = d.get("enabled", "unknown") in ("enabled", "enabled-runtime", "generated")
+            is_enabled = d.get("enabled", "unknown") in ENABLED_UNIT_STATES
             if is_enabled:
                 dlg = Gtk.MessageDialog(
                     parent=self.window, flags=Gtk.DialogFlags.MODAL,
@@ -785,8 +792,10 @@ class ServicesPage:
                 self._run_systemctl("stop", name, self.load_all)
         else:
             # Action is start
-            is_enabled = d.get("enabled", "unknown") in ("enabled", "enabled-runtime", "generated")
-            if not is_enabled and d.get("enabled") not in ("static", "indirect", "masked"):
+            is_enabled = d.get("enabled", "unknown") in ENABLED_UNIT_STATES
+            if (not is_enabled
+                    and d.get("enabled", "unknown") not in IMMUTABLE_UNIT_STATES
+                    and d.get("enabled", "unknown") not in MASKED_UNIT_STATES):
                 dlg = Gtk.MessageDialog(
                     parent=self.window, flags=Gtk.DialogFlags.MODAL,
                     type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
@@ -825,7 +834,10 @@ class ServicesPage:
         d = self._all_data_map.get(name)
         if not d:
             return
-        is_masked = d["sub"] == "masked" or d.get("enabled", "unknown") == "masked"
+        is_masked = (
+            d["sub"] in ("masked", "masked-runtime")
+            or d.get("enabled", "unknown") in MASKED_UNIT_STATES
+        )
         action = "unmask" if is_masked else "mask"
 
         if action == "mask":
