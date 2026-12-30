@@ -142,6 +142,9 @@ class PasswordDialog(Gtk.Dialog):
         self.manager = manager
         self.success = False
         self.entered_password = None
+        self._auth_generation = 0
+        self._cancelled = False
+        self.connect("destroy", self._on_destroy)
         
         self.get_style_context().add_class("auth-dialog")
         
@@ -196,25 +199,42 @@ class PasswordDialog(Gtk.Dialog):
     def _on_show_toggled(self, widget):
         self.entry_pwd.set_visibility(widget.get_active())
 
+    def _on_destroy(self, *_args):
+        self._cancelled = True
+        self._auth_generation += 1
+
+    def cancel_pending(self):
+        """Ignore a verification result that arrives after the dialog closed."""
+        self._cancelled = True
+        self._auth_generation += 1
+
     def _on_auth_clicked(self, button):
         import threading
         pwd = self.entry_pwd.get_text()
         self.lbl_error.set_text("")
-        
-        # Disable UI and show spinner while verifying in background thread
-        self.set_sensitive(False)
+        self._auth_generation += 1
+        generation = self._auth_generation
+
+        # Keep the dialog (and Cancel) usable while the password is checked.
+        self.entry_pwd.set_sensitive(False)
+        self.chk_show.set_sensitive(False)
+        self.btn_auth.set_sensitive(False)
         self.btn_auth.set_label(tr("yetkilendiriliyor"))
-        
+
         def verify():
             valid = self.manager.verify_sudo_password(pwd)
-            GLib.idle_add(self._on_auth_done, valid, pwd)
-        
+            GLib.idle_add(self._on_auth_done, valid, pwd, generation)
+
         threading.Thread(target=verify, daemon=True).start()
 
-    def _on_auth_done(self, valid, pwd):
-        self.set_sensitive(True)
+    def _on_auth_done(self, valid, pwd, generation=None):
+        if self._cancelled or generation != self._auth_generation:
+            return False
+        self.entry_pwd.set_sensitive(True)
+        self.chk_show.set_sensitive(True)
+        self.btn_auth.set_sensitive(True)
         self.btn_auth.set_label(tr("yetkilendir"))
-        
+
         if valid:
             self.success = True
             self.entered_password = pwd
@@ -223,6 +243,7 @@ class PasswordDialog(Gtk.Dialog):
             self.lbl_error.set_markup(
                 f"<span foreground='{theme.color('danger')}'>{tr('hatali_password')}</span>"
             )
+            self.entry_pwd.grab_focus()
         return False
 
 

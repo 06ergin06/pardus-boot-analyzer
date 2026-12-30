@@ -86,6 +86,7 @@ class Controller:
         dlg.run()
         success = dlg.success
         pwd = dlg.entered_password
+        dlg.cancel_pending()
         dlg.hide()
         GLib.idle_add(dlg.destroy)
         

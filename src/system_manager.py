@@ -3,6 +3,7 @@ import re
 import os
 import shutil
 import json
+import threading
 
 from src.autostart_manager import AutostartManager
 from src.profile_manager import ProfileManager
@@ -11,7 +12,7 @@ from src.locale_mgr import tr
 class SystemManager:
     def __init__(self):
         self.password = None
-        self.root_process = None
+        self._root_lock = threading.Lock()
         self._blame_data_cache = None
         self._total_boot_time_cache = None
         self._unit_file_states_cache = None
@@ -145,107 +146,75 @@ class SystemManager:
     def unmask_service(self, name):
         return self._run_auth(["unmask", name])
 
-    def __del__(self):
-        if hasattr(self, "root_process") and self.root_process:
-            try:
-                self.root_process.stdin.write("exit\n")
-                self.root_process.stdin.flush()
-                self.root_process.wait(timeout=1)
-            except Exception:
-                try:
-                    self.root_process.kill()
-                except Exception:
-                    pass
+    @staticmethod
+    def _c_env():
+        env = os.environ.copy()
+        env["LC_ALL"] = "C"
+        return env
 
     def verify_sudo_password(self, password):
+        if not password:
+            return False
         try:
-            if hasattr(self, "root_process") and self.root_process:
-                try:
-                    self.root_process.kill()
-                except Exception:
-                    pass
-                self.root_process = None
-                
-            proc = subprocess.Popen(
-                ["sudo", "-S", "bash"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True
+            result = subprocess.run(
+                ["sudo", "-S", "-p", "", "-v"],
+                input=password + "\n",
+                capture_output=True, text=True,
+                timeout=15,
+                env=self._c_env()
             )
-            proc.stdin.write(password + "\n")
-            proc.stdin.flush()
-            
-            proc.stdin.write("echo 'SUDO_OK'\n")
-            proc.stdin.flush()
-            
-            authenticated = False
-            for line in proc.stdout:
-                if "SUDO_OK" in line:
-                    authenticated = True
-                    break
-            
-            if authenticated:
-                self.root_process = proc
+            if result.returncode == 0:
                 self.password = password
                 return True
-            else:
-                proc.kill()
-                return False
-        except Exception:
+            return False
+        except (subprocess.TimeoutExpired, OSError):
             return False
 
-    def run_root_command(self, cmd_str):
-        if hasattr(self, "root_process") and self.root_process and self.root_process.poll() is None:
-            try:
-                marker = "CMD_FINISHED_MARKER"
-                self.root_process.stdin.write(f"{cmd_str} 2>&1\n")
-                self.root_process.stdin.write(f"echo 'CMD_EXIT:'$? '{marker}'\n")
-                self.root_process.stdin.flush()
-                
-                output_lines = []
-                exit_code = 0
-                for line in self.root_process.stdout:
-                    if marker in line:
-                        parts = line.strip().split()
-                        if len(parts) >= 1 and parts[0].startswith("CMD_EXIT:"):
-                            try:
-                                exit_code = int(parts[0].split(":")[1])
-                            except Exception:
-                                exit_code = 1
-                        break
-                    output_lines.append(line)
-                
-                output_text = "".join(output_lines).strip()
-                return exit_code == 0, output_text
-            except Exception as e:
-                return False, str(e)
-        else:
-            if not self.password:
-                return False, tr("err_no_password")
+    def run_root_command(self, args, timeout=60):
+        """Run an argv list as root through ``sudo -S``.
+
+        Arguments are never joined into a shell string, so unit names or
+        paths containing shell metacharacters cannot be interpreted.
+        """
+        if not self.password:
+            return False, tr("err_no_password")
+        if isinstance(args, str):
+            raise TypeError("run_root_command expects an argument list")
+        cmd = list(args)
+        if not cmd:
+            return False, tr("err_no_password")
+        with self._root_lock:
             try:
                 result = subprocess.run(
-                    ["sudo", "-S", "sh", "-c", cmd_str],
+                    ["sudo", "-S", "-p", "", "--"] + cmd,
                     input=self.password + "\n",
                     capture_output=True, text=True,
-                    timeout=15
+                    timeout=timeout,
+                    env=self._c_env()
                 )
-                if result.returncode == 0:
-                    return True, result.stdout.strip()
-                else:
-                    err = result.stderr or result.stdout
-                    if "incorrect password" in err.lower() or "şifre" in err.lower():
-                        self.password = None
-                    return False, err.strip()
             except subprocess.TimeoutExpired:
                 return False, tr("err_timeout_auth")
             except Exception as e:
                 return False, str(e)
+        if result.returncode == 0:
+            return True, result.stdout.strip()
+        err = (result.stderr or result.stdout or "").strip()
+        lowered = err.lower()
+        if any(marker in lowered for marker in (
+            "incorrect password", "sorry, try again",
+            "authentication failure", "password is required",
+            "a terminal is required",
+        )):
+            self.password = None
+        return False, err
 
     def _run_auth(self, args):
-        cmd_args = ["--no-pager", "--no-ask-password"] + args
-        cmd_str = "systemctl " + " ".join(cmd_args)
-        ok, msg = self.run_root_command(cmd_str)
+        verb = args[0]
+        units = args[1:]
+        cmd = ["systemctl", "--no-pager", "--no-ask-password", verb]
+        if units:
+            cmd += ["--"] + units
+        ok, msg = self.run_root_command(cmd)
         if ok:
             return True, tr("success_operation")
         else:
@@ -259,16 +228,26 @@ class SystemManager:
         return result.stdout.strip()
 
     def get_journal_log(self, name, lines=100):
+        env = self._c_env()
         result = subprocess.run(
             ["journalctl", "-u", name, "--no-pager", "-n", str(lines)],
-            capture_output=True, text=True
+            capture_output=True, text=True, timeout=15, env=env
         )
         out = result.stdout.strip()
-        if (not out or "-- no entries --" in out.lower() or "permission" in out.lower()) and self.password is not None:
+        lowered = out.lower()
+        needs_root = (
+            not out
+            or "-- no entries --" in lowered
+            or "not seeing messages" in lowered
+            or "insufficient permissions" in lowered
+            or "permission denied" in lowered
+        )
+        if needs_root and self.password is not None:
             try:
                 res = subprocess.run(
-                    ["sudo", "-S", "journalctl", "-u", name, "--no-pager", "-n", str(lines)],
-                    input=self.password, capture_output=True, text=True
+                    ["sudo", "-S", "-p", "", "journalctl", "-u", name, "--no-pager", "-n", str(lines)],
+                    input=self.password + "\n",
+                    capture_output=True, text=True, timeout=15, env=env
                 )
                 if res.returncode == 0:
                     return res.stdout
