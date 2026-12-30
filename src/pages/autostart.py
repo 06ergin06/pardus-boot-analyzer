@@ -122,11 +122,19 @@ class AutostartPage:
 
     def _on_autostart_delay_changed(self, spin, filepath):
         delay = int(spin.get_value())
-        self.manager.update_autostart_delay(filepath, delay)
-        self.set_status(tr("delay_guncellendi"))
+        try:
+            self.manager.update_autostart_delay(filepath, delay)
+            self.set_status(tr("delay_guncellendi"))
+        except Exception as e:
+            self.set_status(f"{tr('error')}: {e}")
+            self.load_autostart_page()
 
     def _on_autostart_toggle(self, switch, state, filepath):
-        self.manager.toggle_autostart_entry(filepath, state)
+        try:
+            self.manager.toggle_autostart_entry(filepath, state)
+        except Exception as e:
+            self.set_status(f"{tr('error')}: {e}")
+            return True
         self.set_status(tr("app_aktiflik_guncellendi"))
         return False
 
@@ -141,11 +149,18 @@ class AutostartPage:
         resp = dlg.run()
         dlg.hide()
         GLib.idle_add(dlg.destroy)
-        
+
         if resp == Gtk.ResponseType.YES:
-            self.manager.remove_autostart_entry(filepath)
-            self.load_autostart_page()
-            self.set_status(tr("app_kaldirildi"))
+            try:
+                removed = self.manager.remove_autostart_entry(filepath)
+            except Exception as e:
+                self.set_status(f"{tr('error')}: {e}")
+                return
+            if removed:
+                self.load_autostart_page()
+                self.set_status(tr("app_kaldirildi"))
+            else:
+                self.set_status(tr("error_dosya_none"))
 
     def _on_add_autostart_clicked(self, button):
         dlg = AddAutostartDialog(self.window, self.manager)
@@ -153,15 +168,19 @@ class AutostartPage:
         res = dlg.get_result()
         dlg.hide()
         GLib.idle_add(dlg.destroy)
-        
+
         if resp == Gtk.ResponseType.OK and res:
-            self.manager.add_autostart_entry(
-                name=res["name"],
-                command=res["exec"],
-                comment=res["comment"],
-                icon=res["icon"],
-                delay=res["delay"]
-            )
+            try:
+                self.manager.add_autostart_entry(
+                    name=res["name"],
+                    command=res["exec"],
+                    comment=res["comment"],
+                    icon=res["icon"],
+                    delay=res["delay"]
+                )
+            except Exception as e:
+                self.set_status(f"{tr('error')}: {e}")
+                return
             self.set_status(f"'{res['name']}' " + tr("baslangica_eklendi"))
             self.load_autostart_page()
 
