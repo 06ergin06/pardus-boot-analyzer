@@ -447,7 +447,9 @@ class AnalysisPage:
         
         def task():
             self.manager.create_backup()
-            ok, msg = self.manager.apply_profile_batch(enable_list=[], disable_list=services_to_disable)
+            ok, msg = self.manager.apply_profile_batch(
+                enable_list=[], disable_list=services_to_disable, stop_disabled=True
+            )
             GLib.idle_add(done, ok, msg)
             
         def done(ok, msg):

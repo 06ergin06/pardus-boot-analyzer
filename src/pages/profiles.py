@@ -399,9 +399,9 @@ class ProfilesPage:
             if svc not in enabled_map:
                 continue
             curr = enabled_map[svc]
-            if action == "enable" and curr not in ("enabled", "enabled-runtime"):
+            if action == "enable" and curr not in ("enabled", "enabled-runtime", "static", "indirect", "masked", "masked-runtime", "generated"):
                 enable_list.append(svc)
-            elif action == "disable" and curr in ("enabled", "enabled-runtime", "static", "indirect"):
+            elif action == "disable" and curr in ("enabled", "enabled-runtime", "linked"):
                 disable_list.append(svc)
                 
         if not enable_list and not disable_list:
@@ -487,9 +487,9 @@ class ProfilesPage:
             if svc not in enabled_map:
                 continue
             curr = enabled_map[svc]
-            if action == "enable" and curr not in ("enabled", "enabled-runtime"):
+            if action == "enable" and curr not in ("enabled", "enabled-runtime", "static", "indirect", "masked", "masked-runtime", "generated"):
                 enable_list.append(svc)
-            elif action == "disable" and curr in ("enabled", "enabled-runtime", "static", "indirect"):
+            elif action == "disable" and curr in ("enabled", "enabled-runtime", "linked"):
                 disable_list.append(svc)
                 
         if not enable_list and not disable_list:

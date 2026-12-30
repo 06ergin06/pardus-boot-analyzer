@@ -120,11 +120,10 @@ class ProfileBatchTest(unittest.TestCase):
         ok, msg = profiles.apply_profile_batch(["b.service"], ["a.service"])
         self.assertFalse(ok)
         self.assertIn("a.service", msg)
-        # enable+start for b, then disable+stop for a; a failure does not stop the rest.
+        # Profiles only touch boot configuration; a failure does not stop the rest.
         self.assertEqual(
             [(c[-3], c[-1]) for c in fake.commands],
-            [("enable", "b.service"), ("start", "b.service"),
-             ("disable", "a.service"), ("stop", "a.service")],
+            [("enable", "b.service"), ("disable", "a.service")],
         )
         for command in fake.commands:
             self.assertIsInstance(command, list)
