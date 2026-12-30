@@ -47,30 +47,34 @@ class AutostartManager:
                 entry = self.parse_desktop_file(filepath)
                 if not entry["name"]:
                     entry["name"] = os.path.splitext(filename)[0]
+                if entry.get("hidden"):
+                    entry["enabled"] = False
                 entries.append(entry)
         return entries
 
     def _read_main_group(self, filepath):
-        """Return (lines, start, end) for the [Desktop Entry] group."""
-        with open(filepath, "r", encoding="utf-8", errors="replace") as f:
-            lines = f.read().splitlines()
+        """Return (lines, start, end, newline) for the [Desktop Entry] group."""
+        with open(filepath, "r", encoding="utf-8", errors="replace", newline="") as f:
+            raw = f.read()
+        newline = "\r\n" if "\r\n" in raw else "\n"
+        lines = raw.splitlines()
         header = None
         for idx, line in enumerate(lines):
             if line.strip() == "[Desktop Entry]":
                 header = idx
                 break
         if header is None:
-            return lines, 0, len(lines)
+            return lines, 0, len(lines), newline
         end = len(lines)
         for idx in range(header + 1, len(lines)):
             stripped = lines[idx].strip()
             if stripped.startswith("[") and stripped.endswith("]"):
                 end = idx
                 break
-        return lines, header + 1, end
+        return lines, header + 1, end, newline
 
     def _main_group_values(self, filepath):
-        lines, start, end = self._read_main_group(filepath)
+        lines, start, end, _newline = self._read_main_group(filepath)
         values = {}
         for line in lines[start:end]:
             stripped = line.strip()
@@ -149,20 +153,21 @@ class AutostartManager:
 
     @staticmethod
     def _write_atomic(filepath, text, mode=None):
-        directory = os.path.dirname(os.path.abspath(filepath))
+        target = os.path.realpath(filepath) if os.path.islink(filepath) else filepath
+        directory = os.path.dirname(os.path.abspath(target))
         if mode is None:
             try:
-                mode = os.stat(filepath).st_mode & 0o777
+                mode = os.stat(target).st_mode & 0o777
             except OSError:
                 mode = 0o644
         fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".desktop", dir=directory)
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
                 f.flush()
                 os.fsync(f.fileno())
             os.chmod(tmp_path, mode)
-            os.replace(tmp_path, filepath)
+            os.replace(tmp_path, target)
         except Exception:
             try:
                 os.unlink(tmp_path)
@@ -174,11 +179,11 @@ class AutostartManager:
         """Update only the given keys inside [Desktop Entry].
 
         Comments, blank lines, unknown keys and all other groups
-        ([Desktop Action ...] etc.) are preserved byte-for-byte.
+        ([Desktop Action ...] etc.) are preserved.
         """
         updates = dict(updates or {})
         remove = set(remove or ())
-        lines, start, end = self._read_main_group(filepath)
+        lines, start, end, newline = self._read_main_group(filepath)
 
         new_lines = []
         found = set()
@@ -212,7 +217,7 @@ class AutostartManager:
             else:
                 new_lines = ["[Desktop Entry]"] + [f"{k}={v}" for k, v in missing.items()] + new_lines
 
-        self._write_atomic(filepath, "\n".join(new_lines) + "\n")
+        self._write_atomic(filepath, newline.join(new_lines) + newline)
 
     def add_autostart_entry(self, name, command, comment="", icon="system-run", delay=0):
         if not name or not name.strip() or not command or not command.strip():
@@ -254,12 +259,16 @@ class AutostartManager:
     def toggle_autostart_entry(self, filepath, enabled):
         values = self._main_group_values(filepath)
         updates = {"X-GNOME-Autostart-enabled": "true" if enabled else "false"}
+        remove = set()
+        if enabled and values.get("Hidden", "").strip().lower() == "true":
+            remove.add("Hidden")
         legacy_delay, command = _split_legacy_delay(values.get("Exec", ""))
         if legacy_delay:
             updates["Exec"] = command
-            if "X-GNOME-Autostart-Delay" not in values:
+            existing_delay = values.get("X-GNOME-Autostart-Delay")
+            if existing_delay is None or existing_delay.strip() in ("", "0"):
                 updates["X-GNOME-Autostart-Delay"] = str(legacy_delay)
-        self._update_entry_keys(filepath, updates=updates)
+        self._update_entry_keys(filepath, updates=updates, remove=remove)
 
     def update_autostart_delay(self, filepath, delay):
         delay = int(delay)
@@ -290,18 +299,18 @@ class AutostartManager:
             for part in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
             if part.strip()
         ]
-        if current:
-            only = [d.lower() for d in info.get("only_show_in", [])]
-            not_show = [d.lower() for d in info.get("not_show_in", [])]
-            if only and not set(only).intersection(current):
-                return False
-            if not_show and set(not_show).intersection(current):
-                return False
+        only = [d.lower() for d in info.get("only_show_in", [])]
+        not_show = [d.lower() for d in info.get("not_show_in", [])]
+        if only and (not current or not set(only).intersection(current)):
+            return False
+        if not_show and current and set(not_show).intersection(current):
+            return False
         return True
 
     def _application_dirs(self):
-        dirs = [os.path.expanduser("~/.local/share/applications")]
-        data_dirs = os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share")
+        data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+        dirs = [os.path.join(data_home, "applications")]
+        data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
         for data_dir in data_dirs.split(":"):
             data_dir = data_dir.strip()
             if data_dir:

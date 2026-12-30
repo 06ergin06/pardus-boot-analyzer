@@ -153,6 +153,55 @@ Icon=app
         self.assertEqual(info["delay"], 5)
         self.assertEqual(info["exec"], "/usr/bin/app")
 
+    def test_toggle_normalizes_legacy_delay_with_zero_x_gnome_delay(self):
+        path = os.path.join(self.dir, "legacy0.desktop")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("""\
+[Desktop Entry]
+Name=Legacy
+Exec=sh -c "sleep 5 && /usr/bin/app"
+X-GNOME-Autostart-Delay=0
+""")
+        self.manager.toggle_autostart_entry(path, False)
+        info = self.manager.parse_desktop_file(path)
+        self.assertEqual(info["delay"], 5)
+        self.assertEqual(info["exec"], "/usr/bin/app")
+
+    def test_hidden_autostart_entry_listed_disabled_and_unhidden_on_enable(self):
+        autostart_dir = os.path.join(self.dir, ".config/autostart")
+        os.makedirs(autostart_dir)
+        path = os.path.join(autostart_dir, "hidden.desktop")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("""\
+[Desktop Entry]
+Name=Hidden App
+Exec=/usr/bin/hidden
+Hidden=true
+X-GNOME-Autostart-enabled=true
+""")
+        entries = self.manager.get_autostart_entries()
+        self.assertEqual(len(entries), 1)
+        self.assertFalse(entries[0]["enabled"])
+        self.manager.toggle_autostart_entry(path, True)
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+        self.assertNotIn("Hidden=true", content)
+        self.assertIn("X-GNOME-Autostart-enabled=true", content)
+        self.assertTrue(self.manager.parse_desktop_file(path)["enabled"])
+
+    def test_crlf_and_symlink_are_preserved(self):
+        real = os.path.join(self.dir, "real.desktop")
+        with open(real, "wb") as f:
+            f.write(b"[Desktop Entry]\r\nName=App\r\nExec=/usr/bin/app\r\n")
+        link = os.path.join(self.dir, "link.desktop")
+        os.symlink(real, link)
+        self.manager.toggle_autostart_entry(link, False)
+        self.assertTrue(os.path.islink(link))
+        with open(real, "rb") as f:
+            content = f.read()
+        self.assertIn(b"\r\n", content)
+        self.assertIn(b"X-GNOME-Autostart-enabled=false\r\n", content)
+
     def test_update_delay_sets_and_removes_key_only(self):
         path = os.path.join(self.dir, "app.desktop")
         with open(path, "w", encoding="utf-8") as f:
@@ -224,6 +273,27 @@ class InstalledAppsTest(unittest.TestCase):
             self.assertNotIn("System Override", names)
             self.assertNotIn("Hidden", names)
             self.assertEqual(names["Action App"], "app %U")
+
+    def test_xdg_data_home_and_empty_xdg_data_dirs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_home = os.path.join(tmp, "xdgdata")
+            os.makedirs(os.path.join(data_home, "applications"))
+            with open(os.path.join(data_home, "applications", "custom.desktop"), "w", encoding="utf-8") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=CustomXDG\nExec=custom\n")
+            env = {"HOME": os.path.join(tmp, "home"), "XDG_DATA_HOME": data_home,
+                   "XDG_DATA_DIRS": "", "XDG_CURRENT_DESKTOP": "GNOME"}
+            with mock.patch.dict(os.environ, env):
+                apps = AutostartManager(None).get_installed_applications()
+            self.assertIn("CustomXDG", [a["name"] for a in apps])
+            self.assertTrue(any(d == "/usr/share/applications"
+                                for d in AutostartManager(None)._application_dirs()))
+
+    def test_only_show_in_is_filtered_when_desktop_is_unknown(self):
+        with mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": ""}, clear=False):
+            os.environ.pop("XDG_CURRENT_DESKTOP", None)
+            manager = AutostartManager(None)
+            self.assertFalse(manager._desktop_allowed({"only_show_in": ["KDE"]}))
+            self.assertTrue(manager._desktop_allowed({"not_show_in": ["KDE"]}))
 
 
 if __name__ == "__main__":
