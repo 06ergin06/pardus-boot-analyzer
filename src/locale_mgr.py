@@ -138,6 +138,9 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'service_secilmedi_desc': 'Select a service from the list to view details.',
               'hizmetin_yedegi': 'services backed up',
               'hizmetler_subtitle': 'Manage, enable, or disable system services and hardware units.',
+              'hizmetler_yukleniyor': 'Loading services...',
+              'continue_question': 'Do you want to continue?',
+              'failed_state': 'Failed',
               'hizmetler_matching_detay': 'The services startup configuration already matches this profile.',
               'ikisini_de_disable': 'Close Both (Recommended)',
               'cancel': 'Cancel',
@@ -346,8 +349,8 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'pdf_done_select': 'Your system boot report has been saved to:\n\n{}',
               'pdf_saved': 'PDF Report saved: {}',
               'yukleme_hatasi': 'Load error: ',
-              'error': 'Error',
               'yetkilendiriliyor': 'Verifying...',
+              'yetkilendir': 'Authorize',
               'hatali_password': 'Wrong password! Please try again.',
               'view_devices': 'Device Units (.device)',
               'view_others': 'Others (Socket, Target, Mount)',
@@ -357,8 +360,8 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'backup_name_girin': 'Enter restore point name:',
               'backup_basarili': 'Restore point successfully created.',
               'backup_not_found': 'No backups found.',
-              'backup_don_description': 'This action will restore system services configuration to the exact state when '
-                                    'the backup was created.',
+              'backup_don_description': 'This action will restore the boot configuration and the running state of '
+                                    'system services to the moment the backup was taken.',
               'backup_don_soru': 'Do you want to restore to this backup point?',
               'backup_restore_yukleniyor': 'Restoring Backup',
               'backup_noktalari': 'Restore Points',
@@ -500,6 +503,9 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'hizmetin_yedegi': 'hizmetin yedeği',
               'hizmetler_subtitle': 'Sistem servislerini ve donanım birimlerini yönetin, etkinleştirin veya devre dışı '
                                     'bırakın.',
+              'hizmetler_yukleniyor': 'Hizmetler yükleniyor...',
+              'continue_question': 'Devam etmek istiyor musunuz?',
+              'failed_state': 'Başarısız',
               'hizmetler_matching_detay': 'Hizmetlerin başlangıç durumları zaten bu profile uygun.',
               'ikisini_de_disable': 'İkisini de Kapat (Önerilen)',
               'cancel': 'İptal',
@@ -659,8 +665,8 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'backup_name_girin': 'Geri yükleme noktası adı girin:',
               'backup_basarili': 'Geri yükleme noktası başarıyla oluşturuldu.',
               'backup_not_found': 'Yedek bulunamadı.',
-              'backup_don_description': 'Bu işlem sistem servislerinin başlangıç durumlarını yedeğin alındığı tarihteki '
-                                    'durumuna geri yükleyecektir.',
+              'backup_don_description': 'Bu işlem sistem servislerinin başlangıç ayarlarını ve yedek alındığı andaki '
+                                    'çalışma durumunu geri yükleyecektir.',
               'backup_don_soru': 'Yedek Noktasına Dönmek İstiyor musunuz?',
               'backup_restore_yukleniyor': 'Yedek Geri Yükleniyor',
               'backup_noktalari': 'Geri Yükleme Noktaları',
@@ -728,7 +734,6 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'pdf_done_select': 'Sistem başlangıç raporunuz başarıyla kaydedildi:\n\n{}',
               'pdf_saved': 'PDF Raporu kaydedildi: {}',
               'yukleme_hatasi': 'Yükleme hatası: ',
-              'error': 'Hata',
               'yetkilendiriliyor': 'Yetkilendiriliyor...',
               'hatali_password': 'Hatalı şifre! Lütfen tekrar deneyin.',
               'yeni_custom_profile_btn': 'Yeni Özel Profil Oluştur',
@@ -782,13 +787,15 @@ def tr(key):
             lang_dict = FALLBACK_DICT.get(LANG, FALLBACK_DICT["tr"])
             return lang_dict.get(key, FALLBACK_DICT["tr"].get(key, key))
             
-        # Dynamically restore leading/trailing newlines to match fallback catalog expectations
+        # Restore the exact leading/trailing newlines of the source catalog.
+        # PO entries cannot start/end with a newline when their msgid does
+        # not, so the generated catalogs keep the text without those edges.
         orig_val = FALLBACK_DICT["tr"].get(key, "")
         if orig_val:
-            if orig_val.startswith("\n") and not val.startswith("\n"):
-                val = "\n" + val
-            if orig_val.endswith("\n") and not val.endswith("\n"):
-                val = val + "\n"
+            leading = orig_val[:len(orig_val) - len(orig_val.lstrip("\n"))]
+            trailing = orig_val[len(orig_val.rstrip("\n")):]
+            if leading or trailing:
+                val = leading + val.strip("\n") + trailing
         return val
     except Exception:
         lang_dict = FALLBACK_DICT.get(LANG, FALLBACK_DICT["tr"])

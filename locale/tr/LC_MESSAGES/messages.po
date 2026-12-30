@@ -5,10 +5,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pardus-boot-analyzer 1.0.0\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-10 21:00+0300\n"
-"PO-Revision-Date: 2026-07-10 21:00+0300\n"
+"Project-Id-Version: pardus-boot-analyzer 1.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/06ergin06/pardus-boot-analyzer/issues\n"
+"POT-Creation-Date: 2026-12-31 00:00+0300\n"
+"PO-Revision-Date: 2026-12-31 00:00+0300\n"
 "Last-Translator: İbrahim Hakkı Ergin <ibrahimh.ergin@gmail.com>\n"
 "Language-Team: Turkish\n"
 "Language: tr\n"
@@ -22,47 +22,80 @@ msgstr "Hakkında"
 msgid "about_comments"
 msgstr "Pardus Başlangıç Analiz ve Optimizasyon Aracı"
 
-msgid "aciklama"
-msgstr "Açıklama"
+msgid "action_basarili"
+msgstr "{} başarılı"
 
-msgid "aciklama_yok"
-msgstr "Açıklama mevcut değil."
+msgid "action_baslatildi"
+msgstr "'{}' için '{}' eylemi başlatıldı..."
 
-msgid "acilis_ayari"
-msgstr "Açılış Ayarı"
+msgid "action_batch_baslatildi"
+msgstr "'{}' için '{}' eylemleri başlatıldı..."
 
-msgid "acilis_calisacak"
-msgstr "Açılışta Çalışacak"
+msgid "action_bilinmiyor"
+msgstr "Bilinmeyen eylem: {}"
 
-msgid "acilis_calismayacak"
-msgstr "Açılışta Çalışmayacak"
+msgid "action_boot_ac"
+msgstr "Açılışta Etkinleştirme"
 
-msgid "acilis_calistir"
-msgstr "Açılışta Çalıştır"
+msgid "action_boot_disable"
+msgstr "Açılışta Kapatma"
 
-msgid "acilis_calistirma"
-msgstr "Açılışta Çalıştırma"
+msgid "action_dep_uyari"
+msgstr "⚠️ DİKKAT: Bu hizmeti kapatmak, bağımlı çalışan şu hizmetleri etkileyebilir:\n{}"
 
-msgid "acilis_kapatma_dep"
-msgstr "Bu hizmeti açılışta kapatmak, ona bağımlı şu hizmetleri etkileyebilir:\n\n{dep_list_str}\n\nDevam etmek istiyor musunuz?"
+msgid "action_error"
+msgstr "{} Hatası: {}"
 
-msgid "acilis_kapatma_soru"
-msgstr "Hizmetini Açılışta Kapatmak İstiyor musunuz?"
+msgid "action_maskele"
+msgstr "Maskeleme"
 
-msgid "acilis_suresi"
-msgstr "Açılış Süresi"
+msgid "action_maskeyi_remove"
+msgstr "Maske Kaldırma"
 
-msgid "acilis_suresi_ozeti"
-msgstr "Açılış Süresi Özeti"
+msgid "action_simdi_start"
+msgstr "Şimdi Başlatma"
 
-msgid "adi"
-msgstr "Adı"
+msgid "action_simdi_stop"
+msgstr "Şimdi Durdurma"
 
-msgid "alt_durum"
-msgstr "Alt Durum"
+msgid "add"
+msgstr "Ekle"
 
-msgid "analiz_alt_bilgi"
+msgid "analiz_sub_info"
 msgstr "Sisteminizin açılış süresini ve kapatılması güvenli olan önerilen hizmetleri yönetin."
+
+msgid "analysis_load_error"
+msgstr "Analiz yüklenirken hata oluştu:\n{}"
+
+msgid "app_aktiflik_guncellendi"
+msgstr "Uygulama aktiflik durumu güncellendi."
+
+msgid "app_duzenle"
+msgstr "Uygulama Düzenle"
+
+msgid "app_kaldirildi"
+msgstr "Uygulama listeden kaldırıldı."
+
+msgid "app_name"
+msgstr "Uygulama Adı"
+
+msgid "app_search_placeholder"
+msgstr "Uygulama ara..."
+
+msgid "apply"
+msgstr "Uygula"
+
+msgid "auth_cancel"
+msgstr "Yetkilendirme iptal edildi."
+
+msgid "auth_gerekiyor"
+msgstr "Yönetici Yetkisi Gerekiyor"
+
+msgid "auth_none"
+msgstr "Logları okuma yetkiniz bulunmuyor.\n\nLogları görüntülemek için yönetici şifrenizi girmeniz gerekmektedir."
+
+msgid "auth_sub_info"
+msgstr "Sistem hizmetlerini yönetmek için yönetici (sudo) şifrenizi girin."
 
 msgid "autostart_subtitle"
 msgstr "Kullanıcı oturumu başladığında otomatik olarak çalışacak uygulamaları yönetin."
@@ -70,14 +103,50 @@ msgstr "Kullanıcı oturumu başladığında otomatik olarak çalışacak uygula
 msgid "avahi_desc"
 msgstr "Yerel Ağ Keşfi (Avahi)"
 
+msgid "backup_basarili"
+msgstr "Geri yükleme noktası başarıyla oluşturuldu."
+
+msgid "backup_create"
+msgstr "Geri Yükleme Noktası Oluştur"
+
+msgid "backup_delete_soru"
+msgstr "Yedek Noktasını Silmek İstiyor musunuz?"
+
+msgid "backup_deleted"
+msgstr "Seçilen yedek başarıyla silindi."
+
+msgid "backup_don_description"
+msgstr "Bu işlem sistem servislerinin başlangıç ayarlarını ve yedek alındığı andaki çalışma durumunu geri yükleyecektir."
+
+msgid "backup_don_soru"
+msgstr "Yedek Noktasına Dönmek İstiyor musunuz?"
+
+msgid "backup_name_girin"
+msgstr "Geri yükleme noktası adı girin:"
+
+msgid "backup_noktalari"
+msgstr "Geri Yükleme Noktaları"
+
+msgid "backup_noktasi_deleted"
+msgstr "Yedek noktası silindi."
+
+msgid "backup_not_found"
+msgstr "Yedek bulunamadı."
+
+msgid "backup_olusturuldu"
+msgstr "Geri yükleme noktası oluşturuldu."
+
+msgid "backup_restore_yukleniyor"
+msgstr "Yedek Geri Yükleniyor"
+
+msgid "backup_yukleniyor_bekleyin"
+msgstr "Sistem yedeği geri yükleniyor, lütfen bekleyin..."
+
 msgid "bagimliliklar"
 msgstr "Bağımlılıklar"
 
 msgid "basariyla_kapatildi"
 msgstr "başarıyla kapatıldı."
-
-msgid "baslangic_optimizasyonu"
-msgstr "Başlangıç Optimizasyonu"
 
 msgid "baslangica_eklendi"
 msgstr "başlangıç uygulamalarına eklendi."
@@ -85,29 +154,41 @@ msgstr "başlangıç uygulamalarına eklendi."
 msgid "baslatma_sorusu"
 msgstr "hizmetini şu anki oturumda başlatıyorsunuz.\nBu hizmet başlangıçta otomatik çalışacak şekilde ayarlanmamış.\n\nHem şimdi başlatıp hem de sonraki açılışlarda otomatik başlamasını (etkinleştirilmesini) ister misiniz?"
 
-msgid "bellek"
-msgstr "Bellek"
-
-msgid "bilgi_ipucu"
-msgstr "<b>Bilgi:</b> <i>Açılış Ayarı</i> servisin bilgisayar açılırken otomatik çalışıp çalışmayacağını; <i>Şimdiki Durum</i> ise servisin şu saniyede arka planda aktif (RAM/İşlemci tüketiyor) olup olmadığını belirler."
-
 msgid "bluetooth_desc"
 msgstr "Bluetooth Desteği"
 
-msgid "cekirdek_surumu"
-msgstr "Çekirdek Sürümü"
+msgid "boot_ayari"
+msgstr "Açılış Ayarı"
 
-msgid "cift_yon_baslatma"
-msgstr "Çift Yönlü İşlem Önerisi (Başlatma)"
+msgid "boot_calisacak"
+msgstr "Açılışta Çalışacak"
 
-msgid "cift_yon_durdurma"
-msgstr "Çift Yönlü İşlem Önerisi (Durdurma)"
+msgid "boot_calismayacak"
+msgstr "Açılışta Çalışmayacak"
 
-msgid "cift_yon_etkinlestirme"
-msgstr "Çift Yönlü İşlem Önerisi (Etkinleştirme)"
+msgid "boot_calistir"
+msgstr "Açılışta Çalıştır"
 
-msgid "cift_yon_kapatma"
-msgstr "Çift Yönlü İşlem Önerisi (Kapatma)"
+msgid "boot_calistirma"
+msgstr "Açılışta Çalıştırma"
+
+msgid "boot_kapatma_dep"
+msgstr "Bu hizmeti açılışta kapatmak, ona bağımlı şu hizmetleri etkileyebilir:\n\n{dep_list_str}\n\nDevam etmek istiyor musunuz?"
+
+msgid "boot_kapatma_soru"
+msgstr "Hizmetini Açılışta Kapatmak İstiyor musunuz?"
+
+msgid "boot_suresi"
+msgstr "Açılış Süresi"
+
+msgid "boot_suresi_ozeti"
+msgstr "Açılış Süresi Özeti"
+
+msgid "calistirilacak_komutlar"
+msgstr "Çalıştırılacak Komutlar"
+
+msgid "cancel"
+msgstr "İptal"
 
 msgid "comp_firmware"
 msgstr "Donanım (Firmware)"
@@ -124,35 +205,155 @@ msgstr "Önyükleyici (Loader)"
 msgid "comp_userspace"
 msgstr "Kullanıcı Alanı (Userspace)"
 
+msgid "continue_question"
+msgstr "Devam etmek istiyor musunuz?"
+
+msgid "contributors"
+msgstr "Katkıda Bulunanlar"
+
+msgid "critical_maske_uyarisi"
+msgstr "Bu hizmet sistem için KRİTİK olarak işaretlenmiştir. Maskelemeniz sistemin kararsız çalışmasına veya açılmamasına yol açabilir!"
+
+msgid "critical_service"
+msgstr "KRİTİK HİZMET"
+
+msgid "critical_uyari"
+msgstr "Bu hizmet sistem için KRİTİK olarak işaretlenmiştir. Maskelemeniz sistemin kararsız çalışmasına veya açılmamasına yol açabilir!"
+
 msgid "cups_browsed_desc"
 msgstr "Ağ Yazıcısı Bulucu"
 
 msgid "cups_service_desc"
 msgstr "Yazıcı Servisi (CUPS)"
 
+msgid "custom_profile_deleted"
+msgstr "Özel profil silindi."
+
+msgid "custom_profile_olusturuldu"
+msgstr "Özel profil '{}' başarıyla oluşturuldu."
+
+msgid "custom_profilim"
+msgstr "Özel Profilim"
+
+msgid "date_hour"
+msgstr "Tarih / Saat"
+
+msgid "default_disable_suggestion"
+msgstr "Açılış süresini iyileştirmek için kapatılması önerilen gereksiz hizmet."
+
 msgid "degistirilemez"
 msgstr "Değiştirilemez"
+
+msgid "delay"
+msgstr "Gecikme"
+
+msgid "delay_guncellendi"
+msgstr "Gecikme süresi güncellendi."
+
+msgid "delete_onay_app"
+msgstr "Seçilen uygulamayı silmek istiyor musunuz?"
+
+msgid "dep_dialog_title"
+msgstr "Bağımlılıklar: {}"
+
+msgid "dep_error"
+msgstr "Hata: {}"
+
+msgid "dep_info_lbl"
+msgstr "<b>{}</b> hizmetinin diğer sistem birimleriyle olan bağımlılık ilişkileri:"
+
+msgid "dep_loading"
+msgstr "Bağımlılık ağacı yükleniyor..."
+
+msgid "dep_not_found"
+msgstr "Bağımlılık bilgisi bulunamadı."
+
+msgid "description"
+msgstr "Açıklama"
+
+msgid "description_none"
+msgstr "Açıklama mevcut değil."
 
 msgid "devices"
 msgstr "Cihazlar"
 
-msgid "diger_islemler"
-msgstr "Diğer İşlemler"
+msgid "dialog_close"
+msgstr "Kapat"
+
+msgid "disable_boot_running_select"
+msgstr "'{}' hizmetinin açılışta otomatik başlamasını kapatıyorsunuz.\nBu hizmet şu an arka planda aktif/çalışır durumda.\n\nHem açılış ayarını kapatıp hem de çalışan süreci şimdi durdurmak ister misiniz?"
+
+msgid "disable_boot_stopped_dep"
+msgstr "'{}' hizmetini açılışta kapatmak, bağımlı hizmetleri etkileyebilir:\n\n{}\n\nDevam etmek istiyor musunuz?"
+
+msgid "disable_boot_stopped_title"
+msgstr "'{}' Hizmetini Açılışta Kapatmak İstiyor musunuz?"
+
+msgid "disable_single_confirm"
+msgstr "'{}' hizmetini kapatmak istiyor musunuz?"
+
+msgid "disable_single_doing"
+msgstr "'{}' hizmeti kapatılıyor..."
+
+msgid "disable_single_done"
+msgstr "'{}' başarıyla kapatıldı."
+
+msgid "disable_single_err"
+msgstr "Hata: {} {}"
+
+msgid "disable_single_select"
+msgstr "Bu işlem hizmeti devre dışı bırakacak (disable) ve durduracaktır (stop)."
+
+msgid "disable_single_tooltip"
+msgstr "Sadece bu hizmeti devre dışı bırak ve durdur"
+
+msgid "docker_desc"
+msgstr "Docker Konteyner Motoru"
 
 msgid "dolayli_indirekt"
 msgstr "Dolaylı (İndirekt)"
 
+msgid "double_way_baslatma"
+msgstr "Çift Yönlü İşlem Önerisi (Başlatma)"
+
+msgid "double_way_durdurma"
+msgstr "Çift Yönlü İşlem Önerisi (Durdurma)"
+
+msgid "double_way_etkinlestirme"
+msgstr "Çift Yönlü İşlem Önerisi (Etkinleştirme)"
+
+msgid "double_way_kapatma"
+msgstr "Çift Yönlü İşlem Önerisi (Kapatma)"
+
 msgid "durdurma_sorusu"
 msgstr "hizmetini şu anki oturumda durduruyorsunuz.\nBu hizmet başlangıçta otomatik çalışacak şekilde ayarlanmış.\n\nHem şu an durdurup hem de bir sonraki açılışlarda çalışmamasını (devre dışı bırakılmasını) ister misiniz?"
 
-msgid "durum"
-msgstr "Durum"
+msgid "enable_boot_stopped_select"
+msgstr "'{}' hizmetinin açılışta otomatik başlamasını etkinleştiriyorsunuz.\nBu hizmet şu an arka planda çalışmıyor.\n\nAçılışta etkinleştirirken aynı zamanda şu anki oturumda hemen başlatmak ister misiniz?"
 
-msgid "durum_bilinmiyor"
-msgstr "Durum bilinmiyor"
+msgid "err_no_password"
+msgstr "Yönetici şifresi girilmedi."
+
+msgid "err_timeout_auth"
+msgstr "İşlem zaman aşımına uğradı (şifre yanlış veya servis yanıt vermiyor)."
+
+msgid "err_timeout_service"
+msgstr "İşlem zaman aşımına uğradı (servis yanıt vermiyor)."
+
+msgid "error"
+msgstr "Hata"
+
+msgid "error_dosya_none"
+msgstr "Hata: Dosya adı belirtilmedi."
+
+msgid "error_log_auth"
+msgstr "Logları görüntülemek için yetkilendirme gerekiyor..."
 
 msgid "etkinlestirme_sorusu"
 msgstr "hizmetinin açılışta otomatik başlamasını etkinleştiriyorsunuz.\nBu hizmet şu an arka planda çalışmıyor.\n\nAçılışta etkinleştirirken aynı zamanda şu anki oturumda hemen başlatmak ister misiniz?"
+
+msgid "failed_state"
+msgstr "Başarısız"
 
 msgid "filter_active"
 msgstr "Aktif"
@@ -172,104 +373,47 @@ msgstr "Maskeli"
 msgid "firmware"
 msgstr "Donanım (Firmware)"
 
-msgid "gecikme"
-msgstr "Gecikme"
-
-msgid "gecikme_guncellendi"
-msgstr "Gecikme süresi güncellendi."
-
 msgid "gecis_yapiyor"
 msgstr "Geçiş Yapıyor"
-
-msgid "geri_yukle"
-msgstr "Geri Yükle"
-
-msgid "geri_yukleme_basarili"
-msgstr "Seçilen yedek başarıyla geri yüklendi. Sistemi yeniden başlatmanız gerekebilir."
 
 msgid "goz_at"
 msgstr "Göz At"
 
-msgid "guncelleme_denetle"
+msgid "guncelleme_check"
 msgstr "Güncelleştirmeleri Denetle"
 
 msgid "gunluk_kaydi"
 msgstr "Günlük Kaydı"
 
-msgid "hata"
-msgstr "Hata"
-
-msgid "hata_dosya_yok"
-msgstr "Hata: Dosya adı belirtilmedi."
-
-msgid "hata_log_yetki"
-msgstr "Logları görüntülemek için yetkilendirme gerekiyor..."
-
-msgid "hizlandirma_potansiyeli"
-msgstr "Hızlandırma Potansiyeli"
-
-msgid "hizmet_adi"
-msgstr "Hizmet Adı"
-
-msgid "hizmet_kapatiliyor"
-msgstr "hizmeti kapatılıyor..."
-
-msgid "hizmet_kapatma_dep"
-msgstr "Bu hizmeti kapatmak, ona bağımlı çalışan şu hizmetleri etkileyebilir:\n\n{dep_list_str}\n\nDevam etmek istiyor musunuz?"
-
-msgid "hizmet_kapatma_soru"
-msgstr "Hizmetini Kapatmak İstiyor musunuz?"
-
-msgid "hizmet_kurali"
-msgstr "hizmet kuralı"
-
-msgid "hizmet_kurallari_lbl"
-msgstr "Hizmet Kuralları:"
-
-msgid "hizmet_kurallari_sub"
-msgstr "Açık = Etkinleştirilir, Kapalı = Devre dışı bırakılır"
-
-msgid "hizmet_listesi_guncellendi"
-msgstr "Hizmet listesi güncellendi."
-
-msgid "hizmet_sayisi"
-msgstr "servis"
-
-msgid "hizmet_secilmedi"
-msgstr "Hizmet Seçilmedi"
-
-msgid "hizmet_secilmedi_desc"
-msgstr "Detayları görmek için listeden bir hizmet seçin."
+msgid "hatali_password"
+msgstr "Hatalı şifre! Lütfen tekrar deneyin."
 
 msgid "hizmetin_yedegi"
 msgstr "hizmetin yedeği"
 
+msgid "hizmetler_matching_detay"
+msgstr "Hizmetlerin başlangıç durumları zaten bu profile uygun."
+
 msgid "hizmetler_subtitle"
 msgstr "Sistem servislerini ve donanım birimlerini yönetin, etkinleştirin veya devre dışı bırakın."
 
-msgid "hizmetler_uygun_detay"
-msgstr "Hizmetlerin başlangıç durumları zaten bu profile uygun."
+msgid "hizmetler_yukleniyor"
+msgstr "Hizmetler yükleniyor..."
 
-msgid "ikisini_de_kapat"
+msgid "ikisini_de_disable"
 msgstr "İkisini de Kapat (Önerilen)"
 
-msgid "iptal"
-msgstr "İptal"
+msgid "info_tip"
+msgstr "<b>Bilgi:</b> <i>Açılış Ayarı</i> servisin bilgisayar açılırken otomatik çalışıp çalışmayacağını; <i>Şimdiki Durum</i> ise servisin şu saniyede arka planda aktif (RAM/İşlemci tüketiyor) olup olmadığını belirler."
 
 msgid "islemci"
 msgstr "İşlemci"
 
-msgid "isletim_sistemi"
-msgstr "İşletim Sistemi"
-
-msgid "kap_hizmet_yok"
+msgid "kap_service_none"
 msgstr "Kapatılacak hizmet bulunamadı."
 
 msgid "kapatma_sorusu"
 msgstr "hizmetinin açılışta otomatik başlamasını kapatıyorsunuz.\nBu hizmet şu an arka planda aktif/çalışır durumda.\n\nHem açılış ayarını kapatıp hem de çalışan süreci şimdi durdurmak ister misiniz?"
-
-msgid "kaydet"
-msgstr "Kaydet"
 
 msgid "kaydetme_hatasi"
 msgstr "Kaydetme hatası: "
@@ -277,23 +421,11 @@ msgstr "Kaydetme hatası: "
 msgid "kernel"
 msgstr "Çekirdek (Kernel)"
 
+msgid "kernel_surumu"
+msgstr "Çekirdek Sürümü"
+
 msgid "komut"
 msgstr "Komut"
-
-msgid "kritik_hizmet"
-msgstr "KRİTİK HİZMET"
-
-msgid "kritik_maske_uyarisi"
-msgstr "Bu hizmet sistem için KRİTİK olarak işaretlenmiştir. Maskelemeniz sistemin kararsız çalışmasına veya açılmamasına yol açabilir!"
-
-msgid "kritik_uyari"
-msgstr "Bu hizmet sistem için KRİTİK olarak işaretlenmiştir. Maskelemeniz sistemin kararsız çalışmasına veya açılmamasına yol açabilir!"
-
-msgid "kullanici_onerisi"
-msgstr "KULLANICI ÖNERİSİ"
-
-msgid "kullanici_ozel_profilleri"
-msgstr "Kullanıcı Özel Profilleri"
 
 msgid "lisans"
 msgstr "Lisans: GPLv3"
@@ -301,7 +433,19 @@ msgstr "Lisans: GPLv3"
 msgid "loader"
 msgstr "Önyükleyici (Loader)"
 
-msgid "log_bulunamadi"
+msgid "log_dialog_title"
+msgstr "Log: {}"
+
+msgid "log_error"
+msgstr "Hata: {}"
+
+msgid "log_loading"
+msgstr "Loglar yükleniyor, lütfen bekleyin..."
+
+msgid "log_no_perm"
+msgstr "Logları okuma yetkiniz bulunmuyor.\n\nLogları görüntülemek için yönetici şifrenizi girmeniz gerekmektedir."
+
+msgid "log_not_found"
 msgstr "Bu hizmet için herhangi bir log kaydı bulunamadı."
 
 msgid "maske_sorusu"
@@ -313,10 +457,13 @@ msgstr "Maskele"
 msgid "maskelenmis_kapali"
 msgstr "Maskelenmiş (Kapalı)"
 
-msgid "maskeyi_kaldir"
+msgid "maskeyi_remove"
 msgstr "Maskeyi Kaldır"
 
-msgid "mevcut_durumu_kaydet"
+msgid "memory"
+msgstr "Bellek"
+
+msgid "mevcut_durumu_save"
 msgstr "Mevcut Durumu Profil Olarak Kaydet"
 
 msgid "modem_desc"
@@ -324,6 +471,12 @@ msgstr "Hücresel Modem Kontrolü"
 
 msgid "mysql_desc"
 msgstr "MySQL / MariaDB Veritabanı"
+
+msgid "name"
+msgstr "Adı"
+
+msgid "no"
+msgstr "Hayır"
 
 msgid "no_autostart_apps"
 msgstr "Otomatik başlatılan uygulama bulunamadı."
@@ -334,38 +487,50 @@ msgstr "Oluşturulmuş geri yükleme noktası bulunamadı."
 msgid "no_custom_profiles"
 msgstr "Kayıtlı özel profil bulunamadı."
 
-msgid "oneri"
-msgstr "Öneri"
+msgid "no_optimizable_services"
+msgstr "Kapatılması önerilen aktif bir hizmet bulunamadı. Sisteminiz en iyi durumda!"
+
+msgid "ok"
+msgstr "Tamam"
 
 msgid "onerilenler_kapatiliyor_bekleyin"
 msgstr "Önerilen hizmetler kapatılıyor, lütfen bekleyin..."
 
-msgid "opt_alt_bilgi"
+msgid "opt_sub_info"
 msgstr "Açılışı geciktiren ve kapatılması güvenli olan hizmetleri tek tıkla kapatarak hız kazanın."
+
+msgid "os_sistemi"
+msgstr "İşletim Sistemi"
 
 msgid "other"
 msgstr "Diğer"
 
-msgid "ozel_profil_olusturuldu"
-msgstr "Özel profil '{}' başarıyla oluşturuldu."
+msgid "other_islemler"
+msgstr "Diğer İşlemler"
 
-msgid "ozel_profil_silindi"
-msgstr "Özel profil silindi."
+msgid "password_placeholder"
+msgstr "Yönetici şifresi"
 
-msgid "ozel_profilim"
-msgstr "Özel Profilim"
-
-msgid "pdf_acilis_ozeti"
+msgid "pdf_boot_ozeti"
 msgstr "1. Açılış Süresi Özeti"
 
-msgid "pdf_baslik"
-msgstr "Pardus Açılış Analiz Raporu"
+msgid "pdf_create"
+msgstr "PDF Raporu Oluştur"
 
-msgid "pdf_donanim_bilgileri"
+msgid "pdf_default_filename"
+msgstr "Pardus_Baslangic_Raporu.pdf"
+
+msgid "pdf_done_select"
+msgstr "Sistem başlangıç raporunuz başarıyla kaydedildi:\n\n{}"
+
+msgid "pdf_done_title"
+msgstr "PDF Raporu Oluşturuldu!"
+
+msgid "pdf_filter_name"
+msgstr "PDF Dosyaları"
+
+msgid "pdf_hardware_bilgileri"
 msgstr "2. Sistem Donanım ve Sürüm Bilgileri"
-
-msgid "pdf_footer"
-msgstr "Pardus Başlangıç Yöneticisi — Sistem Analiz Raporu"
 
 msgid "pdf_hatasi"
 msgstr "PDF Hatası: "
@@ -373,35 +538,20 @@ msgstr "PDF Hatası: "
 msgid "pdf_kaydedildi"
 msgstr "PDF Raporu başarıyla oluşturuldu:"
 
-msgid "pdf_no_opt"
-msgstr "Aktif olarak kapatılması önerilen gereksiz hizmet bulunamadı. Sisteminiz en iyi durumda!"
-
-msgid "pdf_olustur"
-msgstr "PDF Raporu Oluştur"
-
 msgid "pdf_olusturuluyor"
 msgstr "PDF Raporu oluşturuluyor..."
 
-msgid "pdf_opt_onerileri"
-msgstr "4. Başlangıç Optimizasyonu Önerileri"
+msgid "pdf_saved"
+msgstr "PDF Raporu kaydedildi: {}"
 
-msgid "pdf_sayfa_1_1"
-msgstr "Sayfa 1 / 1"
-
-msgid "pdf_sistem_ozeti"
-msgstr "1. Sistem Özeti"
-
-msgid "pdf_tamamlanamadi"
-msgstr "PDF oluşturma işlemi tamamlanamadı."
-
-msgid "pdf_tarih"
-msgstr "Oluşturulma Tarihi"
-
-msgid "pdf_yavas_hizmetler"
-msgstr "3. En Yavaş Başlayan 5 Hizmet"
+msgid "pdf_title"
+msgstr "PDF Raporu Kaydet"
 
 msgid "postgresql_desc"
 msgstr "PostgreSQL Veritabanı"
+
+msgid "printer_kullanimi"
+msgstr "Yazıcı kullanmıyorsanız kapatılabilir."
 
 msgid "prof_dev_desc"
 msgstr "Yazılım geliştiriciler için hazırlandı. Docker, SSH ve veritabanı servisleri otomatik olarak etkinleştirilir. Yazıcı gibi gereksiz servisler kapatılır."
@@ -421,53 +571,62 @@ msgstr "Ofis işleri ve günlük kullanım için ideal ayarlar. Yazıcı, blueto
 msgid "prof_office_name"
 msgstr "Ofis Modu"
 
-msgid "profil_adi_girin_hata"
-msgstr "Lütfen profil adı girin."
+msgid "profile_already_matching_backup"
+msgstr "Sistem zaten bu yedek durumuna uygun."
 
-msgid "profil_adi_lbl"
-msgstr "Profil Adı:"
+msgid "profile_already_uygulanmis"
+msgstr "Profil Zaten Uygulanmış"
 
-msgid "profil_adi_placeholder"
-msgstr "Örn: Yazılım & Ofis Karışık"
-
-msgid "profil_bagimlilik_uyarisi"
-msgstr "Profil Uygulama Bağımlılık Uyarısı"
-
-msgid "profil_basariyla_uygulandi"
-msgstr "Profil Başarıyla Uygulandı!"
-
-msgid "profil_okuma_hatasi"
-msgstr "Profil okuma hatası: "
-
-msgid "profil_uygula_aciklama"
-msgstr "Bu işlem sistem servislerinin başlangıç durumlarını toplu olarak düzenleyecektir."
-
-msgid "profil_uygula_bagimlilik_mesaji"
-msgstr "Bu profili uygulamak aşağıdaki aktif hizmetleri ve onlara bağlı servisleri etkileyebilir:"
-
-msgid "profil_uygula_soru"
-msgstr "profilini uygulamak istiyor musunuz?"
-
-msgid "profil_uygulama_hatasi"
+msgid "profile_app_hatasi"
 msgstr "Profil Uygulanırken Hata Oluştu"
 
-msgid "profil_uygulaniyor"
+msgid "profile_applied"
+msgstr "Profil başarıyla uygulandı."
+
+msgid "profile_apply_dependency_mesaji"
+msgstr "Bu profili uygulamak aşağıdaki aktif hizmetleri ve onlara bağlı servisleri etkileyebilir:"
+
+msgid "profile_apply_description"
+msgstr "Bu işlem sistem servislerinin başlangıç durumlarını toplu olarak düzenleyecektir."
+
+msgid "profile_apply_soru"
+msgstr "profilini uygulamak istiyor musunuz?"
+
+msgid "profile_basariyla_uygulandi"
+msgstr "Profil Başarıyla Uygulandı!"
+
+msgid "profile_dependency_uyarisi"
+msgstr "Profil Uygulama Bağımlılık Uyarısı"
+
+msgid "profile_name_girin_error"
+msgstr "Lütfen profil adı girin."
+
+msgid "profile_name_lbl"
+msgstr "Profil Adı:"
+
+msgid "profile_name_placeholder"
+msgstr "Örn: Yazılım & Ofis Karışık"
+
+msgid "profile_no_changes"
+msgstr "Herhangi bir değişiklik yapılması gerekmiyor."
+
+msgid "profile_okuma_hatasi"
+msgstr "Profil okuma hatası: "
+
+msgid "profile_uygulaniyor"
 msgstr "Profil Uygulanıyor"
 
-msgid "profil_uygulaniyor_bekleyin"
+msgid "profile_uygulaniyor_bekleyin"
 msgstr "Hizmet profili uygulanıyor, lütfen bekleyin..."
 
-msgid "profil_zaten_uygulanmis"
-msgstr "Profil Zaten Uygulanmış"
+msgid "profili_apply"
+msgstr "Profili Uygula"
 
 msgid "profili_kaydedildi"
 msgstr "profili kaydedildi."
 
-msgid "profili_kaydet_title"
+msgid "profili_save_title"
 msgstr "Profili Kaydet"
-
-msgid "profili_uygula"
-msgstr "Profili Uygula"
 
 msgid "profiller_subtitle"
 msgstr "Sisteminizi tek tıkla belirli kullanım senaryolarına göre optimize edebilirsiniz."
@@ -475,38 +634,143 @@ msgstr "Sisteminizi tek tıkla belirli kullanım senaryolarına göre optimize e
 msgid "profiller_title"
 msgstr "Sistem Başlangıç Profilleri"
 
-msgid "sadece_acilis_etkinlestir"
+msgid "quick_optimize_done_select"
+msgstr "Önerilen tüm gereksiz hizmetler başarıyla kapatıldı."
+
+msgid "quick_optimize_done_title"
+msgstr "Optimizasyon Tamamlandı!"
+
+msgid "quick_optimize_err_title"
+msgstr "Optimizasyon Sırasında Hata Oluştu"
+
+msgid "quick_optimize_loader_title"
+msgstr "Sistem Optimize Ediliyor"
+
+msgid "quick_optimize_select"
+msgstr "Aşağıdaki gereksiz hizmetler devre dışı bırakılacak ve durdurulacaktır:\n\n{}\n\nBu işlem sisteminizin açılışını hızlandıracaktır. Yetkilendirme şifresi istenecektir."
+
+msgid "quick_optimize_title"
+msgstr "Önerilen Tüm Hizmetleri Kapatmak İstiyor musunuz?"
+
+msgid "refresh"
+msgstr "Yenile"
+
+msgid "report_longest_phase"
+msgstr "Toplam açılış süresi. En uzun aşama: {name}, {percent}."
+
+msgid "report_no_suggestions"
+msgstr "Açık olan hizmetler arasında, kapatılması güvenli olanlar listesinden bir hizmet yok."
+
+msgid "report_percent"
+msgstr "%{}"
+
+msgid "report_slowest_note"
+msgstr "Hizmetler paralel başlar; bu süreler üst üste biner ve toplamları açılış süresini vermez."
+
+msgid "report_slowest_title"
+msgstr "En yavaş başlayan hizmetler"
+
+msgid "report_suggestions_note"
+msgstr "Başlama sürelerinin toplamı {}. Hizmetler paralel başladığı için gerçek kazanç daha az olabilir."
+
+msgid "report_suggestions_title"
+msgstr "Kapatılabilecek hizmetler"
+
+msgid "report_title"
+msgstr "Açılış Analiz Raporu"
+
+msgid "restore_load"
+msgstr "Geri Yükle"
+
+msgid "restore_point_name"
+msgstr "Geri Dönüş Noktası ({})"
+
+msgid "restore_yukleme_basarili"
+msgstr "Seçilen yedek başarıyla geri yüklendi. Sistemi yeniden başlatmanız gerekebilir."
+
+msgid "sadece_boot_etkinlestir"
 msgstr "Sadece Başlangıçta Etkinleştir"
 
-msgid "sadece_baslangic_degistir"
-msgstr "Sadece Başlangıç Ayarını Değiştir"
-
-msgid "sadece_simdi_baslat"
+msgid "sadece_simdi_start"
 msgstr "Sadece Şimdi Başlat"
 
-msgid "sadece_simdi_durdur"
+msgid "sadece_simdi_stop"
 msgstr "Sadece Şimdiki Süreci Durdur"
 
-msgid "saniye_kazan"
-msgstr "sn Kazan"
+msgid "sadece_startup_degistir"
+msgstr "Sadece Başlangıç Ayarını Değiştir"
+
+msgid "save"
+msgstr "Kaydet"
+
+msgid "savings_potansiyeli"
+msgstr "Hızlandırma Potansiyeli"
 
 msgid "search_placeholder"
 msgstr "Ara..."
 
-msgid "sec_gained_lbl"
-msgstr "saniye kazanılabilir!"
-
-msgid "sec_lbl"
-msgstr "saniye"
-
-msgid "secilen_servis_yok"
+msgid "secilen_servis_none"
 msgstr "Bir servis seçin."
 
-msgid "secileni_geri_yukle"
+msgid "secileni_delete"
+msgstr "Seçileni Sil"
+
+msgid "secileni_restore_load"
 msgstr "Seçileni Geri Yükle"
 
-msgid "secileni_sil"
-msgstr "Seçileni Sil"
+msgid "seconds_gain"
+msgstr "sn Kazan"
+
+msgid "select_lbl"
+msgstr "saniye"
+
+msgid "select_service_first"
+msgstr "Bir servis seçin."
+
+msgid "service_count"
+msgstr "servis"
+
+msgid "service_kapatiliyor"
+msgstr "hizmeti kapatılıyor..."
+
+msgid "service_kapatma_dep"
+msgstr "Bu hizmeti kapatmak, ona bağımlı çalışan şu hizmetleri etkileyebilir:\n\n{dep_list_str}\n\nDevam etmek istiyor musunuz?"
+
+msgid "service_kapatma_soru"
+msgstr "Hizmetini Kapatmak İstiyor musunuz?"
+
+msgid "service_kurali"
+msgstr "hizmet kuralı"
+
+msgid "service_kurallari_lbl"
+msgstr "Hizmet Kuralları:"
+
+msgid "service_kurallari_sub"
+msgstr "Açık = Etkinleştirilir, Kapalı = Devre dışı bırakılır"
+
+msgid "service_listesi_guncellendi"
+msgstr "Hizmet listesi güncellendi."
+
+msgid "service_name"
+msgstr "Hizmet Adı"
+
+msgid "service_secilmedi"
+msgstr "Hizmet Seçilmedi"
+
+msgid "service_secilmedi_desc"
+msgstr "Detayları görmek için listeden bir hizmet seçin."
+
+msgid "service_type_all"
+msgstr "Tüm Türler"
+
+msgid "service_type_critical"
+msgstr "Kapatılmamalı"
+
+msgid "service_type_required"
+msgstr "Gerekli"
+
+msgid "service_type_suggestion"
+msgstr "Kapatılabilir"
 
 msgid "services"
 msgstr "Hizmetler"
@@ -526,50 +790,50 @@ msgstr "Hizmet Profilleri"
 msgid "side_title_sub"
 msgstr "Başlangıç Yöneticisi"
 
-msgid "sifre_placeholder"
-msgstr "Yönetici şifresi"
-
-msgid "sifreyi_goster"
+msgid "sifreyi_show"
 msgstr "Şifreyi Göster"
-
-msgid "sil_onay_app"
-msgstr "Seçilen uygulamayı silmek istiyor musunuz?"
 
 msgid "silme_hatasi"
 msgstr "Silme hatası: "
 
-msgid "simdi_baslat"
+msgid "simdi_start"
 msgstr "Şimdi Başlat"
 
-msgid "simdi_baslat_ve_etkinlestir"
+msgid "simdi_start_ve_etkinlestir"
 msgstr "Şimdi Başlat ve Açılışta Etkinleştir"
 
-msgid "simdi_durdur"
+msgid "simdi_stop"
 msgstr "Şimdi Durdur"
 
-msgid "simdiki_durum"
+msgid "simdiki_state"
 msgstr "Şimdiki Durum"
 
-msgid "sistem_baslangic_analizi"
-msgstr "Sistem Başlangıç Analizi"
-
-msgid "sistem_bilgileri"
-msgstr "Sistem Bilgileri"
-
-msgid "sistem_geri_yukleme_noktalari"
-msgstr "Sistem Geri Yükleme Noktaları"
-
-msgid "sistem_optimize_edilmis"
-msgstr "Sisteminiz Zaten Optimize Edilmiş"
-
-msgid "sistem_uygun_durumda"
-msgstr "Sistem zaten bu profile uygun durumda."
+msgid "software_guncelleme"
+msgstr "Yazılım güncellemeleri kontrol ediliyor..."
 
 msgid "ssh_desc"
 msgstr "SSH Uzaktan Erişim"
 
+msgid "start_disabled_select"
+msgstr "'{}' hizmetini şu anki oturumda başlatıyorsunuz.\nBu hizmet başlangıçta otomatik çalışacak şekilde ayarlanmamış.\n\nHem şimdi başlatıp hem de sonraki açılışlarda otomatik başlamasını (etkinleştirilmesini) ister misiniz?"
+
+msgid "startup_optimizasyonu"
+msgstr "Başlangıç Optimizasyonu"
+
+msgid "startup_uygulamasi_add"
+msgstr "Başlangıç Uygulaması Ekle"
+
+msgid "state"
+msgstr "Durum"
+
+msgid "state_bilinmiyor"
+msgstr "Durum bilinmiyor"
+
 msgid "statik_sabit"
 msgstr "Statik (Sabit Ayar)"
+
+msgid "stop_enabled_select"
+msgstr "'{}' hizmetini şu anki oturumda durduruyorsunuz.\nBu hizmet başlangıçta otomatik çalışacak şekilde ayarlanmış.\n\nHem şu an durdurup hem de bir sonraki açılışlarda çalışmamasını (devre dışı bırakılmasını) ister misiniz?"
 
 msgid "su_an_calisiyor"
 msgstr "Şu An Çalışıyor"
@@ -577,11 +841,17 @@ msgstr "Şu An Çalışıyor"
 msgid "su_an_durduruldu"
 msgstr "Şu An Durduruldu"
 
+msgid "sub_state"
+msgstr "Alt Durum"
+
 msgid "subtitle"
 msgstr "Sistem Açılış Analiz ve Optimizasyon Aracı"
 
-msgid "sure"
-msgstr "Süre"
+msgid "success_operation"
+msgstr "İşlem başarılı."
+
+msgid "suggestion"
+msgstr "Öneri"
 
 msgid "sys_kernel"
 msgstr "Çekirdek:"
@@ -595,8 +865,26 @@ msgstr "Bellek:"
 msgid "sys_uptime"
 msgstr "Çalışma:"
 
+msgid "system_bilgileri"
+msgstr "Sistem Bilgileri"
+
+msgid "system_matching_durumda"
+msgstr "Sistem zaten bu profile uygun durumda."
+
+msgid "system_optimize_edilmis"
+msgstr "Sisteminiz Zaten Optimize Edilmiş"
+
+msgid "system_restore_yukleme_noktalari"
+msgstr "Sistem Geri Yükleme Noktaları"
+
+msgid "system_startup_analizi"
+msgstr "Sistem Başlangıç Analizi"
+
 msgid "tab_analiz"
 msgstr "Başlangıç Analizi"
+
+msgid "tab_backup"
+msgstr "Geri Yükleme Noktası"
 
 msgid "tab_custom_command"
 msgstr "Özel Komut Ekle"
@@ -610,64 +898,49 @@ msgstr "Hizmet Yönetimi"
 msgid "tab_uygulamalar"
 msgstr "Uygulama Başlangıcı"
 
-msgid "tab_yedek"
-msgstr "Geri Yükleme Noktası"
-
-msgid "tahmini_kazanc"
+msgid "tahmini_saving"
 msgstr "Tahmini Kazanç"
 
-msgid "tarih_saat"
-msgstr "Tarih / Saat"
-
-msgid "tip_all"
-msgstr "Tüm Kategoriler"
-
-msgid "tip_critical"
-msgstr "Kapatılmamalı"
-
-msgid "tip_required"
-msgstr "Gerekli"
-
-msgid "tip_suggestion"
-msgstr "Kapatılabilir"
+msgid "time"
+msgstr "Süre"
 
 msgid "title"
 msgstr "Pardus Başlangıç Yöneticisi"
 
-msgid "toplam_acilis"
+msgid "toplam_boot"
 msgstr "Toplam Açılış Süresi"
 
-msgid "tum_onerilenleri_kapat"
+msgid "tum_onerilenleri_disable"
 msgstr "Tüm Önerilenleri Kapat"
 
-msgid "tur"
+msgid "type"
 msgstr "Tür"
+
+msgid "unit_hours"
+msgstr "saat"
+
+msgid "unit_mins"
+msgstr "dk"
+
+msgid "unknown"
+msgstr "Bilinmiyor"
+
+msgid "user_custom_profilleri"
+msgstr "Kullanıcı Özel Profilleri"
+
+msgid "user_onerisi"
+msgstr "KULLANICI ÖNERİSİ"
 
 msgid "userspace"
 msgstr "Kullanıcı Alanı (Userspace)"
 
-msgid "uyg_ekle_ad_bos"
+msgid "uyg_add_ad_bos"
 msgstr "Hata: Uygulama adı boş olamaz."
 
-msgid "uyg_ekle_komut_bos"
+msgid "uyg_add_komut_bos"
 msgstr "Hata: Komut alanı boş olamaz."
 
-msgid "uygula"
-msgstr "Uygula"
-
-msgid "uygulama_adi"
-msgstr "Uygulama Adı"
-
-msgid "uygulama_aktiflik_guncellendi"
-msgstr "Uygulama aktiflik durumu güncellendi."
-
-msgid "uygulama_duzenle"
-msgstr "Uygulama Düzenle"
-
-msgid "uygulama_kaldirildi"
-msgstr "Uygulama listeden kaldırıldı."
-
-msgid "ve_daha_fazla_hizmet"
+msgid "ve_daha_fazla_service"
 msgstr "ve {} hizmet daha..."
 
 msgid "view_devices"
@@ -679,80 +952,23 @@ msgstr "Diğerleri (Socket, Target, Mount)"
 msgid "view_services"
 msgstr "Servisler (.service)"
 
-msgid "yazici_kullanimi"
-msgstr "Yazıcı kullanmıyorsanız kapatılabilir."
+msgid "yeni_app_add_btn"
+msgstr "+ Uygulama Ekle"
 
-msgid "yazilim_guncelleme"
-msgstr "Yazılım güncellemeleri kontrol ediliyor..."
+msgid "yeni_backup_noktasi_btn"
+msgstr "Yeni Geri Yükleme Noktası Oluştur"
 
-msgid "yedek_adi_girin"
-msgstr "Geri yükleme noktası adı girin:"
-
-msgid "yedek_basarili"
-msgstr "Geri yükleme noktası başarıyla oluşturuldu."
-
-msgid "yedek_bulunamadi"
-msgstr "Yedek bulunamadı."
-
-msgid "yedek_don_aciklama"
-msgstr "Bu işlem sistem servislerinin başlangıç durumlarını yedeğin alındığı tarihteki durumuna geri yükleyecektir."
-
-msgid "yedek_don_soru"
-msgstr "Yedek Noktasına Dönmek İstiyor musunuz?"
-
-msgid "yedek_geri_yukleniyor"
-msgstr "Yedek Geri Yükleniyor"
-
-msgid "yedek_noktalari"
-msgstr "Geri Yükleme Noktaları"
-
-msgid "yedek_noktasi_silindi"
-msgstr "Yedek noktası silindi."
-
-msgid "yedek_olustur"
-msgstr "Geri Yükleme Noktası Oluştur"
-
-msgid "yedek_olusturuldu"
-msgstr "Geri yükleme noktası oluşturuldu."
-
-msgid "yedek_sil_soru"
-msgstr "Yedek Noktasını Silmek İstiyor musunuz?"
-
-msgid "yedek_silindi"
-msgstr "Seçilen yedek başarıyla silindi."
-
-msgid "yedek_yukleniyor_bekleyin"
-msgstr "Sistem yedeği geri yükleniyor, lütfen bekleyin..."
-
-msgid "yeni_ozel_profil_btn"
+msgid "yeni_custom_profile_btn"
 msgstr "Yeni Özel Profil Oluştur"
 
-msgid "yeni_profil_adi_girin"
+msgid "yeni_profile_name_girin"
 msgstr "Yeni profil adı girin:"
-
-msgid "yeni_uygulama_ekle_btn"
-msgstr "+ Uygulama Ekle"
 
 msgid "yeni_uygulamalar"
 msgstr "Yeni Uygulama Ekle"
 
-msgid "yeni_yedek_noktasi_btn"
-msgstr "Yeni Geri Yükleme Noktası Oluştur"
-
-msgid "yenile"
-msgstr "Yenile"
-
-msgid "yetki_alt_bilgi"
-msgstr "Sistem hizmetlerini yönetmek için yönetici (sudo) şifrenizi girin."
-
-msgid "yetki_gerekiyor"
-msgstr "Yönetici Yetkisi Gerekiyor"
-
-msgid "yetki_iptal"
-msgstr "Yetkilendirme iptal edildi."
-
-msgid "yetki_yok"
-msgstr "Logları okuma yetkiniz bulunmuyor.\n\nLogları görüntülemek için yönetici şifrenizi girmeniz gerekmektedir."
+msgid "yes"
+msgstr "Evet"
 
 msgid "yetkilendir"
 msgstr "Yetkilendir"
@@ -760,27 +976,9 @@ msgstr "Yetkilendir"
 msgid "yetkilendirildi"
 msgstr "Yetkilendirildi, loglar yükleniyor..."
 
+msgid "yetkilendiriliyor"
+msgstr "Yetkilendiriliyor..."
 
-msgid "report_title"
-msgstr "Açılış Analiz Raporu"
+msgid "yukleme_hatasi"
+msgstr "Yükleme hatası: "
 
-msgid "report_longest_phase"
-msgstr "Toplam açılış süresi. En uzun aşama: {name}, {percent}."
-
-msgid "report_percent"
-msgstr "%{}"
-
-msgid "report_slowest_title"
-msgstr "En yavaş başlayan hizmetler"
-
-msgid "report_slowest_note"
-msgstr "Hizmetler paralel başlar; bu süreler üst üste biner ve toplamları açılış süresini vermez."
-
-msgid "report_suggestions_title"
-msgstr "Kapatılabilecek hizmetler"
-
-msgid "report_suggestions_note"
-msgstr "Başlama sürelerinin toplamı {}. Hizmetler paralel başladığı için gerçek kazanç daha az olabilir."
-
-msgid "report_no_suggestions"
-msgstr "Açık olan hizmetler arasında, kapatılması güvenli olanlar listesinden bir hizmet yok."
