@@ -327,9 +327,9 @@ class ProfilesPage:
 
     def _on_restore_backup_clicked(self, button, fpath):
         dlg = Gtk.MessageDialog(
-            parent=self.window, flags=Gtk.DialogFlags.MODAL,
+            parent=self.window, modal=True,
             type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
-            message_format=tr("backup_don_soru")
+            text=tr("backup_don_soru")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
         dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
@@ -344,7 +344,7 @@ class ProfilesPage:
             self.set_status(tr("auth_cancel"))
             return
             
-        loader = Gtk.Dialog(title=tr("backup_restore_yukleniyor"), parent=self.window, flags=Gtk.DialogFlags.MODAL)
+        loader = Gtk.Dialog(title=tr("backup_restore_yukleniyor"), parent=self.window, modal=True)
         loader.set_default_size(320, 140)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.set_margin_start(18)
@@ -377,9 +377,9 @@ class ProfilesPage:
                 self.load_profiles_page()
             else:
                 err = Gtk.MessageDialog(
-                    parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                    parent=self.window, modal=True,
                     type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE,
-                    message_format=tr("error"),
+                    text=tr("error"),
                 )
                 err.add_button(tr("ok"), Gtk.ResponseType.OK)
                 err.format_secondary_text(msg)
@@ -391,9 +391,9 @@ class ProfilesPage:
 
     def _on_delete_backup_clicked(self, button, fpath):
         dlg = Gtk.MessageDialog(
-            parent=self.window, flags=Gtk.DialogFlags.MODAL,
+            parent=self.window, modal=True,
             type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
-            message_format=tr("backup_delete_soru")
+            text=tr("backup_delete_soru")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
         dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
@@ -414,10 +414,10 @@ class ProfilesPage:
             return
             
         dlg = Gtk.MessageDialog(
-            parent=self.window, flags=Gtk.DialogFlags.MODAL,
+            parent=self.window, modal=True,
             type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.NONE,
-            message_format=f"'{p_info['name']}' " + tr("profile_apply_soru")
+            text=f"'{p_info['name']}' " + tr("profile_apply_soru")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
         dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
@@ -449,9 +449,9 @@ class ProfilesPage:
         if not enable_list and not disable_list:
             self.set_status(tr("system_matching_durumda"))
             info = Gtk.MessageDialog(
-                parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                parent=self.window, modal=True,
                 type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
-                message_format=tr("profile_already_uygulanmis")
+                text=tr("profile_already_uygulanmis")
             )
             info.add_button(tr("ok"), Gtk.ResponseType.OK)
             info.format_secondary_text(tr("hizmetler_matching_detay"))
@@ -475,9 +475,9 @@ class ProfilesPage:
                 dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
                 
             dep_dlg = Gtk.MessageDialog(
-                parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                parent=self.window, modal=True,
                 type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
-                message_format=tr("profile_dependency_uyarisi")
+                text=tr("profile_dependency_uyarisi")
             )
             dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
             dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
@@ -503,10 +503,10 @@ class ProfilesPage:
             return
             
         dlg = Gtk.MessageDialog(
-            parent=self.window, flags=Gtk.DialogFlags.MODAL,
+            parent=self.window, modal=True,
             type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.NONE,
-            message_format=f"'{p_info['name']}' " + tr("profile_apply_soru")
+            text=f"'{p_info['name']}' " + tr("profile_apply_soru")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
         dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
@@ -553,9 +553,9 @@ class ProfilesPage:
                 dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
                 
             dep_dlg = Gtk.MessageDialog(
-                parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                parent=self.window, modal=True,
                 type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
-                message_format=tr("profile_dependency_uyarisi")
+                text=tr("profile_dependency_uyarisi")
             )
             dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
             dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
@@ -573,7 +573,7 @@ class ProfilesPage:
         self._run_profile_batch(enable_list, disable_list)
 
     def _run_profile_batch(self, enable_list, disable_list):
-        loader = Gtk.Dialog(title=tr("profile_uygulaniyor"), parent=self.window, flags=Gtk.DialogFlags.MODAL)
+        loader = Gtk.Dialog(title=tr("profile_uygulaniyor"), parent=self.window, modal=True)
         loader.set_default_size(320, 140)
         
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -606,9 +606,9 @@ class ProfilesPage:
             self.set_status(msg)
             if ok:
                 info = Gtk.MessageDialog(
-                    parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                    parent=self.window, modal=True,
                     type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
-                    message_format=tr("profile_basariyla_uygulandi")
+                    text=tr("profile_basariyla_uygulandi")
                 )
                 info.add_button(tr("ok"), Gtk.ResponseType.OK)
                 info.run()
@@ -617,9 +617,9 @@ class ProfilesPage:
                 self.load_all()
             else:
                 err = Gtk.MessageDialog(
-                    parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                    parent=self.window, modal=True,
                     type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE,
-                    message_format=tr("profile_app_hatasi"),
+                    text=tr("profile_app_hatasi"),
                 )
                 err.add_button(tr("ok"), Gtk.ResponseType.OK)
                 err.format_secondary_text(msg)
@@ -630,7 +630,7 @@ class ProfilesPage:
         threading.Thread(target=task, daemon=True).start()
 
     def _on_save_custom_profile_clicked(self, button):
-        dialog = Gtk.Dialog(title=tr("profili_save_title"), parent=self.window, flags=Gtk.DialogFlags.MODAL)
+        dialog = Gtk.Dialog(title=tr("profili_save_title"), parent=self.window, modal=True)
         dialog.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
         btn_save = dialog.add_button(tr("save"), Gtk.ResponseType.OK)
         btn_save.get_style_context().add_class("suggested-action")
@@ -692,9 +692,9 @@ class ProfilesPage:
 
     def _on_delete_custom_profile_clicked(self, button, fpath):
         dlg = Gtk.MessageDialog(
-            parent=self.window, flags=Gtk.DialogFlags.MODAL,
+            parent=self.window, modal=True,
             type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
-            message_format=tr("delete_custom_profile_confirm")
+            text=tr("delete_custom_profile_confirm")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
         dlg.add_button(tr("yes"), Gtk.ResponseType.YES)

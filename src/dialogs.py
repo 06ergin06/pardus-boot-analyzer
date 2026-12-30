@@ -7,7 +7,7 @@ from src import theme
 
 class AddAutostartDialog(Gtk.Dialog):
     def __init__(self, parent, manager):
-        super().__init__(title=tr("startup_uygulamasi_add"), parent=parent, flags=Gtk.DialogFlags.MODAL)
+        super().__init__(title=tr("startup_uygulamasi_add"), parent=parent, modal=True)
         self.set_default_size(520, 420)
         self.manager = manager
         
@@ -137,7 +137,7 @@ class AddAutostartDialog(Gtk.Dialog):
 
 class PasswordDialog(Gtk.Dialog):
     def __init__(self, parent, manager):
-        super().__init__(title=tr("auth_gerekiyor"), parent=parent, flags=Gtk.DialogFlags.MODAL)
+        super().__init__(title=tr("auth_gerekiyor"), parent=parent, modal=True)
         self.set_default_size(360, 200)
         self.manager = manager
         self.success = False
@@ -155,7 +155,7 @@ class PasswordDialog(Gtk.Dialog):
         self.btn_auth = Gtk.Button(label=tr("yetkilendir"))
         self.btn_auth.get_style_context().add_class("suggested-action")
         self.btn_auth.connect("clicked", self._on_auth_clicked)
-        self.get_action_area().pack_end(self.btn_auth, False, False, 0)
+        self.add_action_widget(self.btn_auth, Gtk.ResponseType.OK)
         
         content = self.get_content_area()
         content.set_margin_start(16)
@@ -251,7 +251,7 @@ class PasswordDialog(Gtk.Dialog):
 
 class ProfileCreatorDialog(Gtk.Dialog):
     def __init__(self, parent):
-        super().__init__(title=tr("yeni_custom_profile_btn"), parent=parent, flags=Gtk.DialogFlags.MODAL)
+        super().__init__(title=tr("yeni_custom_profile_btn"), parent=parent, modal=True)
         self.set_default_size(420, 480)
         
         # Add buttons
