@@ -7,7 +7,7 @@ from src import theme
 
 class AddAutostartDialog(Gtk.Dialog):
     def __init__(self, parent, manager):
-        super().__init__(title=tr("startup_uygulamasi_add"), parent=parent, modal=True)
+        super().__init__(title=tr("startup_uygulamasi_add"), transient_for=parent, modal=True)
         self.set_default_size(520, 420)
         self.manager = manager
         
@@ -137,7 +137,7 @@ class AddAutostartDialog(Gtk.Dialog):
 
 class PasswordDialog(Gtk.Dialog):
     def __init__(self, parent, manager):
-        super().__init__(title=tr("auth_gerekiyor"), parent=parent, modal=True)
+        super().__init__(title=tr("auth_gerekiyor"), transient_for=parent, modal=True)
         self.set_default_size(360, 200)
         self.manager = manager
         self.success = False
@@ -255,7 +255,7 @@ class PasswordDialog(Gtk.Dialog):
 
 class ProfileCreatorDialog(Gtk.Dialog):
     def __init__(self, parent):
-        super().__init__(title=tr("yeni_custom_profile_btn"), parent=parent, modal=True)
+        super().__init__(title=tr("yeni_custom_profile_btn"), transient_for=parent, modal=True)
         self.set_default_size(420, 480)
         
         # Add buttons

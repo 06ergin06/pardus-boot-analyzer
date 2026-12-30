@@ -657,8 +657,8 @@ class ServicesPage:
             deps = self.manager.get_reverse_dependencies(name)
             if is_running:
                 dlg = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
                     text=tr("double_way_kapatma")
                 )
                 dlg.add_button(tr("ikisini_de_disable"), 2)
@@ -692,8 +692,8 @@ class ServicesPage:
             else:
                 if deps:
                     dlg = Gtk.MessageDialog(
-                        parent=self.window, modal=True,
-                        type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
+                        transient_for=self.window, modal=True,
+                        message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
                         text=tr("disable_boot_stopped_title").format(name)
                     )
                     dlg.add_button(tr("no"), Gtk.ResponseType.NO)
@@ -720,8 +720,8 @@ class ServicesPage:
         else:
             if not is_running:
                 dlg = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
                     text=tr("double_way_etkinlestirme")
                 )
                 dlg.add_button(tr("simdi_start_ve_etkinlestir"), 2)
@@ -765,8 +765,8 @@ class ServicesPage:
             is_enabled = d.get("enabled", "unknown") in ENABLED_UNIT_STATES
             if is_enabled:
                 dlg = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
                     text=tr("double_way_durdurma")
                 )
                 dlg.add_button(tr("ikisini_de_disable"), 2)
@@ -801,8 +801,8 @@ class ServicesPage:
                     and d.get("enabled", "unknown") not in IMMUTABLE_UNIT_STATES
                     and d.get("enabled", "unknown") not in MASKED_UNIT_STATES):
                 dlg = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
                     text=tr("double_way_baslatma")
                 )
                 dlg.add_button(tr("simdi_start_ve_etkinlestir"), 2)
@@ -851,7 +851,7 @@ class ServicesPage:
             )
             
             dlg = Gtk.MessageDialog(
-                parent=self.window, modal=True,
+                transient_for=self.window, modal=True,
                 type=(
                     Gtk.MessageType.WARNING
                     if service_type == "critical"
@@ -891,8 +891,8 @@ class ServicesPage:
                      
         if confirm:
             dlg = Gtk.MessageDialog(
-                parent=self.window, modal=True,
-                type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                transient_for=self.window, modal=True,
+                message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
                 text=f"'{name}' - {action_tr}?"
             )
             dlg.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
@@ -1008,7 +1008,7 @@ class ServicesPage:
             self.set_status(tr("select_service_first"))
             return
             
-        dialog = Gtk.Dialog(title=tr("log_dialog_title").format(n), parent=self.window, modal=True)
+        dialog = Gtk.Dialog(title=tr("log_dialog_title").format(n), transient_for=self.window, modal=True)
         dialog.set_default_size(750, 480)
         dialog.add_button(tr("dialog_close"), Gtk.ResponseType.CLOSE)
         
@@ -1075,7 +1075,7 @@ class ServicesPage:
             self.set_status(tr("select_service_first"))
             return
             
-        dialog = Gtk.Dialog(title=tr("dep_dialog_title").format(n), parent=self.window, modal=True)
+        dialog = Gtk.Dialog(title=tr("dep_dialog_title").format(n), transient_for=self.window, modal=True)
         dialog.set_default_size(550, 450)
         dialog.add_button(tr("dialog_close"), Gtk.ResponseType.CLOSE)
         

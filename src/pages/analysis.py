@@ -392,8 +392,8 @@ class AnalysisPage:
 
     def _disable_single_service(self, name):
         dlg = Gtk.MessageDialog(
-            parent=self.window, modal=True,
-            type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+            transient_for=self.window, modal=True,
+            message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
             text=tr("disable_single_confirm").format(name)
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
@@ -438,8 +438,8 @@ class AnalysisPage:
             return
             
         dlg = Gtk.MessageDialog(
-            parent=self.window, modal=True,
-            type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+            transient_for=self.window, modal=True,
+            message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
             text=tr("quick_optimize_title")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
@@ -470,7 +470,7 @@ class AnalysisPage:
         self._run_quick_optimize_batch(services_to_disable)
 
     def _run_quick_optimize_batch(self, services_to_disable):
-        loader = Gtk.Dialog(title=tr("quick_optimize_loader_title"), parent=self.window, modal=True)
+        loader = Gtk.Dialog(title=tr("quick_optimize_loader_title"), transient_for=self.window, modal=True)
         loader.set_default_size(320, 140)
         
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -509,8 +509,8 @@ class AnalysisPage:
             self.set_status(msg)
             if ok:
                 info = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
                     text=tr("quick_optimize_done_title")
                 )
                 info.add_button(tr("ok"), Gtk.ResponseType.OK)
@@ -521,8 +521,8 @@ class AnalysisPage:
                 self.load_all()
             else:
                 err = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE,
                     text=tr("quick_optimize_err_title"),
                 )
                 err.add_button(tr("ok"), Gtk.ResponseType.OK)
@@ -536,10 +536,11 @@ class AnalysisPage:
     # --- PDF Report ---
     def _on_pdf_clicked(self, button):
         dialog = Gtk.FileChooserDialog(
-            title=tr("pdf_title"), parent=self.window,
-            action=Gtk.FileChooserAction.SAVE,
-            buttons=(tr("cancel"), Gtk.ResponseType.CANCEL, tr("save"), Gtk.ResponseType.ACCEPT)
+            title=tr("pdf_title"), transient_for=self.window,
+            action=Gtk.FileChooserAction.SAVE
         )
+        dialog.add_buttons(tr("cancel"), Gtk.ResponseType.CANCEL,
+                            tr("save"), Gtk.ResponseType.ACCEPT)
         dialog.get_widget_for_response(Gtk.ResponseType.ACCEPT).get_style_context().add_class("suggested-action")
         
         filter_pdf = Gtk.FileFilter()
@@ -572,8 +573,8 @@ class AnalysisPage:
             def done():
                 self.set_status(tr("pdf_saved").format(path))
                 info = Gtk.MessageDialog(
-                    parent=self.window, modal=True,
-                    type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
                     text=tr("pdf_done_title")
                 )
                 info.add_button(tr("ok"), Gtk.ResponseType.OK)

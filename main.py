@@ -139,7 +139,7 @@ from src.locale_mgr import tr
 
 class PardusAboutDialog(Gtk.AboutDialog):
     def __init__(self, parent):
-        super().__init__(parent=parent, modal=True)
+        super().__init__(transient_for=parent, modal=True)
         self.set_program_name(tr("title"))
         self.set_version(_read_version())
         self.set_comments(tr("about_comments"))

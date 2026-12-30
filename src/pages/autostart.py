@@ -140,8 +140,8 @@ class AutostartPage:
 
     def _on_autostart_delete_clicked(self, button, filepath):
         dlg = Gtk.MessageDialog(
-            parent=self.window, modal=True,
-            type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+            transient_for=self.window, modal=True,
+            message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
             text=tr("delete_onay_app")
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
