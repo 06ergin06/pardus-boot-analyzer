@@ -28,10 +28,31 @@ def save_lang_pref(lang):
     global LANG
     LANG = lang
     try:
-        if not os.path.exists(CONFIG_DIR):
-            os.makedirs(CONFIG_DIR, exist_ok=True)
-        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
-            json.dump({"lang": lang}, f)
+        os.makedirs(CONFIG_DIR, exist_ok=True)
+        data = {}
+        if os.path.exists(CONFIG_PATH):
+            try:
+                with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                if isinstance(loaded, dict):
+                    data = loaded
+            except Exception:
+                data = {}
+        data["lang"] = lang
+        import tempfile
+        fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=CONFIG_DIR)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, CONFIG_PATH)
+        except Exception:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+            raise
     except Exception:
         pass
     init_locale(lang)

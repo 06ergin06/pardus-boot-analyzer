@@ -1,23 +1,33 @@
 import os
-import sys
 import json
 
-# Set language environment variables for GTK to match saved application language or system language
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _read_version():
+    try:
+        with open(os.path.join(APP_DIR, "VERSION"), "r", encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return "dev"
+
+
+# Tell gettext/GTK which application language to use without overriding the
+# user's locale. Internal commands force LC_ALL=C where they parse output.
 try:
     lang = "tr"
     sys_lang = os.environ.get("LANG", "tr").split(".")[0].split("_")[0].lower()
     if sys_lang in ("en", "tr"):
         lang = sys_lang
-    config_dir = os.path.expanduser("~/.config/pardus-boot-analyzer")
-    config_path = os.path.join(config_dir, "config.json")
+    config_path = os.path.join(
+        os.path.expanduser("~/.config/pardus-boot-analyzer"), "config.json"
+    )
     if os.path.exists(config_path):
         with open(config_path, "r", encoding="utf-8") as f:
             cfg = json.load(f)
             if cfg.get("lang") in ("en", "tr"):
                 lang = cfg["lang"]
     os.environ["LANGUAGE"] = lang
-    os.environ["LANG"] = "en_US.UTF-8" if lang == "en" else "tr_TR.UTF-8"
-    os.environ["LC_ALL"] = "en_US.UTF-8" if lang == "en" else "tr_TR.UTF-8"
 except Exception:
     pass
 
@@ -126,7 +136,7 @@ class PardusAboutDialog(Gtk.AboutDialog):
     def __init__(self, parent):
         super().__init__(parent=parent, flags=Gtk.DialogFlags.MODAL)
         self.set_program_name(tr("title"))
-        self.set_version("1.3.1")
+        self.set_version(_read_version())
         self.set_comments(tr("about_comments"))
         self.set_copyright("© 2026 İbrahim Hakkı Ergin")
         self.set_website("https://github.com/06ergin06/pardus-boot-analyzer")
@@ -158,8 +168,6 @@ class PardusAboutDialog(Gtk.AboutDialog):
             tr("contributors"),
             ["Ali Haydar Sucu", "Huzeyfe Çağılcı"],
         )
-        
-        self.connect("response", lambda dialog, response_id: dialog.destroy())
 
 class PardusBootManager:
     def __init__(self):
@@ -219,14 +227,14 @@ class PardusBootManager:
     def _on_about_clicked(self, button):
         dlg = PardusAboutDialog(self.window)
         dlg.run()
-        dlg.hide()
-        GLib.idle_add(dlg.destroy)
+        dlg.destroy()
 
     def _on_lang_clicked(self, button):
         from src.locale_mgr import LANG, save_lang_pref, tr
-        
+
         new_lang = "en" if LANG == "tr" else "tr"
         save_lang_pref(new_lang)
+        os.environ["LANGUAGE"] = new_lang
         
         # 1. Update HeaderBar button label and tooltip
         button.set_label("EN" if new_lang == "tr" else "TR")
