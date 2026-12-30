@@ -403,7 +403,11 @@ EOF
 chmod +x "$APP_DIR/AppRun"
 
 echo "Locating appimagetool..."
+# Pinned release and checksum (AppImage/appimagetool 1.9.1).
+APPIMAGETOOL_URL="${APPIMAGETOOL_URL:-https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage}"
+APPIMAGETOOL_SHA256="${APPIMAGETOOL_SHA256:-ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0}"
 TOOL_PATH="${APPIMAGETOOL:-}"
+DOWNLOADED=0
 if [ -n "$TOOL_PATH" ] && [ -x "$TOOL_PATH" ]; then
     echo "Using APPIMAGETOOL=$TOOL_PATH"
 elif command -v appimagetool >/dev/null 2>&1; then
@@ -414,16 +418,28 @@ elif [ -f "./appimagetool-x86_64.AppImage" ] && [ -x "./appimagetool-x86_64.AppI
     echo "Found local appimagetool at $TOOL_PATH"
 else
     TOOL_PATH="./appimagetool-x86_64.AppImage"
-    APPIMAGETOOL_URL="${APPIMAGETOOL_URL:-https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage}"
     echo "Local tool not found, downloading appimagetool from $APPIMAGETOOL_URL..."
     if ! curl -fL --retry 3 -o "$TOOL_PATH.part" "$APPIMAGETOOL_URL"; then
         rm -f "$TOOL_PATH.part"
         echo "Failed to download appimagetool." >&2
         exit 1
     fi
-    if [ -n "${APPIMAGETOOL_SHA256:-}" ]; then
-        echo "${APPIMAGETOOL_SHA256}  $TOOL_PATH.part" | sha256sum -c -
+    DOWNLOADED=1
+fi
+
+VERIFY_PATH="$TOOL_PATH"
+if [ "$DOWNLOADED" -eq 1 ]; then
+    VERIFY_PATH="$TOOL_PATH.part"
+fi
+if [ -n "$APPIMAGETOOL_SHA256" ]; then
+    if ! echo "${APPIMAGETOOL_SHA256}  $VERIFY_PATH" | sha256sum -c -; then
+        rm -f "$TOOL_PATH.part"
+        echo "appimagetool checksum mismatch; refusing to run $VERIFY_PATH." >&2
+        echo "Set APPIMAGETOOL_SHA256 to the expected hash or remove the local tool." >&2
+        exit 1
     fi
+fi
+if [ "$DOWNLOADED" -eq 1 ]; then
     mv "$TOOL_PATH.part" "$TOOL_PATH"
     chmod +x "$TOOL_PATH"
 fi

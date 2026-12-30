@@ -30,7 +30,12 @@ package() {
   install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps"
 
   # Copy files
-  cp -r main.py VERSION src ui locale pardus-boot-analyzer.svg "$pkgdir/usr/share/$_pkgname/"
+  cp -r main.py src ui locale pardus-boot-analyzer.svg "$pkgdir/usr/share/$_pkgname/"
+  if [ -f VERSION ]; then
+    install -Dm644 VERSION "$pkgdir/usr/share/$_pkgname/VERSION"
+  else
+    printf '%s\n' "$pkgver" > "$pkgdir/usr/share/$_pkgname/VERSION"
+  fi
   
   # Remove pycache if any
   find "$pkgdir" -type d -name "__pycache__" -exec rm -rf {} + || true
