@@ -27,6 +27,8 @@ class AnalysisPage:
         self._ensure_auth = controller._ensure_auth
         self.load_all = controller.load_all
         self._format_time = controller._format_time
+        self._load_generation = 0
+        self._phases = []
 
     def build_page_analysis(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -208,21 +210,56 @@ class AnalysisPage:
                 return True
         return False
 
+    def shutdown(self):
+        self._load_generation += 1
+
+    def _collect_data(self):
+        total_time, full_text = self.manager.get_total_boot_time()
+        info = self.manager.get_system_info()
+        optimizable_services, total_savings_sec = self._get_optimizable_services()
+        return {
+            "total_time": total_time,
+            "phases": self._boot_phases(full_text),
+            "info": info,
+            "optimizable_services": optimizable_services,
+            "total_savings_sec": total_savings_sec,
+        }
+
     def load_analysis_page(self):
+        self._load_generation += 1
+        generation = self._load_generation
+
+        def task():
+            try:
+                data = self._collect_data()
+                error = None
+            except Exception as e:
+                data, error = None, e
+            GLib.idle_add(self._apply_data, generation, data, error)
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _apply_data(self, generation, data, error):
+        if generation != self._load_generation:
+            return False
+
         for child in self.breakdown_box.get_children():
             self.breakdown_box.remove(child)
-            
+
         for child in self.sysinfo_grid.get_children():
             self.sysinfo_grid.remove(child)
-            
+
         for child in self.opt_list_box.get_children():
             self.opt_list_box.remove(child)
-            
-        try:
-            total_time, full_text = self.manager.get_total_boot_time()
-            self.lbl_boot_val.set_text(self._format_time(total_time))
-            
-            self._phases = self._boot_phases(full_text)
+
+        if error is not None:
+            self.lbl_boot_val.set_text(tr("error"))
+            lbl = Gtk.Label(label=tr("analysis_load_error").format(error))
+            self.opt_list_box.pack_start(lbl, False, False, 0)
+        else:
+            self.lbl_boot_val.set_text(self._format_time(data["total_time"]))
+
+            self._phases = data["phases"]
             for i, name, val in self._phases:
                 cell = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                 lbl_name = Gtk.Label(xalign=0)
@@ -230,7 +267,7 @@ class AnalysisPage:
                 lbl_name.set_ellipsize(Pango.EllipsizeMode.END)
                 lbl_name.set_tooltip_text(name)
                 cell.pack_start(lbl_name, False, False, 0)
-                
+
                 lbl_val = Gtk.Label(xalign=0, label=self._format_time(val))
                 lbl_val.get_style_context().add_class("phase-value")
                 cell.pack_start(lbl_val, False, False, 0)
@@ -239,29 +276,30 @@ class AnalysisPage:
                 ", ".join(f"{name}: {self._format_time(val)}" for _, name, val in self._phases)
             )
             self.phase_bar.queue_draw()
-            
-            info = self.manager.get_system_info()
+
+            info = data["info"]
             sys_items = [
                 (tr("sys_os"), info["os"]),
                 (tr("sys_kernel"), info["kernel"]),
                 (tr("sys_ram"), info["ram"]),
                 (tr("sys_uptime"), info["uptime"])
             ]
-            
+
             s_row = 0
             for label, value in sys_items:
                 lbl_l = Gtk.Label(xalign=0)
                 lbl_l.set_text(label)
                 lbl_l.get_style_context().add_class("dim-label")
                 self.sysinfo_grid.attach(lbl_l, 0, s_row, 1, 1)
-                
+
                 lbl_v = Gtk.Label(xalign=0, label=value)
                 lbl_v.set_ellipsize(Pango.EllipsizeMode.END if hasattr(Pango, 'EllipsizeMode') else 3)
                 self.sysinfo_grid.attach(lbl_v, 1, s_row, 1, 1)
                 s_row += 1
-                
-            optimizable_services, total_savings_sec = self._get_optimizable_services()
-            
+
+            optimizable_services = data["optimizable_services"]
+            total_savings_sec = data["total_savings_sec"]
+
             if total_savings_sec > 0:
                 self.lbl_savings_val.set_markup(
                     f"{tr('savings_potansiyeli')}: <span foreground='{theme.color('success')}' weight='bold'>~{total_savings_sec:.2f} {tr('select_lbl')}</span>"
@@ -272,37 +310,37 @@ class AnalysisPage:
                 self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <span color='{theme.color('muted')}'><b>0.00 {tr('select_lbl')}</b></span>")
                 self.btn_quick_optimize.set_label(tr("system_optimize_edilmis"))
                 self.btn_quick_optimize.set_sensitive(False)
-                
+
             if optimizable_services:
                 for item in optimizable_services:
                     name = item["name"]
                     time_str = item["time_str"]
                     suggestion_text = item["suggestion"]
-                    
+
                     row_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
                     row_box.get_style_context().add_class("blame-row")
-                    
+
                     vbox_info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                     row_box.pack_start(vbox_info, True, True, 0)
-                    
+
                     btn_go = Gtk.Button(label=name)
                     btn_go.set_relief(Gtk.ReliefStyle.NONE)
                     btn_go.set_halign(Gtk.Align.START)
                     btn_go.get_style_context().add_class("service-link")
                     btn_go.connect("clicked", lambda b, n=name: self._go_to_service(n))
                     vbox_info.pack_start(btn_go, False, False, 0)
-                    
+
                     lbl_suggestion = Gtk.Label(xalign=0)
                     lbl_suggestion.set_text(suggestion_text)
                     lbl_suggestion.get_style_context().add_class("dim-label")
                     lbl_suggestion.set_line_wrap(True)
                     vbox_info.pack_start(lbl_suggestion, False, False, 0)
-                    
+
                     lbl_time = Gtk.Label(label=self._format_time(time_str))
                     lbl_time.get_style_context().add_class("badge-slow")
                     lbl_time.set_valign(Gtk.Align.CENTER)
                     row_box.pack_start(lbl_time, False, False, 0)
-                    
+
                     btn_disable_one = Gtk.Button()
                     btn_disable_one.get_style_context().add_class("flat")
                     btn_disable_one.set_valign(Gtk.Align.CENTER)
@@ -311,7 +349,7 @@ class AnalysisPage:
                     btn_disable_one.set_tooltip_text(tr("disable_single_tooltip"))
                     btn_disable_one.connect("clicked", lambda b, n=name: self._disable_single_service(n))
                     row_box.pack_start(btn_disable_one, False, False, 0)
-                    
+
                     self.opt_list_box.pack_start(row_box, False, False, 0)
 
             else:
@@ -321,15 +359,11 @@ class AnalysisPage:
                 lbl_empty.set_line_wrap(True)
                 lbl_empty.set_margin_top(16)
                 self.opt_list_box.pack_start(lbl_empty, False, False, 0)
-                
-        except Exception as e:
-            self.lbl_boot_val.set_text(tr("error"))
-            lbl = Gtk.Label(label=tr("analysis_load_error").format(e))
-            self.opt_list_box.pack_start(lbl, False, False, 0)
-            
+
         self.card_boot.show_all()
         self.card_sysinfo.show_all()
         self.opt_list_box.show_all()
+        return False
 
     def _go_to_service(self, service_name):
         self.controller.sidebar_listbox.select_row(self.controller.sidebar_listbox.get_row_at_index(2))

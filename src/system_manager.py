@@ -15,9 +15,9 @@ class SystemManager:
         self._root_lock = threading.Lock()
         self._blame_data_cache = None
         self._total_boot_time_cache = None
-        self._unit_file_states_cache = None
+        self._unit_file_states_cache = {}
         self._system_info_cache = None
-        
+
         # Instantiate sub-managers
         self.autostart = AutostartManager(self)
         self.profiles = ProfileManager(self)
@@ -25,14 +25,14 @@ class SystemManager:
     def clear_cache(self):
         self._blame_data_cache = None
         self._total_boot_time_cache = None
-        self._unit_file_states_cache = None
+        self._unit_file_states_cache = {}
         self._system_info_cache = None
 
     # --- Service & Device Management ---
     def get_services(self):
         output = subprocess.check_output(
             ["systemctl", "list-units", "--all", "--no-pager", "--no-legend"],
-            text=True
+            text=True, timeout=15, env=self._c_env()
         )
         services = []
         for line in output.strip().splitlines():
@@ -51,7 +51,7 @@ class SystemManager:
         try:
             file_output = subprocess.check_output(
                 ["systemctl", "list-unit-files", "--no-pager", "--no-legend"],
-                text=True
+                text=True, timeout=15, env=self._c_env()
             )
             existing_names = {s["name"] for s in services}
             for line in file_output.strip().splitlines():
@@ -72,27 +72,36 @@ class SystemManager:
             
         return services
 
-    def get_unit_file_states(self):
-        if self._unit_file_states_cache is not None:
-            return self._unit_file_states_cache
+    def get_unit_file_states(self, unit_type="service"):
+        """Map unit name to unit-file state.
+
+        ``unit_type`` defaults to ``"service"``; pass ``None`` to include
+        every unit type (used by the services page which also lists
+        sockets, mounts and targets).
+        """
+        if unit_type in self._unit_file_states_cache:
+            return self._unit_file_states_cache[unit_type]
+        cmd = ["systemctl", "list-unit-files", "--no-pager", "--no-legend"]
+        if unit_type:
+            cmd.append(f"--type={unit_type}")
         output = subprocess.check_output(
-            ["systemctl", "list-unit-files", "--type=service", "--no-pager", "--no-legend"],
-            text=True
+            cmd, text=True, timeout=15, env=self._c_env()
         )
         states = {}
         for line in output.strip().splitlines():
             parts = line.split()
             if len(parts) >= 2:
                 states[parts[0]] = parts[1]
-        self._unit_file_states_cache = states
+        self._unit_file_states_cache[unit_type] = states
         return states
 
     def get_blame_data(self):
         if self._blame_data_cache is not None:
             return self._blame_data_cache
-        my_env = os.environ.copy()
-        my_env["LC_ALL"] = "C"
-        output = subprocess.check_output(["systemd-analyze", "blame"], text=True, env=my_env)
+        my_env = self._c_env()
+        output = subprocess.check_output(
+            ["systemd-analyze", "blame"], text=True, env=my_env, timeout=15
+        )
         data = []
         for line in output.strip().splitlines():
             parts = line.strip().split(None, 1)
@@ -105,10 +114,11 @@ class SystemManager:
     def get_total_boot_time(self):
         if self._total_boot_time_cache is not None:
             return self._total_boot_time_cache
-        my_env = os.environ.copy()
-        my_env["LC_ALL"] = "C"
-        output = subprocess.check_output(["systemd-analyze"], text=True, env=my_env)
-        
+        my_env = self._c_env()
+        output = subprocess.check_output(
+            ["systemd-analyze"], text=True, env=my_env, timeout=15
+        )
+
         first_line = output.strip().splitlines()[0]
         
         # If there is a "=", the total boot time is after "="
@@ -223,7 +233,7 @@ class SystemManager:
     def get_service_status(self, name):
         result = subprocess.run(
             ["systemctl", "is-enabled", name],
-            capture_output=True, text=True
+            capture_output=True, text=True, timeout=15, env=self._c_env()
         )
         return result.stdout.strip()
 
@@ -258,7 +268,7 @@ class SystemManager:
     def get_device_units(self):
         output = subprocess.check_output(
             ["systemctl", "list-units", "--type=device", "--all", "--no-pager", "--no-legend"],
-            text=True
+            text=True, timeout=15, env=self._c_env()
         )
         units = []
         for line in output.strip().splitlines():
@@ -278,7 +288,7 @@ class SystemManager:
         try:
             result = subprocess.run(
                 ["systemctl", "list-dependencies", name, "--no-pager"],
-                capture_output=True, text=True
+                capture_output=True, text=True, timeout=15, env=self._c_env()
             )
             deps = []
             lines = result.stdout.strip().splitlines()
@@ -295,7 +305,7 @@ class SystemManager:
         try:
             result = subprocess.run(
                 ["systemctl", "list-dependencies", name, "--reverse", "--no-pager"],
-                capture_output=True, text=True
+                capture_output=True, text=True, timeout=15, env=self._c_env()
             )
             deps = []
             lines = result.stdout.strip().splitlines()
@@ -337,8 +347,10 @@ class SystemManager:
         return self.autostart.get_installed_applications()
 
     # --- Profiles / Backup Delegation ---
-    def apply_profile_batch(self, enable_list, disable_list):
-        return self.profiles.apply_profile_batch(enable_list, disable_list)
+    def apply_profile_batch(self, enable_list, disable_list, stop_disabled=False):
+        return self.profiles.apply_profile_batch(
+            enable_list, disable_list, stop_disabled=stop_disabled
+        )
 
     def create_backup(self):
         return self.profiles.create_backup()
@@ -362,16 +374,16 @@ class SystemManager:
                 except Exception:
                     pass
             
-            kernel = "Unknown"
+            kernel = tr("unknown")
             try:
-                kernel = subprocess.check_output(["uname", "-r"], text=True).strip()
+                kernel = subprocess.check_output(["uname", "-r"], text=True, timeout=5).strip()
             except Exception:
                 pass
-                
-            ram = "Unknown"
+
+            ram = tr("unknown")
             if os.path.exists("/proc/meminfo"):
                 try:
-                    with open("/proc/proc/meminfo" if False else "/proc/meminfo", "r") as f:
+                    with open("/proc/meminfo", "r") as f:
                         for line in f:
                             if line.startswith("MemTotal:"):
                                 total_kb = int(line.split()[1])

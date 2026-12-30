@@ -209,6 +209,16 @@ class Controller:
         selected_row = self.sidebar_listbox.get_selected_row()
         selected_index = selected_row.get_index() if selected_row else 0
 
+        for page in (getattr(self, "analysis_page", None),
+                     getattr(self, "autostart_page", None),
+                     getattr(self, "services_page", None),
+                     getattr(self, "profiles_page", None)):
+            if page is not None and hasattr(page, "shutdown"):
+                try:
+                    page.shutdown()
+                except Exception:
+                    pass
+
         for child in self.stack.get_children():
             self.stack.remove(child)
             child.destroy()

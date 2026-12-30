@@ -27,6 +27,7 @@ class ServicesPage:
         self._all_data = []
         self._all_data_map = {}
         self._debounce_id = None
+        self._load_generation = 0
 
     def build_page_services(self):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -311,7 +312,18 @@ class ServicesPage:
         self.btn_log.set_sensitive(False)
         self.btn_dep.set_sensitive(False)
 
+    def shutdown(self):
+        self._load_generation += 1
+        if self._debounce_id:
+            try:
+                GLib.source_remove(self._debounce_id)
+            except Exception:
+                pass
+            self._debounce_id = None
+
     def load_all(self, *args):
+        self._load_generation += 1
+        generation = self._load_generation
         self.manager.clear_cache()
         self._updating_widgets = True
         self.liststore.clear()
@@ -320,40 +332,43 @@ class ServicesPage:
         self.service_count_label.set_text("0 " + tr("service_count"))
         self.set_status(tr("hizmetler_yukleniyor"))
         self._updating_widgets = False
-        
-        GLib.timeout_add(10, self._do_load)
 
-    def _do_load(self):
-        try:
-            services = self.manager.get_services()
-            enabled_map = self.manager.get_unit_file_states()
-            
-            blame_data = {}
-            raw_blame, _ = self.manager.get_blame_data()
-            for item in raw_blame:
-                blame_data[item["name"]] = {
-                    "time_str": item["time"],
-                    "seconds": parse_blame_time(item["time"]),
-                }
-        except Exception as e:
-            self.set_status(f"{tr('yukleme_hatasi')}{str(e)}")
-            self.service_count_label.set_text(tr("error"))
-            return False
+        def task():
+            try:
+                rows = self._collect_rows()
+                error = None
+            except Exception as e:
+                rows, error = None, e
+            GLib.idle_add(self._apply_loaded_rows, generation, rows, error)
 
-        self._all_data = []
+        threading.Thread(target=task, daemon=True).start()
+
+    def _collect_rows(self):
+        services = self.manager.get_services()
+        enabled_map = self.manager.get_unit_file_states(unit_type=None)
+
+        blame_data = {}
+        raw_blame, _ = self.manager.get_blame_data()
+        for item in raw_blame:
+            blame_data[item["name"]] = {
+                "time_str": item["time"],
+                "seconds": parse_blame_time(item["time"]),
+            }
+
+        rows = []
         for svc in services:
             name = svc["name"]
             if svc["load"] == "not-found":
                 continue
             if not any(name.endswith(s) for s in (".service", ".mount", ".device", ".swap", ".socket", ".target")):
                 continue
-                
+
             blame_info = blame_data.get(name, {"time_str": "", "seconds": 0})
             desc, service_type, suggestion = get_description(name)
             if not desc:
                 desc = svc.get("description", "")
 
-            self._all_data.append({
+            rows.append({
                 "name": name,
                 "active": svc["active"],
                 "sub": svc["sub"],
@@ -364,7 +379,17 @@ class ServicesPage:
                 "service_type": service_type or "",
                 "suggestion": suggestion or "",
             })
+        return rows
 
+    def _apply_loaded_rows(self, generation, rows, error):
+        if generation != self._load_generation:
+            return False
+        if error is not None:
+            self.set_status(f"{tr('yukleme_hatasi')}{str(error)}")
+            self.service_count_label.set_text(tr("error"))
+            return False
+
+        self._all_data = rows
         self._all_data.sort(key=lambda x: (-x["seconds"], x["name"]))
         self._all_data_map = {d["name"]: d for d in self._all_data}
         self._apply_filters()
