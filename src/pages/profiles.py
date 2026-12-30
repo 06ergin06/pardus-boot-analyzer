@@ -49,6 +49,44 @@ class ProfilesPage:
         self._ensure_auth = controller._ensure_auth
         self._calculate_profile_savings = controller._calculate_profile_savings
         self.load_all = controller.load_all
+        self._alive = True
+        self._savings_generation = 0
+        self._savings_labels = {}
+
+    def shutdown(self):
+        self._alive = False
+        self._savings_generation += 1
+
+    def load_profile_savings(self):
+        self._savings_generation += 1
+        generation = self._savings_generation
+        profiles = dict(self.profiles_data)
+
+        def task():
+            try:
+                savings = {p_id: self._calculate_profile_savings(info)
+                           for p_id, info in profiles.items()}
+                error = None
+            except Exception as e:
+                savings, error = {}, e
+            GLib.idle_add(self._apply_profile_savings, generation, savings, error)
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _apply_profile_savings(self, generation, savings, error):
+        if not self._alive or generation != self._savings_generation:
+            return False
+        if error is not None:
+            return False
+        for p_id, value in savings.items():
+            lbl = self._savings_labels.get(p_id)
+            if lbl is None:
+                continue
+            if value > 0.05:
+                lbl.set_markup(f"{tr('tahmini_saving')}: <span foreground='{theme.color('success')}' weight='bold'>~{value:.1f}s</span>")
+            else:
+                lbl.set_text(f"{tr('tahmini_saving')}: < 0.1s")
+        return False
 
     def build_page_profiles(self):
         main_scrolled = Gtk.ScrolledWindow()
@@ -116,15 +154,12 @@ class ProfilesPage:
             
             card.pack_start(vbox_checklist, True, True, 0)
             
-            # Calculate and display estimated savings
-            savings = self._calculate_profile_savings(p_info)
+            # Estimated savings are calculated in a background thread
             lbl_saving = Gtk.Label(xalign=0)
-            if savings > 0.05:
-                lbl_saving.set_markup(f"{tr('tahmini_saving')}: <span foreground='{theme.color('success')}' weight='bold'>~{savings:.1f}s</span>")
-            else:
-                lbl_saving.get_style_context().add_class("dim-label")
-                lbl_saving.set_text(f"{tr('tahmini_saving')}: < 0.1s")
+            lbl_saving.get_style_context().add_class("dim-label")
+            lbl_saving.set_text(f"{tr('tahmini_saving')}: ...")
             lbl_saving.set_margin_bottom(4)
+            self._savings_labels[p_id] = lbl_saving
             card.pack_start(lbl_saving, False, False, 0)
             
             btn_apply = Gtk.Button(label=tr("profili_apply"))
@@ -318,6 +353,7 @@ class ProfilesPage:
                 
                 self.backups_listbox.add(row)
         self.backups_listbox.show_all()
+        self.load_profile_savings()
 
     def _on_create_backup_clicked(self, button):
         ok, msg = self.manager.create_backup()
@@ -414,7 +450,7 @@ class ProfilesPage:
         p_info = self.profiles_data.get(p_id)
         if not p_info:
             return
-            
+
         dlg = Gtk.MessageDialog(
             transient_for=self.window, modal=True,
             message_type=Gtk.MessageType.QUESTION,
@@ -429,72 +465,8 @@ class ProfilesPage:
         GLib.idle_add(dlg.destroy)
         if resp != Gtk.ResponseType.YES:
             return
-            
-        try:
-            enabled_map = self.manager.get_unit_file_states()
-        except Exception as e:
-            self.set_status(f"{tr('error')}: {e}")
-            return
-            
-        enable_list = []
-        disable_list = []
-        
-        for svc, action in p_info.get("services", {}).items():
-            if svc not in enabled_map:
-                continue
-            curr = enabled_map[svc]
-            if action == "enable" and is_enableable(curr):
-                enable_list.append(svc)
-            elif action == "disable" and is_disableable(curr):
-                disable_list.append(svc)
-                
-        if not enable_list and not disable_list:
-            self.set_status(tr("system_matching_durumda"))
-            info = Gtk.MessageDialog(
-                transient_for=self.window, modal=True,
-                message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
-                text=tr("profile_already_uygulanmis")
-            )
-            info.add_button(tr("ok"), Gtk.ResponseType.OK)
-            info.format_secondary_text(tr("hizmetler_matching_detay"))
-            info.run()
-            info.hide()
-            GLib.idle_add(info.destroy)
-            return
-            
-        all_deps = {}
-        for svc in disable_list:
-            deps = self.manager.get_reverse_dependencies(svc)
-            filtered_deps = [d for d in deps if d not in disable_list]
-            if filtered_deps:
-                all_deps[svc] = filtered_deps
 
-        if all_deps:
-            dep_msg = tr("profile_apply_dependency_mesaji")
-            for parent, kids in list(all_deps.items())[:5]:
-                dep_msg += f"• {parent} ➔ {', '.join(kids[:3])}\n"
-            if len(all_deps) > 5:
-                dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
-                
-            dep_dlg = Gtk.MessageDialog(
-                transient_for=self.window, modal=True,
-                message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
-                text=tr("profile_dependency_uyarisi")
-            )
-            dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
-            dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
-            dep_dlg.format_secondary_text(dep_msg + "\n" + tr("continue_question"))
-            dep_resp = dep_dlg.run()
-            dep_dlg.hide()
-            GLib.idle_add(dep_dlg.destroy)
-            if dep_resp != Gtk.ResponseType.YES:
-                return
-            
-        if not self._ensure_auth():
-            self.set_status(tr("auth_cancel"))
-            return
-            
-        self._run_profile_batch(enable_list, disable_list)
+        self._start_profile_apply(p_info, show_already_dialog=True)
 
     def _on_apply_custom_profile_clicked(self, button, fpath):
         try:
@@ -524,16 +496,18 @@ class ProfilesPage:
         GLib.idle_add(dlg.destroy)
         if resp != Gtk.ResponseType.YES:
             return
-            
+
+        self._start_profile_apply(p_info, show_already_dialog=False)
+
+    def _start_profile_apply(self, p_info, show_already_dialog):
         try:
             enabled_map = self.manager.get_unit_file_states()
         except Exception as e:
             self.set_status(f"{tr('error')}: {e}")
             return
-            
+
         enable_list = []
         disable_list = []
-        
         for svc, action in p_info.get("services", {}).items():
             if svc not in enabled_map:
                 continue
@@ -542,44 +516,76 @@ class ProfilesPage:
                 enable_list.append(svc)
             elif action == "disable" and is_disableable(curr):
                 disable_list.append(svc)
-                
+
         if not enable_list and not disable_list:
             self.set_status(tr("system_matching_durumda"))
+            if show_already_dialog:
+                info = Gtk.MessageDialog(
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.NONE,
+                    text=tr("profile_already_uygulanmis")
+                )
+                info.add_button(tr("ok"), Gtk.ResponseType.OK)
+                info.format_secondary_text(tr("hizmetler_matching_detay"))
+                info.run()
+                info.hide()
+                GLib.idle_add(info.destroy)
             return
-            
-        all_deps = {}
-        for svc in disable_list:
-            deps = self.manager.get_reverse_dependencies(svc)
-            filtered_deps = [d for d in deps if d not in disable_list]
-            if filtered_deps:
-                all_deps[svc] = filtered_deps
 
-        if all_deps:
-            dep_msg = tr("profile_apply_dependency_mesaji")
-            for parent, kids in list(all_deps.items())[:5]:
-                dep_msg += f"• {parent} ➔ {', '.join(kids[:3])}\n"
-            if len(all_deps) > 5:
-                dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
-                
-            dep_dlg = Gtk.MessageDialog(
-                transient_for=self.window, modal=True,
-                message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
-                text=tr("profile_dependency_uyarisi")
-            )
-            dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
-            dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
-            dep_dlg.format_secondary_text(dep_msg + "\n" + tr("continue_question"))
-            dep_resp = dep_dlg.run()
-            dep_dlg.hide()
-            GLib.idle_add(dep_dlg.destroy)
-            if dep_resp != Gtk.ResponseType.YES:
-                return
-            
-        if not self._ensure_auth():
-            self.set_status(tr("auth_cancel"))
-            return
-            
-        self._run_profile_batch(enable_list, disable_list)
+        def on_dependencies(all_deps, error):
+            if error is not None:
+                self.set_status(f"{tr('error')}: {error}")
+                return False
+            if not self._alive:
+                return False
+
+            if all_deps:
+                dep_msg = tr("profile_apply_dependency_mesaji")
+                for parent, kids in list(all_deps.items())[:5]:
+                    dep_msg += f"• {parent} ➔ {', '.join(kids[:3])}\n"
+                if len(all_deps) > 5:
+                    dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
+
+                dep_dlg = Gtk.MessageDialog(
+                    transient_for=self.window, modal=True,
+                    message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
+                    text=tr("profile_dependency_uyarisi")
+                )
+                dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
+                dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
+                dep_dlg.format_secondary_text(dep_msg + "\n" + tr("continue_question"))
+                dep_resp = dep_dlg.run()
+                dep_dlg.hide()
+                GLib.idle_add(dep_dlg.destroy)
+                if dep_resp != Gtk.ResponseType.YES:
+                    return False
+
+            if not self._ensure_auth():
+                self.set_status(tr("auth_cancel"))
+                return False
+
+            self._run_profile_batch(enable_list, disable_list)
+            return False
+
+        self._scan_dependencies_async(disable_list, on_dependencies)
+
+    def _scan_dependencies_async(self, disable_list, callback):
+        services = list(disable_list)
+
+        def task():
+            try:
+                all_deps = {}
+                for svc in services:
+                    deps = self.manager.get_reverse_dependencies(svc)
+                    filtered = [d for d in deps if d not in services]
+                    if filtered:
+                        all_deps[svc] = filtered
+                error = None
+            except Exception as e:
+                all_deps, error = {}, e
+            GLib.idle_add(callback, all_deps, error)
+
+        threading.Thread(target=task, daemon=True).start()
 
     def _run_profile_batch(self, enable_list, disable_list):
         loader = Gtk.Dialog(title=tr("profile_uygulaniyor"), transient_for=self.window, modal=True)
