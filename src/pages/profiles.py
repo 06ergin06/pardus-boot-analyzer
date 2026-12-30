@@ -500,22 +500,44 @@ class ProfilesPage:
         self._start_profile_apply(p_info, show_already_dialog=False)
 
     def _start_profile_apply(self, p_info, show_already_dialog):
-        try:
-            enabled_map = self.manager.get_unit_file_states()
-        except Exception as e:
-            self.set_status(f"{tr('error')}: {e}")
-            return
+        services = dict(p_info.get("services", {}))
 
-        enable_list = []
-        disable_list = []
-        for svc, action in p_info.get("services", {}).items():
-            if svc not in enabled_map:
-                continue
-            curr = enabled_map[svc]
-            if action == "enable" and is_enableable(curr):
-                enable_list.append(svc)
-            elif action == "disable" and is_disableable(curr):
-                disable_list.append(svc)
+        def task():
+            try:
+                enabled_map = self.manager.get_unit_file_states()
+                enable_list = []
+                disable_list = []
+                for svc, action in services.items():
+                    if svc not in enabled_map:
+                        continue
+                    curr = enabled_map[svc]
+                    if action == "enable" and is_enableable(curr):
+                        enable_list.append(svc)
+                    elif action == "disable" and is_disableable(curr):
+                        disable_list.append(svc)
+
+                all_deps = {}
+                for svc in disable_list:
+                    deps = self.manager.get_reverse_dependencies(svc)
+                    filtered = [d for d in deps if d not in disable_list]
+                    if filtered:
+                        all_deps[svc] = filtered
+                error = None
+            except Exception as e:
+                enable_list, disable_list, all_deps, error = [], [], {}, e
+            GLib.idle_add(
+                self._finish_profile_scan,
+                enable_list, disable_list, all_deps, error, show_already_dialog
+            )
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _finish_profile_scan(self, enable_list, disable_list, all_deps, error, show_already_dialog):
+        if not self._alive:
+            return False
+        if error is not None:
+            self.set_status(f"{tr('error')}: {error}")
+            return False
 
         if not enable_list and not disable_list:
             self.set_status(tr("system_matching_durumda"))
@@ -530,62 +552,35 @@ class ProfilesPage:
                 info.run()
                 info.hide()
                 GLib.idle_add(info.destroy)
-            return
-
-        def on_dependencies(all_deps, error):
-            if error is not None:
-                self.set_status(f"{tr('error')}: {error}")
-                return False
-            if not self._alive:
-                return False
-
-            if all_deps:
-                dep_msg = tr("profile_apply_dependency_mesaji")
-                for parent, kids in list(all_deps.items())[:5]:
-                    dep_msg += f"• {parent} ➔ {', '.join(kids[:3])}\n"
-                if len(all_deps) > 5:
-                    dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
-
-                dep_dlg = Gtk.MessageDialog(
-                    transient_for=self.window, modal=True,
-                    message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
-                    text=tr("profile_dependency_uyarisi")
-                )
-                dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
-                dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
-                dep_dlg.format_secondary_text(dep_msg + "\n" + tr("continue_question"))
-                dep_resp = dep_dlg.run()
-                dep_dlg.hide()
-                GLib.idle_add(dep_dlg.destroy)
-                if dep_resp != Gtk.ResponseType.YES:
-                    return False
-
-            if not self._ensure_auth():
-                self.set_status(tr("auth_cancel"))
-                return False
-
-            self._run_profile_batch(enable_list, disable_list)
             return False
 
-        self._scan_dependencies_async(disable_list, on_dependencies)
+        if all_deps:
+            dep_msg = tr("profile_apply_dependency_mesaji")
+            for parent, kids in list(all_deps.items())[:5]:
+                dep_msg += f"• {parent} ➔ {', '.join(kids[:3])}\n"
+            if len(all_deps) > 5:
+                dep_msg += tr("ve_daha_fazla_service").format(len(all_deps) - 5)
 
-    def _scan_dependencies_async(self, disable_list, callback):
-        services = list(disable_list)
+            dep_dlg = Gtk.MessageDialog(
+                transient_for=self.window, modal=True,
+                message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.NONE,
+                text=tr("profile_dependency_uyarisi")
+            )
+            dep_dlg.add_button(tr("no"), Gtk.ResponseType.NO)
+            dep_dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
+            dep_dlg.format_secondary_text(dep_msg + "\n" + tr("continue_question"))
+            dep_resp = dep_dlg.run()
+            dep_dlg.hide()
+            GLib.idle_add(dep_dlg.destroy)
+            if dep_resp != Gtk.ResponseType.YES:
+                return False
 
-        def task():
-            try:
-                all_deps = {}
-                for svc in services:
-                    deps = self.manager.get_reverse_dependencies(svc)
-                    filtered = [d for d in deps if d not in services]
-                    if filtered:
-                        all_deps[svc] = filtered
-                error = None
-            except Exception as e:
-                all_deps, error = {}, e
-            GLib.idle_add(callback, all_deps, error)
+        if not self._ensure_auth():
+            self.set_status(tr("auth_cancel"))
+            return False
 
-        threading.Thread(target=task, daemon=True).start()
+        self._run_profile_batch(enable_list, disable_list)
+        return False
 
     def _run_profile_batch(self, enable_list, disable_list):
         loader = Gtk.Dialog(title=tr("profile_uygulaniyor"), transient_for=self.window, modal=True)
