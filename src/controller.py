@@ -274,10 +274,16 @@ class Controller:
         return savings
 
     def load_all(self, *args):
-        self.analysis_page.load_analysis_page()
-        self.autostart_page.load_autostart_page()
-        self.services_page.load_all()
-        self.profiles_page.load_profiles_page()
+        for loader in (
+            self.analysis_page.load_analysis_page,
+            self.autostart_page.load_autostart_page,
+            self.services_page.load_all,
+            self.profiles_page.load_profiles_page,
+        ):
+            try:
+                loader()
+            except Exception as e:
+                self.set_status(f"{tr('error')}: {e}")
 
     # Expose ServicesPage properties for backward compatibility
     @property

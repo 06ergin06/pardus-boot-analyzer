@@ -1043,34 +1043,46 @@ class ServicesPage:
         
         buf = txt_view.get_buffer()
         buf.set_text(tr("log_loading"))
-        
-        dialog.show_all()
-        
+        alive = {"ok": True}
+        dialog.connect("destroy", lambda *_: alive.__setitem__("ok", False))
+
+        def set_text(text):
+            if alive["ok"]:
+                buf.set_text(text)
+
         def task():
             try:
                 log = self.manager.get_journal_log(n)
                 out = log.strip() if log else ""
-                if not out or "-- no entries --" in out.lower() or "permission" in out.lower():
+                lowered = out.lower()
+                if (not out or "-- no entries --" in lowered
+                        or "not seeing messages" in lowered
+                        or "permission denied" in lowered):
                     if self.manager.password is None:
                         GLib.idle_add(prompt_auth)
                         return
                     else:
                         log = tr("log_not_found")
-                GLib.idle_add(buf.set_text, log)
+                GLib.idle_add(set_text, log)
             except Exception as e:
-                GLib.idle_add(buf.set_text, tr("log_error").format(e))
-                
+                GLib.idle_add(set_text, tr("log_error").format(e))
+
         def prompt_auth():
-            buf.set_text(tr("error_log_auth"))
+            if not alive["ok"]:
+                return False
+            set_text(tr("error_log_auth"))
             if self._ensure_auth():
-                buf.set_text(tr("yetkilendirildi"))
+                set_text(tr("yetkilendirildi"))
                 threading.Thread(target=task, daemon=True).start()
             else:
-                buf.set_text(tr("log_no_perm"))
-                
+                set_text(tr("log_no_perm"))
+            return False
+
+        dialog.show_all()
         threading.Thread(target=task, daemon=True).start()
-        
+
         dialog.run()
+        alive["ok"] = False
         dialog.destroy()
 
     # --- Dependency Viewer ---
@@ -1105,20 +1117,24 @@ class ServicesPage:
         
         buf = txt_view.get_buffer()
         buf.set_text(tr("dep_loading"))
-        
-        dialog.show_all()
-        
+        alive = {"ok": True}
+        dialog.connect("destroy", lambda *_: alive.__setitem__("ok", False))
+
+        def set_text(text):
+            if alive["ok"]:
+                buf.set_text(text)
+
         def task():
             try:
                 deps = self.manager.get_dependencies(n)
-                deps_str = "" 
-                for i in deps:
-                    deps_str += i + '\n'
-                GLib.idle_add(buf.set_text, deps_str or tr("dep_not_found"))
+                deps_str = "\n".join(deps)
+                GLib.idle_add(set_text, deps_str or tr("dep_not_found"))
             except Exception as e:
-                GLib.idle_add(buf.set_text, tr("dep_error").format(e))
-                
+                GLib.idle_add(set_text, tr("dep_error").format(e))
+
+        dialog.show_all()
         threading.Thread(target=task, daemon=True).start()
-        
+
         dialog.run()
+        alive["ok"] = False
         dialog.destroy()

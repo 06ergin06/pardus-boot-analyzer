@@ -407,15 +407,17 @@ class AnalysisPage:
                 return
             self.set_status(tr("disable_single_doing").format(name))
             def task():
-                ok1, msg1 = self.manager.disable_service(name)
-                ok2, msg2 = self.manager.stop_service(name)
-                msg = tr("disable_single_done").format(name) if ok1 and ok2 else tr("disable_single_err").format(msg1, msg2)
+                try:
+                    ok1, msg1 = self.manager.disable_service(name)
+                    ok2, msg2 = self.manager.stop_service(name)
+                    msg = tr("disable_single_done").format(name) if ok1 and ok2 else tr("disable_single_err").format(msg1, msg2)
+                except Exception as e:
+                    ok1, ok2, msg = False, False, str(e)
                 GLib.idle_add(done, ok1 and ok2, msg)
-                
+
             def done(ok, msg):
                 self.set_status(msg)
                 self.load_all()
-                self.load_analysis_page()
                 
             threading.Thread(target=task, daemon=True).start()
 
@@ -480,10 +482,13 @@ class AnalysisPage:
         loader.show_all()
         
         def task():
-            self.manager.create_backup()
-            ok, msg = self.manager.apply_profile_batch(
-                enable_list=[], disable_list=services_to_disable, stop_disabled=True
-            )
+            try:
+                self.manager.create_backup()
+                ok, msg = self.manager.apply_profile_batch(
+                    enable_list=[], disable_list=services_to_disable, stop_disabled=True
+                )
+            except Exception as e:
+                ok, msg = False, str(e)
             GLib.idle_add(done, ok, msg)
             
         def done(ok, msg):

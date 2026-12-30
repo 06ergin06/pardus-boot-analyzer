@@ -334,9 +334,12 @@ class ProfilesPage:
         loader.show_all()
         
         def task():
-            ok, msg = self.manager.restore_backup(fpath)
+            try:
+                ok, msg = self.manager.restore_backup(fpath)
+            except Exception as e:
+                ok, msg = False, str(e)
             GLib.idle_add(done, ok, msg)
-            
+
         def done(ok, msg):
             spinner.stop()
             loader.destroy()
@@ -344,7 +347,18 @@ class ProfilesPage:
             if ok:
                 self.load_all()
                 self.load_profiles_page()
-                
+            else:
+                err = Gtk.MessageDialog(
+                    parent=self.window, flags=Gtk.DialogFlags.MODAL,
+                    type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE,
+                    message_format=tr("error"),
+                )
+                err.add_button(tr("ok"), Gtk.ResponseType.OK)
+                err.format_secondary_text(msg)
+                err.run()
+                err.hide()
+                GLib.idle_add(err.destroy)
+
         threading.Thread(target=task, daemon=True).start()
 
     def _on_delete_backup_clicked(self, button, fpath):
@@ -551,8 +565,11 @@ class ProfilesPage:
         loader.show_all()
         
         def task():
-            self.manager.create_backup()
-            ok, msg = self.manager.apply_profile_batch(enable_list, disable_list)
+            try:
+                self.manager.create_backup()
+                ok, msg = self.manager.apply_profile_batch(enable_list, disable_list)
+            except Exception as e:
+                ok, msg = False, str(e)
             GLib.idle_add(done, ok, msg)
             
         def done(ok, msg):
