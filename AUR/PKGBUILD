@@ -7,7 +7,7 @@ pkgdesc="Graphical (GUI) tool to analyze system boot time and manage startup app
 arch=('any')
 url="https://github.com/06ergin06/pardus-boot-analyzer"
 license=('GPL3')
-depends=('python' 'gtk3' 'python-gobject' 'python-cairo' 'polkit' 'systemd')
+depends=('python' 'gtk3' 'python-gobject' 'python-cairo' 'sudo' 'systemd')
 makedepends=('git')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
@@ -16,7 +16,7 @@ md5sums=('SKIP')
 
 pkgver() {
   cd "$srcdir/$_pkgname"
-  git describe --long --tags | sed 's/\([^-]*-g\)/r\1/;s/-/./g'
+  git describe --long --tags | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
 }
 
 package() {

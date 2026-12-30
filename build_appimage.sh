@@ -1,6 +1,6 @@
 #!/bin/bash
 # AppImage Packaging Script for Pardus Boot Analyzer
-set -e
+set -eo pipefail
 
 PKG_NAME="pardus-boot-analyzer"
 APP_DIR="AppDir"
@@ -403,21 +403,33 @@ EOF
 chmod +x "$APP_DIR/AppRun"
 
 echo "Locating appimagetool..."
-TOOL_PATH=""
-if command -v appimagetool >/dev/null 2>&1; then
+TOOL_PATH="${APPIMAGETOOL:-}"
+if [ -n "$TOOL_PATH" ] && [ -x "$TOOL_PATH" ]; then
+    echo "Using APPIMAGETOOL=$TOOL_PATH"
+elif command -v appimagetool >/dev/null 2>&1; then
     TOOL_PATH="$(command -v appimagetool)"
     echo "Found system appimagetool at $TOOL_PATH"
-elif [ -f "/home/ergin/Projects/python_gtk/appimagetool" ] && [ -x "/home/ergin/Projects/python_gtk/appimagetool" ]; then
-    TOOL_PATH="/home/ergin/Projects/python_gtk/appimagetool"
-    echo "Found local appimagetool at $TOOL_PATH"
 elif [ -f "./appimagetool-x86_64.AppImage" ] && [ -x "./appimagetool-x86_64.AppImage" ]; then
     TOOL_PATH="./appimagetool-x86_64.AppImage"
     echo "Found local appimagetool at $TOOL_PATH"
 else
     TOOL_PATH="./appimagetool-x86_64.AppImage"
-    echo "Local tool not found, downloading latest appimagetool from GitHub releases..."
-    curl -L -o "$TOOL_PATH" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+    APPIMAGETOOL_URL="${APPIMAGETOOL_URL:-https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage}"
+    echo "Local tool not found, downloading appimagetool from $APPIMAGETOOL_URL..."
+    if ! curl -fL --retry 3 -o "$TOOL_PATH.part" "$APPIMAGETOOL_URL"; then
+        rm -f "$TOOL_PATH.part"
+        echo "Failed to download appimagetool." >&2
+        exit 1
+    fi
+    if [ -n "${APPIMAGETOOL_SHA256:-}" ]; then
+        echo "${APPIMAGETOOL_SHA256}  $TOOL_PATH.part" | sha256sum -c -
+    fi
+    mv "$TOOL_PATH.part" "$TOOL_PATH"
     chmod +x "$TOOL_PATH"
+fi
+
+if [ ! -e /dev/fuse ]; then
+    export APPIMAGE_EXTRACT_AND_RUN=1
 fi
 
 echo "Building AppImage..."

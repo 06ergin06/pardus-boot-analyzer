@@ -27,10 +27,10 @@ Bu uygulama, bağımsız bir geliştirici tarafından 2026 TEKNOFEST Pardus Hata
 
 ## Özellikler
 
-* **Açılış Süresi Analizi:** Sisteminizin açılışındaki donanım, önyükleyici (loader), çekirdek (kernel) ve kullanıcı alanı (userspace) yüklenme sürelerini grafiksel olarak görüntüler.
+* **Açılış Süresi Analizi:** Sisteminizin açılışındaki donanım, önyükleyici (loader), çekirdek (kernel), initrd (erken başlangıç) ve kullanıcı alanı (userspace) yüklenme sürelerini grafiksel olarak görüntüler.
 * **Hizmet Optimizasyonu (systemd):** Sistem servislerinin açılış sürelerini sıralar ve tek tıkla kapatılabilecek güvenli servisleri tespit ederek hızlandırma potansiyeli sunar.
 * **Açılış ve Anlık Durum Ayrımı:** Servislerin başlangıç ayarlarını (açılışta çalışsın/çalışmasın) ve o anki çalışma durumlarını (şimdi başlat/durdur) ayrı ayrı yönetebilmenizi sağlar. Çift yönlü işlem önerileri sunar.
-* **Özel Profil Yönetimi:** Ağ, Sunucu, Ofis gibi hazır optimizasyon profillerini uygulayabilir veya kendi özel servisinizi ekleyip yedekleyebilirsiniz.
+* **Özel Profil Yönetimi:** Ofis, Yazılımcı ve Minimum Servis gibi hazır optimizasyon profillerini uygulayabilir veya kendi özel profilinizi oluşturup yedekleyebilirsiniz.
 * **Başlangıç Uygulamaları:** Kullanıcı oturumu başladığında otomatik çalışan uygulamaları listeleyebilir, yenilerini ekleyebilir veya kaldırabilirsiniz.
 * **PDF Raporlama:** Açılış aşamalarını, en yavaş başlayan 10 hizmeti ve kapatılabilecek hizmetleri içeren bir PDF raporu oluşturur.
 * **Yerel Log İzleyici:** Yetki gerektiğinde otomatik olarak yönetici doğrulaması talep ederek servislerin systemd günlük kayıtlarını (journalctl) gösterir.
@@ -41,12 +41,15 @@ Uygulamanın çalışması için aşağıdaki paketlerin sisteminizde kurulu olm
 
 * python3
 * python3-gi (PyGObject)
+* python3-gi-cairo
 * gir1.2-gtk-3.0
 * python3-cairo
+* systemd (`systemd-analyze`, `systemctl`, `journalctl`)
+* sudo
 
 Pardus/Debian üzerinde yüklemek için:
 ```bash
-sudo apt install python3 python3-gi gir1.2-gtk-3.0 python3-cairo
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo
 ```
 
 ## Kurulum ve Çalıştırma

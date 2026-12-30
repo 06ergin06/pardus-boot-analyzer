@@ -7,7 +7,7 @@ set -e
 
 # Package variables
 PKG_NAME="pardus-boot-analyzer"
-PKG_VERSION="1.3.1"
+PKG_VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD_DIR="build_pkg"
 
 echo "Creating clean build directories..."
@@ -49,18 +49,32 @@ Version: $PKG_VERSION
 Section: utils
 Priority: optional
 Architecture: all
-Depends: python3, python3-gi, gir1.2-gtk-3.0, python3-cairo
+Depends: python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, python3-cairo, systemd, sudo
 Maintainer: İbrahim Hakkı Ergin <ibrahimh.ergin@gmail.com>
 Description: Pardus Boot Analyzer and Optimizer
  A system tool to analyze boot times, manage autostart programs, and optimize systemd services for faster boot.
 EOF
+
+cat << 'EOF' > "$BUILD_DIR/DEBIAN/postinst"
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+    fi
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications || true
+    fi
+fi
+EOF
+chmod 755 "$BUILD_DIR/DEBIAN/postinst"
 
 echo "Building manual debian package components..."
 echo "2.0" > debian-binary
 
 # Create control.tar.gz (ensuring root ownership for packaging standards)
 cd "$BUILD_DIR/DEBIAN"
-tar --owner=0 --group=0 -czf ../../control.tar.gz control
+tar --owner=0 --group=0 -czf ../../control.tar.gz .
 cd ../..
 
 # Create data.tar.gz (ensuring root ownership for packaging standards)

@@ -27,10 +27,10 @@ This application was developed independently for the 2026 TEKNOFEST Pardus Bug C
 
 ## Features
 
-* **Boot Time Analysis:** Graphically displays loading times for firmware, loader, kernel, and userspace.
+* **Boot Time Analysis:** Graphically displays loading times for firmware, loader, kernel, initrd (early boot), and userspace.
 * **Service Optimization (systemd):** Lists boot times of system services and highlights safe services that can be disabled for faster boot.
 * **Boot & Current State Separation:** Allows managing service startup configuration (start at boot / do not start) and current runtime state (start now / stop now) independently. Offers dual-action prompt options.
-* **Custom Profile Management:** Apply presets like Network, Server, Office, or add and backup your custom services.
+* **Custom Profile Management:** Apply presets like Office, Developer, and Minimum Services, or create and back up your own custom profiles.
 * **Startup Applications:** List, add, or remove applications configured to auto-start when the user session begins.
 * **PDF Reporting:** Generates a PDF report with the boot phases, the 10 slowest services, and the services you can turn off.
 * **Native Log Viewer:** Displays systemd journal logs (journalctl) with automatic administrator privilege prompt when needed.
@@ -41,12 +41,15 @@ The following packages must be installed on your system:
 
 * python3
 * python3-gi (PyGObject)
+* python3-gi-cairo
 * gir1.2-gtk-3.0
 * python3-cairo
+* systemd (`systemd-analyze`, `systemctl`, `journalctl`)
+* sudo
 
 To install them on Pardus/Debian:
 ```bash
-sudo apt install python3 python3-gi gir1.2-gtk-3.0 python3-cairo
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo
 ```
 
 ## Installation and Usage
