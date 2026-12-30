@@ -1,6 +1,6 @@
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, GLib
 import os
 import json
 import threading
@@ -9,7 +9,7 @@ from src import locale_mgr
 from src.locale_mgr import tr
 from src.dialogs import ProfileCreatorDialog
 from src import theme
-from src.utils import parse_blame_time, profile_service_labels, _config_data
+from src.utils import profile_service_labels, _config_data
 
 
 def _write_json_atomic(filepath, data, indent=2):

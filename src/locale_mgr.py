@@ -1,5 +1,4 @@
 import os
-import locale
 import json
 
 CONFIG_DIR = os.path.expanduser("~/.config/pardus-boot-analyzer")

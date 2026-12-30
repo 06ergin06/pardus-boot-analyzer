@@ -1,6 +1,6 @@
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, Gdk, GLib, Pango
+from gi.repository import Gtk, GLib, Pango
 import threading
 
 from src import theme
@@ -8,7 +8,7 @@ from src.locale_mgr import tr
 from src.service_db import get_description
 from src.utils import (
     status_label, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
-    parse_blame_time, make_status_markup
+    parse_blame_time, make_status_markup, add_command_expander
 )
 
 ENABLED_UNIT_STATES = ("enabled", "enabled-runtime", "linked", "linked-runtime", "alias")
@@ -989,43 +989,7 @@ class ServicesPage:
             pass
 
     def _add_command_expander(self, dialog, options):
-        expander = Gtk.Expander(label=tr("calistirilacak_komutlar"))
-        expander.set_margin_start(12)
-        expander.set_margin_end(12)
-        expander.set_margin_bottom(12)
-        
-        cmd_lines = []
-        for group_title, cmds in options:
-            if len(options) > 1:
-                cmd_lines.append(f"<b>• {group_title}:</b>")
-                prefix = "  "
-            else:
-                prefix = ""
-            for cmd in cmds:
-                cmd_lines.append(f"{prefix}sudo systemctl {cmd}")
-            if len(options) > 1:
-                cmd_lines.append("")
-        
-        cmd_text = "\n".join(cmd_lines).strip()
-        
-        lbl_cmd = Gtk.Label()
-        lbl_cmd.set_markup(f"<span font_family='monospace' size='small'>{cmd_text}</span>")
-        lbl_cmd.set_selectable(True)
-        lbl_cmd.set_xalign(0)
-        lbl_cmd.set_margin_top(8)
-        lbl_cmd.set_margin_bottom(8)
-        lbl_cmd.set_margin_start(8)
-        lbl_cmd.set_margin_end(8)
-        
-        frame = Gtk.Frame()
-        frame.get_style_context().add_class("monospaced-log")
-        frame.add(lbl_cmd)
-        
-        expander.add(frame)
-        
-        content_area = dialog.get_content_area()
-        content_area.pack_end(expander, False, False, 0)
-        expander.show_all()
+        add_command_expander(dialog, options)
 
 
     def _on_show_log(self, *args):

@@ -1,30 +1,20 @@
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GLib
-import threading
 import re
-import os
-import json
-import cairo
-import datetime
 from src.system_manager import SystemManager
-from src.service_db import get_description
 try:
     from locale_mgr import tr
 except ImportError:
     from src.locale_mgr import tr
-from src.dialogs import AddAutostartDialog, PasswordDialog, ProfileCreatorDialog
+from src.dialogs import PasswordDialog
 from src.pages.analysis import AnalysisPage
 from src.pages.autostart import AutostartPage
 from src.pages.services import ServicesPage
 from src.pages.profiles import ProfilesPage
 
 
-from src.utils import (
-    FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
-    SAFE_TO_DISABLE_SERVICES,
-    parse_blame_time, make_status_markup, _config_data
-)
+from src.utils import parse_blame_time
 from src import theme
 
 # --- Add Autostart Application Dialog ---
@@ -40,9 +30,12 @@ class Controller:
         self._search_text = ""
         self._debounce_id = 0
         self._updating_widgets = False
+        self._suppress_row_load = False
 
         self._load_css()
+        self._suppress_row_load = True
         self._build_ui()
+        self._suppress_row_load = False
         self.load_all()
 
     def _load_css(self):
@@ -240,22 +233,28 @@ class Controller:
         self.stack.add_named(self.profiles_page.build_page_profiles(),    "profiles")
 
         self.load_all()
+        self._suppress_row_load = True
         self.sidebar_listbox.select_row(self.sidebar_listbox.get_row_at_index(selected_index))
+        self._suppress_row_load = False
+
     def _on_sidebar_row_selected(self, listbox, row):
         if not row:
             return
         idx = row.get_index()
         if idx == 0:
             self.stack.set_visible_child_name("analysis")
-            self.analysis_page.load_analysis_page()
+            if not self._suppress_row_load:
+                self.analysis_page.load_analysis_page()
         elif idx == 1:
             self.stack.set_visible_child_name("autostart")
-            self.autostart_page.load_autostart_page()
+            if not self._suppress_row_load:
+                self.autostart_page.load_autostart_page()
         elif idx == 2:
             self.stack.set_visible_child_name("services")
         elif idx == 3:
             self.stack.set_visible_child_name("profiles")
-            self.profiles_page.load_profiles_page()
+            if not self._suppress_row_load:
+                self.profiles_page.load_profiles_page()
 
     def _calculate_profile_savings(self, p_info):
         try:

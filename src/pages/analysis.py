@@ -1,6 +1,6 @@
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
+from gi.repository import Gtk, Gdk, GLib
 import threading
 import math
 import os
@@ -9,7 +9,7 @@ import re
 from src import theme
 from src.locale_mgr import tr
 from src.report import write_report
-from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES
+from src.utils import parse_blame_time, SAFE_TO_DISABLE_SERVICES, add_command_expander
 from src.service_db import get_description
 try:
     from gi.repository import Pango
@@ -204,6 +204,8 @@ class AnalysisPage:
 
     def _on_phase_tooltip(self, area, px, _py, _keyboard, tooltip):
         width = area.get_allocated_width()
+        if width <= 0:
+            return False
         for _i, name, val, x, w in self._phase_spans(width):
             if x <= px < x + w:
                 tooltip.set_text(f"{name}: {self._format_time(val)} (%{100 * w / width:.0f})")
@@ -590,40 +592,4 @@ class AnalysisPage:
     # --- Page 2: Autostart ---
 
     def _add_command_expander(self, dialog, options):
-        expander = Gtk.Expander(label=tr("calistirilacak_komutlar"))
-        expander.set_margin_start(12)
-        expander.set_margin_end(12)
-        expander.set_margin_bottom(12)
-        
-        cmd_lines = []
-        for group_title, cmds in options:
-            if len(options) > 1:
-                cmd_lines.append(f"<b>• {group_title}:</b>")
-                prefix = "  "
-            else:
-                prefix = ""
-            for cmd in cmds:
-                cmd_lines.append(f"{prefix}sudo systemctl {cmd}")
-            if len(options) > 1:
-                cmd_lines.append("")
-        
-        cmd_text = "\n".join(cmd_lines).strip()
-        
-        lbl_cmd = Gtk.Label()
-        lbl_cmd.set_markup(f"<span font_family='monospace' size='small'>{cmd_text}</span>")
-        lbl_cmd.set_selectable(True)
-        lbl_cmd.set_xalign(0)
-        lbl_cmd.set_margin_top(8)
-        lbl_cmd.set_margin_bottom(8)
-        lbl_cmd.set_margin_start(8)
-        lbl_cmd.set_margin_end(8)
-        
-        frame = Gtk.Frame()
-        frame.get_style_context().add_class("monospaced-log")
-        frame.add(lbl_cmd)
-        
-        expander.add(frame)
-        
-        content_area = dialog.get_content_area()
-        content_area.pack_end(expander, False, False, 0)
-        expander.show_all()
+        add_command_expander(dialog, options)

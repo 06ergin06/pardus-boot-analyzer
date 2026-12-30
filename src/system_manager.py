@@ -1,8 +1,6 @@
 import subprocess
 import re
 import os
-import shutil
-import json
 import threading
 
 from src.autostart_manager import AutostartManager
@@ -230,13 +228,6 @@ class SystemManager:
         else:
             return False, msg
 
-    def get_service_status(self, name):
-        result = subprocess.run(
-            ["systemctl", "is-enabled", name],
-            capture_output=True, text=True, timeout=15, env=self._c_env()
-        )
-        return result.stdout.strip()
-
     def get_journal_log(self, name, lines=100):
         env = self._c_env()
         result = subprocess.run(
@@ -264,25 +255,6 @@ class SystemManager:
             except Exception:
                 pass
         return result.stdout if result.returncode == 0 else result.stderr
-
-    def get_device_units(self):
-        output = subprocess.check_output(
-            ["systemctl", "list-units", "--type=device", "--all", "--no-pager", "--no-legend"],
-            text=True, timeout=15, env=self._c_env()
-        )
-        units = []
-        for line in output.strip().splitlines():
-            line = line.strip().lstrip("\u25cf").strip()
-            parts = line.split()
-            if len(parts) >= 4:
-                units.append({
-                    "name": parts[0],
-                    "load": parts[1],
-                    "active": parts[2],
-                    "sub": parts[3],
-                    "description": " ".join(parts[4:]) if len(parts) > 4 else ""
-                })
-        return units
 
     def get_dependencies(self, name):
         try:
