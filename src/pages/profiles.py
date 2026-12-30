@@ -47,6 +47,7 @@ class ProfilesPage:
         self.set_status = controller.set_status
         self._ensure_auth = controller._ensure_auth
         self._calculate_profile_savings = controller._calculate_profile_savings
+        self.load_all = controller.load_all
 
     def build_page_profiles(self):
         main_scrolled = Gtk.ScrolledWindow()
@@ -501,7 +502,14 @@ class ProfilesPage:
         except Exception as e:
             self.set_status(f"{tr('profile_okuma_hatasi')}{e}")
             return
-            
+        if (
+            not isinstance(p_info, dict)
+            or not isinstance(p_info.get("name"), str)
+            or not isinstance(p_info.get("services"), dict)
+        ):
+            self.set_status(tr("profile_okuma_hatasi"))
+            return
+
         dlg = Gtk.MessageDialog(
             parent=self.window, modal=True,
             type=Gtk.MessageType.QUESTION,
