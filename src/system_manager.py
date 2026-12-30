@@ -11,6 +11,7 @@ class SystemManager:
     def __init__(self):
         self.password = None
         self._root_lock = threading.Lock()
+        self._cache_lock = threading.RLock()
         self._blame_data_cache = None
         self._total_boot_time_cache = None
         self._unit_file_states_cache = {}
@@ -21,10 +22,11 @@ class SystemManager:
         self.profiles = ProfileManager(self)
 
     def clear_cache(self):
-        self._blame_data_cache = None
-        self._total_boot_time_cache = None
-        self._unit_file_states_cache = {}
-        self._system_info_cache = None
+        with self._cache_lock:
+            self._blame_data_cache = None
+            self._total_boot_time_cache = None
+            self._unit_file_states_cache = {}
+            self._system_info_cache = None
 
     # --- Service & Device Management ---
     def get_services(self):
@@ -77,64 +79,67 @@ class SystemManager:
         every unit type (used by the services page which also lists
         sockets, mounts and targets).
         """
-        if unit_type in self._unit_file_states_cache:
-            return self._unit_file_states_cache[unit_type]
-        cmd = ["systemctl", "list-unit-files", "--no-pager", "--no-legend"]
-        if unit_type:
-            cmd.append(f"--type={unit_type}")
-        output = subprocess.check_output(
-            cmd, text=True, timeout=15, env=self._c_env()
-        )
-        states = {}
-        for line in output.strip().splitlines():
-            parts = line.split()
-            if len(parts) >= 2:
-                states[parts[0]] = parts[1]
-        self._unit_file_states_cache[unit_type] = states
-        return states
+        with self._cache_lock:
+            if unit_type in self._unit_file_states_cache:
+                return self._unit_file_states_cache[unit_type]
+            cmd = ["systemctl", "list-unit-files", "--no-pager", "--no-legend"]
+            if unit_type:
+                cmd.append(f"--type={unit_type}")
+            output = subprocess.check_output(
+                cmd, text=True, timeout=15, env=self._c_env()
+            )
+            states = {}
+            for line in output.strip().splitlines():
+                parts = line.split()
+                if len(parts) >= 2:
+                    states[parts[0]] = parts[1]
+            self._unit_file_states_cache[unit_type] = states
+            return states
 
     def get_blame_data(self):
-        if self._blame_data_cache is not None:
+        with self._cache_lock:
+            if self._blame_data_cache is not None:
+                return self._blame_data_cache
+            my_env = self._c_env()
+            output = subprocess.check_output(
+                ["systemd-analyze", "blame"], text=True, env=my_env, timeout=15
+            )
+            data = []
+            for line in output.strip().splitlines():
+                parts = line.strip().split(None, 1)
+                if len(parts) == 2:
+                    time_str, name = parts
+                    data.append({"name": name, "time": time_str})
+            self._blame_data_cache = (data, output)
             return self._blame_data_cache
-        my_env = self._c_env()
-        output = subprocess.check_output(
-            ["systemd-analyze", "blame"], text=True, env=my_env, timeout=15
-        )
-        data = []
-        for line in output.strip().splitlines():
-            parts = line.strip().split(None, 1)
-            if len(parts) == 2:
-                time_str, name = parts
-                data.append({"name": name, "time": time_str})
-        self._blame_data_cache = (data, output)
-        return self._blame_data_cache
 
     def get_total_boot_time(self):
-        if self._total_boot_time_cache is not None:
-            return self._total_boot_time_cache
-        my_env = self._c_env()
-        output = subprocess.check_output(
-            ["systemd-analyze"], text=True, env=my_env, timeout=15
-        )
+        with self._cache_lock:
+            if self._total_boot_time_cache is not None:
+                return self._total_boot_time_cache
+            my_env = self._c_env()
+            output = subprocess.check_output(
+                ["systemd-analyze"], text=True, env=my_env, timeout=15
+            )
 
-        first_line = output.strip().splitlines()[0]
-        
-        # If there is a "=", the total boot time is after "="
-        if "=" in first_line:
-            target = first_line.split("=")[-1].strip()
-        else:
-            # Otherwise, it is after "finished in"
-            if "finished in" in first_line:
-                target = first_line.split("finished in")[-1].strip()
+            first_line = output.strip().splitlines()[0]
+
+            # If there is a "=", the total boot time is after "="
+            if "=" in first_line:
+                target = first_line.split("=")[-1].strip()
             else:
-                target = first_line
-                
-        # Match time format from the target string (e.g. "1min 8.634s" or "35.473s")
-        match = re.search(r"(\d+(?:\.\d+)?\s*(?:s|ms|min|m|h)(?:\s+\d+(?:\.\d+)?\s*(?:s|ms|min|m|h))*)", target)
-        res = match.group(1) if match else target
-        
-        self._total_boot_time_cache = (res, output.strip())
-        return self._total_boot_time_cache
+                # Otherwise, it is after "finished in"
+                if "finished in" in first_line:
+                    target = first_line.split("finished in")[-1].strip()
+                else:
+                    target = first_line
+
+            # Match time format from the target string (e.g. "1min 8.634s" or "35.473s")
+            match = re.search(r"(\d+(?:\.\d+)?\s*(?:s|ms|min|m|h)(?:\s+\d+(?:\.\d+)?\s*(?:s|ms|min|m|h))*)", target)
+            res = match.group(1) if match else target
+
+            self._total_boot_time_cache = (res, output.strip())
+            return self._total_boot_time_cache
 
     def enable_service(self, name):
         return self._run_auth(["enable", name])
@@ -345,54 +350,55 @@ class SystemManager:
         return self.profiles.restore_backup(filepath)
 
     def get_system_info(self):
-        if self._system_info_cache is None:
-            os_name = "Linux"
-            if os.path.exists("/etc/os-release"):
-                try:
-                    with open("/etc/os-release", "r") as f:
-                        for line in f:
-                            if line.startswith("PRETTY_NAME="):
-                                os_name = line.split("=", 1)[1].strip().strip('"')
-                                break
-                except Exception:
-                    pass
-            
-            kernel = tr("unknown")
-            try:
-                kernel = subprocess.check_output(["uname", "-r"], text=True, timeout=5).strip()
-            except Exception:
-                pass
+        with self._cache_lock:
+            if self._system_info_cache is None:
+                os_name = "Linux"
+                if os.path.exists("/etc/os-release"):
+                    try:
+                        with open("/etc/os-release", "r") as f:
+                            for line in f:
+                                if line.startswith("PRETTY_NAME="):
+                                    os_name = line.split("=", 1)[1].strip().strip('"')
+                                    break
+                    except Exception:
+                        pass
 
-            ram = tr("unknown")
-            if os.path.exists("/proc/meminfo"):
+                kernel = tr("unknown")
                 try:
-                    with open("/proc/meminfo", "r") as f:
-                        for line in f:
-                            if line.startswith("MemTotal:"):
-                                total_kb = int(line.split()[1])
-                                ram = f"{total_kb / 1024 / 1024:.1f} GB"
-                                break
+                    kernel = subprocess.check_output(["uname", "-r"], text=True, timeout=5).strip()
                 except Exception:
                     pass
-            
-            uptime = tr("unknown")
-            if os.path.exists("/proc/uptime"):
-                try:
-                    with open("/proc/uptime", "r") as f:
-                        uptime_seconds = float(f.readline().split()[0])
-                        hours = int(uptime_seconds // 3600)
-                        minutes = int((uptime_seconds % 3600) // 60)
-                        if hours > 0:
-                            uptime = f"{hours} {tr('unit_hours')} {minutes} {tr('unit_mins')}"
-                        else:
-                            uptime = f"{minutes} {tr('unit_mins')}"
-                except Exception:
-                    pass
-                    
-            self._system_info_cache = {
-                "os": os_name,
-                "kernel": kernel,
-                "ram": ram,
-                "uptime": uptime
-            }
-        return self._system_info_cache
+
+                ram = tr("unknown")
+                if os.path.exists("/proc/meminfo"):
+                    try:
+                        with open("/proc/meminfo", "r") as f:
+                            for line in f:
+                                if line.startswith("MemTotal:"):
+                                    total_kb = int(line.split()[1])
+                                    ram = f"{total_kb / 1024 / 1024:.1f} GB"
+                                    break
+                    except Exception:
+                        pass
+
+                uptime = tr("unknown")
+                if os.path.exists("/proc/uptime"):
+                    try:
+                        with open("/proc/uptime", "r") as f:
+                            uptime_seconds = float(f.readline().split()[0])
+                            hours = int(uptime_seconds // 3600)
+                            minutes = int((uptime_seconds % 3600) // 60)
+                            if hours > 0:
+                                uptime = f"{hours} {tr('unit_hours')} {minutes} {tr('unit_mins')}"
+                            else:
+                                uptime = f"{minutes} {tr('unit_mins')}"
+                    except Exception:
+                        pass
+
+                self._system_info_cache = {
+                    "os": os_name,
+                    "kernel": kernel,
+                    "ram": ram,
+                    "uptime": uptime
+                }
+            return self._system_info_cache

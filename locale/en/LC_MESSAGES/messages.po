@@ -121,6 +121,9 @@ msgstr "This action will restore the boot configuration and the running state of
 msgid "backup_don_soru"
 msgstr "Do you want to restore to this backup point?"
 
+msgid "backup_failed"
+msgstr "Could not create a backup, operation cancelled: {}"
+
 msgid "backup_name_girin"
 msgstr "Enter restore point name:"
 

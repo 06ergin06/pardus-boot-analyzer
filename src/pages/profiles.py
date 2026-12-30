@@ -10,6 +10,7 @@ from src.locale_mgr import tr
 from src.dialogs import ProfileCreatorDialog
 from src import theme
 from src.utils import profile_service_labels, _config_data
+from src.unit_states import is_enableable, is_disableable
 
 
 def _write_json_atomic(filepath, data, indent=2):
@@ -442,9 +443,9 @@ class ProfilesPage:
             if svc not in enabled_map:
                 continue
             curr = enabled_map[svc]
-            if action == "enable" and curr not in ("enabled", "enabled-runtime", "static", "indirect", "masked", "masked-runtime", "generated"):
+            if action == "enable" and is_enableable(curr):
                 enable_list.append(svc)
-            elif action == "disable" and curr in ("enabled", "enabled-runtime", "linked"):
+            elif action == "disable" and is_disableable(curr):
                 disable_list.append(svc)
                 
         if not enable_list and not disable_list:
@@ -537,9 +538,9 @@ class ProfilesPage:
             if svc not in enabled_map:
                 continue
             curr = enabled_map[svc]
-            if action == "enable" and curr not in ("enabled", "enabled-runtime", "static", "indirect", "masked", "masked-runtime", "generated"):
+            if action == "enable" and is_enableable(curr):
                 enable_list.append(svc)
-            elif action == "disable" and curr in ("enabled", "enabled-runtime", "linked"):
+            elif action == "disable" and is_disableable(curr):
                 disable_list.append(svc)
                 
         if not enable_list and not disable_list:
@@ -602,8 +603,11 @@ class ProfilesPage:
         
         def task():
             try:
-                self.manager.create_backup()
-                ok, msg = self.manager.apply_profile_batch(enable_list, disable_list)
+                backup_ok, backup_msg = self.manager.create_backup()
+                if not backup_ok:
+                    ok, msg = False, tr("backup_failed").format(backup_msg)
+                else:
+                    ok, msg = self.manager.apply_profile_batch(enable_list, disable_list)
             except Exception as e:
                 ok, msg = False, str(e)
             GLib.idle_add(done, ok, msg)

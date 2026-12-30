@@ -121,6 +121,9 @@ msgstr "Bu işlem sistem servislerinin başlangıç ayarlarını ve yedek alınd
 msgid "backup_don_soru"
 msgstr "Yedek Noktasına Dönmek İstiyor musunuz?"
 
+msgid "backup_failed"
+msgstr "Yedek oluşturulamadı, işlem iptal edildi: {}"
+
 msgid "backup_name_girin"
 msgstr "Geri yükleme noktası adı girin:"
 

@@ -31,6 +31,10 @@ class FakeSystemManager:
         return True, ""
 
 
+def actions(fake):
+    return [(" ".join(c[3:-2]), c[-1]) for c in fake.commands]
+
+
 class ProfileApplyTest(unittest.TestCase):
     def test_profile_apply_only_changes_boot_config(self):
         fake = FakeSystemManager(
@@ -40,7 +44,7 @@ class ProfileApplyTest(unittest.TestCase):
         ok, _ = ProfileManager(fake).apply_profile_batch(["b.service"], ["a.service"])
         self.assertTrue(ok)
         self.assertEqual(
-            [(c[-3], c[-1]) for c in fake.commands],
+            actions(fake),
             [("enable", "b.service"), ("disable", "a.service")],
         )
 
@@ -54,7 +58,7 @@ class ProfileApplyTest(unittest.TestCase):
         )
         self.assertTrue(ok)
         self.assertEqual(
-            [(c[-3], c[-1]) for c in fake.commands],
+            actions(fake),
             [("disable", "a.service"), ("stop", "a.service")],
         )
 
@@ -68,7 +72,7 @@ class ProfileApplyTest(unittest.TestCase):
         )
         self.assertTrue(ok)
         self.assertEqual(
-            [(c[-3], c[-1]) for c in fake.commands],
+            actions(fake),
             [("enable", "d.service")],
         )
 
@@ -106,6 +110,106 @@ class BackupTest(unittest.TestCase):
                 backups = manager.get_backups()
                 self.assertEqual([b["name"] for b in backups], ["ok"])
 
+    def test_get_backups_tolerates_non_string_timestamp(self):
+        _, manager = self.make_manager({}, {})
+        with tempfile.TemporaryDirectory() as home:
+            with mock.patch.dict(os.environ, {"HOME": home}):
+                bdir = manager._backup_dir()
+                os.makedirs(bdir)
+                with open(os.path.join(bdir, "backup_a.json"), "w", encoding="utf-8") as f:
+                    json.dump({"timestamp": 123, "name": "numeric", "services": {}}, f)
+                with open(os.path.join(bdir, "backup_b.json"), "w", encoding="utf-8") as f:
+                    json.dump({"timestamp": "2026-01-01", "name": "text", "services": {}}, f)
+                backups = manager.get_backups()
+                self.assertEqual([b["name"] for b in backups], ["text", "numeric"])
+                self.assertEqual(backups[1]["timestamp"], "")
+
+    def test_restore_masked_target_stops_running_service(self):
+        fake, manager = self.make_manager(
+            {"c.service": "enabled"}, {"c.service": "active"}
+        )
+        backup = {
+            "services": {"c.service": "masked"},
+            "active": {"c.service": "inactive"},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(backup, f)
+            path = f.name
+        try:
+            ok, msg = manager.restore_backup(path)
+        finally:
+            os.unlink(path)
+        self.assertTrue(ok, msg)
+        self.assertEqual(
+            actions(fake),
+            [
+                ("disable", "c.service"),
+                ("mask", "c.service"),
+                ("stop", "c.service"),
+            ],
+        )
+
+    def test_restore_runtime_unit_states(self):
+        fake, manager = self.make_manager(
+            {"r.service": "disabled", "m.service": "enabled"},
+            {"r.service": "inactive", "m.service": "inactive"},
+        )
+        backup = {
+            "services": {"r.service": "enabled-runtime", "m.service": "masked-runtime"},
+            "active": {"r.service": "inactive", "m.service": "inactive"},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(backup, f)
+            path = f.name
+        try:
+            ok, msg = manager.restore_backup(path)
+        finally:
+            os.unlink(path)
+        self.assertTrue(ok, msg)
+        self.assertEqual(
+            actions(fake),
+            [
+                ("enable --runtime", "r.service"),
+                ("disable", "m.service"),
+                ("mask --runtime", "m.service"),
+            ],
+        )
+
+    def test_restore_linked_target_enables_disabled_unit(self):
+        fake, manager = self.make_manager(
+            {"l.service": "disabled"}, {"l.service": "inactive"}
+        )
+        backup = {
+            "services": {"l.service": "linked"},
+            "active": {"l.service": "inactive"},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(backup, f)
+            path = f.name
+        try:
+            ok, _ = manager.restore_backup(path)
+        finally:
+            os.unlink(path)
+        self.assertTrue(ok)
+        self.assertEqual(actions(fake), [("enable", "l.service")])
+
+    def test_cache_is_cleared_after_mutations(self):
+        fake, manager = self.make_manager(
+            {"a.service": "enabled"}, {"a.service": "active"}
+        )
+        manager.apply_profile_batch([], ["a.service"])
+        self.assertGreaterEqual(fake.cleared, 2)
+        fake.cleared = 0
+        backup = {"services": {"a.service": "disabled"}, "active": {"a.service": "inactive"}}
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
+            json.dump(backup, f)
+            path = f.name
+        try:
+            manager.restore_backup(path)
+        finally:
+            os.unlink(path)
+        self.assertGreaterEqual(fake.cleared, 2)
+
     def test_restore_backup_applies_boot_config_and_active_state(self):
         fake, manager = self.make_manager(
             {"a.service": "enabled", "b.service": "disabled", "c.service": "enabled"},
@@ -132,7 +236,7 @@ class BackupTest(unittest.TestCase):
             os.unlink(path)
         self.assertTrue(ok, msg)
         self.assertEqual(
-            [(c[-3], c[-1]) for c in fake.commands],
+            actions(fake),
             [
                 ("enable", "b.service"),
                 ("disable", "c.service"),
@@ -156,7 +260,7 @@ class BackupTest(unittest.TestCase):
             os.unlink(path)
         self.assertTrue(ok)
         self.assertEqual(
-            [(c[-3], c[-1]) for c in fake.commands],
+            actions(fake),
             [("enable", "a.service")],
         )
 

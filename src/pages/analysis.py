@@ -485,10 +485,13 @@ class AnalysisPage:
         
         def task():
             try:
-                self.manager.create_backup()
-                ok, msg = self.manager.apply_profile_batch(
-                    enable_list=[], disable_list=services_to_disable, stop_disabled=True
-                )
+                backup_ok, backup_msg = self.manager.create_backup()
+                if not backup_ok:
+                    ok, msg = False, tr("backup_failed").format(backup_msg)
+                else:
+                    ok, msg = self.manager.apply_profile_batch(
+                        enable_list=[], disable_list=services_to_disable, stop_disabled=True
+                    )
             except Exception as e:
                 ok, msg = False, str(e)
             GLib.idle_add(done, ok, msg)

@@ -1,23 +1,29 @@
 import os
 import json
 from src.locale_mgr import tr
+from src.unit_states import (
+    is_enabled, is_masked, is_enableable, is_disableable, enable_args, mask_args
+)
 
 
 class ProfileManager:
     def __init__(self, system_manager):
         self.system_manager = system_manager
 
-    def _run_systemctl(self, action, unit):
+    def _run_systemctl(self, action_args, unit):
+        if isinstance(action_args, str):
+            action_args = [action_args]
         return self.system_manager.run_root_command(
-            ["systemctl", "--no-pager", "--no-ask-password", action, "--", unit]
+            ["systemctl", "--no-pager", "--no-ask-password"] + list(action_args) + ["--", unit]
         )
 
     def _execute_actions(self, actions, success_message=None):
         errors = []
-        for action, unit in actions:
-            ok, msg = self._run_systemctl(action, unit)
+        for action_args, unit in actions:
+            ok, msg = self._run_systemctl(action_args, unit)
             if not ok:
-                errors.append(f"{action} {unit}: {msg}")
+                errors.append(f"{' '.join(action_args)} {unit}: {msg}")
+        self.system_manager.clear_cache()
         if errors:
             return False, "\n".join(errors)
         return True, success_message or tr("profile_applied")
@@ -39,18 +45,16 @@ class ProfileManager:
         actions = []
         for svc in enable_list:
             unit_state = current_unit_states.get(svc, "unknown")
-            if unit_state in ("enabled", "enabled-runtime"):
+            if not is_enableable(unit_state):
                 continue
-            if unit_state in ("static", "indirect", "masked", "masked-runtime", "generated"):
-                continue
-            actions.append(("enable", svc))
+            actions.append((["enable"], svc))
 
         for svc in disable_list:
             unit_state = current_unit_states.get(svc, "unknown")
-            if unit_state in ("enabled", "enabled-runtime", "linked"):
-                actions.append(("disable", svc))
-            if stop_disabled and current_active_states.get(svc) == "active":
-                actions.append(("stop", svc))
+            if is_disableable(unit_state):
+                actions.append((["disable"], svc))
+            if stop_disabled and current_active_states.get(svc) in ("active", "reloading"):
+                actions.append((["stop"], svc))
 
         if not actions:
             return True, tr("profile_applied")
@@ -125,6 +129,8 @@ class ProfileManager:
                         continue
                     if not isinstance(data.get("name"), str):
                         continue
+                    if not isinstance(data.get("timestamp"), str):
+                        data["timestamp"] = ""
                     if not isinstance(data.get("active"), dict):
                         data["active"] = {}
                     data["filepath"] = fpath
@@ -152,35 +158,47 @@ class ProfileManager:
                 if svc not in current_states:
                     continue
                 curr = current_states[svc]
-                target_masked = target in ("masked", "masked-runtime")
-                curr_masked = curr in ("masked", "masked-runtime")
-                target_enabled = target in ("enabled", "enabled-runtime")
+                target_masked = is_masked(target)
+                curr_masked = is_masked(curr)
+                target_enabled = is_enabled(target)
 
-                if target_masked and not curr_masked:
-                    if curr in ("enabled", "enabled-runtime", "linked"):
-                        actions.append(("disable", svc))
-                    actions.append(("mask", svc))
+                if target_masked and curr_masked:
+                    if target == "masked" and curr == "masked-runtime":
+                        actions.append((["unmask", "--runtime"], svc))
+                        actions.append((["mask"], svc))
+                    elif target == "masked-runtime" and curr == "masked":
+                        actions.append((["unmask"], svc))
+                        actions.append((["mask", "--runtime"], svc))
+                elif target_masked and not curr_masked:
+                    if is_disableable(curr):
+                        actions.append((["disable"], svc))
+                    actions.append((mask_args(target), svc))
                 elif not target_masked and curr_masked:
-                    actions.append(("unmask", svc))
+                    if curr == "masked-runtime":
+                        actions.append((["unmask", "--runtime"], svc))
+                    else:
+                        actions.append((["unmask"], svc))
                     if target_enabled:
-                        actions.append(("enable", svc))
+                        actions.append((enable_args(target), svc))
                 elif not target_masked:
-                    if target_enabled and curr not in ("enabled", "enabled-runtime"):
-                        actions.append(("enable", svc))
-                    elif not target_enabled and curr in ("enabled", "enabled-runtime", "linked"):
-                        actions.append(("disable", svc))
+                    if target_enabled:
+                        if curr == "enabled-runtime" and target == "enabled":
+                            actions.append((["enable"], svc))
+                        elif not is_enabled(curr):
+                            actions.append((enable_args(target), svc))
+                    elif is_disableable(curr):
+                        actions.append((["disable"], svc))
 
             for svc, target_active in backup_active.items():
                 if svc not in current_states:
                     continue
                 target = backup_states.get(svc, current_states[svc])
-                if target in ("masked", "masked-runtime"):
-                    continue
                 curr_active = current_active.get(svc, "inactive")
-                if target_active == "active" and curr_active != "active":
-                    actions.append(("start", svc))
-                elif target_active != "active" and curr_active == "active":
-                    actions.append(("stop", svc))
+                if target_active == "active":
+                    if not is_masked(target) and curr_active != "active":
+                        actions.append((["start"], svc))
+                elif curr_active == "active":
+                    actions.append((["stop"], svc))
 
             if not actions:
                 return True, tr("profile_already_matching_backup")

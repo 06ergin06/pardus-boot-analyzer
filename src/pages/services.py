@@ -10,10 +10,9 @@ from src.utils import (
     status_label, FILTER_MAP, SERVICE_TYPE_MAP, VIEW_MAP,
     parse_blame_time, make_status_markup, add_command_expander
 )
-
-ENABLED_UNIT_STATES = ("enabled", "enabled-runtime", "linked", "linked-runtime", "alias")
-MASKED_UNIT_STATES = ("masked", "masked-runtime")
-IMMUTABLE_UNIT_STATES = ("static", "indirect", "generated", "transient", "bad")
+from src.unit_states import (
+    ENABLED_UNIT_STATES, MASKED_UNIT_STATES, IMMUTABLE_UNIT_STATES
+)
 
 
 class ServicesPage:

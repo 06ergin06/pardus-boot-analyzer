@@ -201,6 +201,7 @@ class Controller:
     def rebuild_ui_for_language(self):
         selected_row = self.sidebar_listbox.get_selected_row()
         selected_index = selected_row.get_index() if selected_row else 0
+        self.manager.clear_cache()
 
         for page in (getattr(self, "analysis_page", None),
                      getattr(self, "autostart_page", None),
