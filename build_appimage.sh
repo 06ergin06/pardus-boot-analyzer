@@ -18,7 +18,7 @@ mkdir -p "$APP_DIR/usr/share/glib-2.0/schemas"
 mkdir -p "$APP_DIR/usr/lib/python3/site-packages"
 
 echo "Copying application files..."
-cp -r main.py "$APP_DIR/usr/share/$PKG_NAME/"
+cp -r main.py VERSION "$APP_DIR/usr/share/$PKG_NAME/"
 cp -r src "$APP_DIR/usr/share/$PKG_NAME/"
 cp -r ui "$APP_DIR/usr/share/$PKG_NAME/"
 cp -r locale "$APP_DIR/usr/share/$PKG_NAME/"

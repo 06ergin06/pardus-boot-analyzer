@@ -20,7 +20,7 @@ mkdir -p "$BUILD_DIR/usr/share/pixmaps"
 mkdir -p "$BUILD_DIR/usr/share/icons/hicolor/scalable/apps"
 
 echo "Copying application files..."
-cp -r main.py "$BUILD_DIR/usr/share/$PKG_NAME/"
+cp -r main.py VERSION "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp -r src "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp -r ui "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp -r locale "$BUILD_DIR/usr/share/$PKG_NAME/"
