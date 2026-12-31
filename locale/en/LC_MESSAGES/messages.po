@@ -88,6 +88,9 @@ msgstr "Apply"
 msgid "auth_cancel"
 msgstr "Authorization cancelled."
 
+msgid "auth_error_generic"
+msgstr "An error occurred during authorization."
+
 msgid "auth_gerekiyor"
 msgstr "Administrator Privileges Required"
 
@@ -108,6 +111,9 @@ msgstr "Restore point successfully created."
 
 msgid "backup_create"
 msgstr "Create Restore Point"
+
+msgid "backup_creating"
+msgstr "Creating restore point..."
 
 msgid "backup_delete_soru"
 msgstr "Are you sure you want to delete this restore point?"
@@ -619,6 +625,9 @@ msgstr "No changes needed."
 msgid "profile_okuma_hatasi"
 msgstr "Profile reading error: "
 
+msgid "profile_saving"
+msgstr "Saving profile..."
+
 msgid "profile_uygulaniyor"
 msgstr "Applying Profile"
 
@@ -858,6 +867,9 @@ msgstr "System Boot Analysis and Optimization Tool"
 
 msgid "success_operation"
 msgstr "Operation successful."
+
+msgid "sudo_not_found"
+msgstr "sudo was not found. Please make sure sudo is installed."
 
 msgid "suggestion"
 msgstr "Suggestion"

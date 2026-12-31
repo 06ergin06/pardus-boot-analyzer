@@ -445,7 +445,11 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'tutorial_next': 'Next',
               'tutorial_finish': 'Finish',
               'tutorial_skip': 'Skip',
-              'tutorial_dont_show': "Don't show again"},
+              'tutorial_dont_show': "Don't show again",
+              'sudo_not_found': 'sudo was not found. Please make sure sudo is installed.',
+              'auth_error_generic': 'An error occurred during authorization.',
+              'backup_creating': 'Creating restore point...',
+              'profile_saving': 'Saving profile...'},
     'tr': {   'about': 'Hakkında',
               'about_comments': 'BootFN — Boot Faster Now. Sistem başlangıç süresini analiz edin ve systemd servislerini optimize edin.',
               'contributors': 'Katkıda Bulunanlar',
@@ -834,7 +838,11 @@ FALLBACK_DICT = {   'en': {   'about': 'About',
               'tutorial_next': 'İleri',
               'tutorial_finish': 'Bitir',
               'tutorial_skip': 'Atla',
-              'tutorial_dont_show': 'Bir daha gösterme'}}
+              'tutorial_dont_show': 'Bir daha gösterme',
+              'sudo_not_found': 'sudo bulunamadı. Lütfen sudo kurulu olduğundan emin olun.',
+              'auth_error_generic': 'Yetkilendirme sırasında bir hata oluştu.',
+              'backup_creating': 'Geri yükleme noktası oluşturuluyor...',
+              'profile_saving': 'Profil kaydediliyor...'}}
 # Initialize gettext
 import gettext
 current_dir = os.path.dirname(os.path.abspath(__file__))

@@ -532,6 +532,10 @@ treeview.view header button:hover {
     font-size: 0.93em;
 }
 
+.monospaced-log {
+    font-family: monospace;
+}
+
 
 /* ═══════════════════════════════════════════════════════════
    FIRST-RUN TUTORIAL

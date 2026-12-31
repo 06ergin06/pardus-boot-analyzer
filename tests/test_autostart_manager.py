@@ -56,6 +56,37 @@ Exec=test
         with mock.patch.object(locale_mgr, "LANG", "en"):
             self.assertEqual(self.manager.parse_desktop_file(path)["name"], "Test EN")
 
+    def test_country_localized_name_falls_back_to_base_language(self):
+        path = self.write("app.desktop", """\
+[Desktop Entry]
+Name=Base
+Name[tr_TR]=TrTRName
+Exec=test
+""")
+        with mock.patch.object(locale_mgr, "LANG", "tr"):
+            self.assertEqual(self.manager.parse_desktop_file(path)["name"], "TrTRName")
+
+    def test_locale_with_encoding_or_modifier_is_normalized(self):
+        path = self.write("app.desktop", """\
+[Desktop Entry]
+Name=Base
+Name[tr]=TrName
+Exec=test
+""")
+        with mock.patch.object(locale_mgr, "LANG", "tr.UTF-8"):
+            self.assertEqual(self.manager.parse_desktop_file(path)["name"], "TrName")
+
+    def test_exact_country_name_wins_over_base_language(self):
+        path = self.write("app.desktop", """\
+[Desktop Entry]
+Name=Base
+Name[tr]=TrName
+Name[tr_TR]=TrTRName
+Exec=test
+""")
+        with mock.patch.object(locale_mgr, "LANG", "tr_TR"):
+            self.assertEqual(self.manager.parse_desktop_file(path)["name"], "TrTRName")
+
     def test_flags_are_parsed(self):
         path = self.write("app.desktop", """\
 [Desktop Entry]

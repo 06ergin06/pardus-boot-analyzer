@@ -88,6 +88,9 @@ msgstr ""
 msgid "auth_cancel"
 msgstr ""
 
+msgid "auth_error_generic"
+msgstr ""
+
 msgid "auth_gerekiyor"
 msgstr ""
 
@@ -107,6 +110,9 @@ msgid "backup_basarili"
 msgstr ""
 
 msgid "backup_create"
+msgstr ""
+
+msgid "backup_creating"
 msgstr ""
 
 msgid "backup_delete_soru"
@@ -619,6 +625,9 @@ msgstr ""
 msgid "profile_okuma_hatasi"
 msgstr ""
 
+msgid "profile_saving"
+msgstr ""
+
 msgid "profile_uygulaniyor"
 msgstr ""
 
@@ -857,6 +866,9 @@ msgid "subtitle"
 msgstr ""
 
 msgid "success_operation"
+msgstr ""
+
+msgid "sudo_not_found"
 msgstr ""
 
 msgid "suggestion"

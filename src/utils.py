@@ -140,6 +140,6 @@ def _is_dark_theme():
 
 
 def make_status_markup(status):
-    translation = status_label(status)
+    translation = GLib.markup_escape_text(str(status_label(status) or ""))
     color = theme.status_color(status)
     return f'<span foreground="{color}">\u25cf</span> <b>{translation}</b>'

@@ -88,6 +88,9 @@ msgstr "Uygula"
 msgid "auth_cancel"
 msgstr "Yetkilendirme iptal edildi."
 
+msgid "auth_error_generic"
+msgstr "Yetkilendirme sırasında bir hata oluştu."
+
 msgid "auth_gerekiyor"
 msgstr "Yönetici Yetkisi Gerekiyor"
 
@@ -108,6 +111,9 @@ msgstr "Geri yükleme noktası başarıyla oluşturuldu."
 
 msgid "backup_create"
 msgstr "Geri Yükleme Noktası Oluştur"
+
+msgid "backup_creating"
+msgstr "Geri yükleme noktası oluşturuluyor..."
 
 msgid "backup_delete_soru"
 msgstr "Yedek Noktasını Silmek İstiyor musunuz?"
@@ -619,6 +625,9 @@ msgstr "Herhangi bir değişiklik yapılması gerekmiyor."
 msgid "profile_okuma_hatasi"
 msgstr "Profil okuma hatası: "
 
+msgid "profile_saving"
+msgstr "Profil kaydediliyor..."
+
 msgid "profile_uygulaniyor"
 msgstr "Profil Uygulanıyor"
 
@@ -858,6 +867,9 @@ msgstr "Sistem Açılış Analiz ve Optimizasyon Aracı"
 
 msgid "success_operation"
 msgstr "İşlem başarılı."
+
+msgid "sudo_not_found"
+msgstr "sudo bulunamadı. Lütfen sudo kurulu olduğundan emin olun."
 
 msgid "suggestion"
 msgstr "Öneri"

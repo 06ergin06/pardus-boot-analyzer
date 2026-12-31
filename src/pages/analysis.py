@@ -134,12 +134,9 @@ class AnalysisPage:
         return box
 
     def _get_optimizable_services(self):
-        try:
-            enabled_map = self.manager.get_unit_file_states()
-            blame_list, _ = self.manager.get_blame_data()
-        except Exception:
-            return [], 0.0
-            
+        enabled_map = self.manager.get_unit_file_states()
+        blame_list, _ = self.manager.get_blame_data()
+
         optimizable_services = []
         total_savings_sec = 0.0
         
@@ -218,13 +215,19 @@ class AnalysisPage:
     def _collect_data(self):
         total_time, full_text = self.manager.get_total_boot_time()
         info = self.manager.get_system_info()
-        optimizable_services, total_savings_sec = self._get_optimizable_services()
+        optimizable_error = None
+        try:
+            optimizable_services, total_savings_sec = self._get_optimizable_services()
+        except Exception as e:
+            optimizable_services, total_savings_sec = [], 0.0
+            optimizable_error = str(e)
         return {
             "total_time": total_time,
             "phases": self._boot_phases(full_text),
             "info": info,
             "optimizable_services": optimizable_services,
             "total_savings_sec": total_savings_sec,
+            "optimizable_error": optimizable_error,
         }
 
     def load_analysis_page(self):
@@ -307,6 +310,7 @@ class AnalysisPage:
 
             optimizable_services = data["optimizable_services"]
             total_savings_sec = data["total_savings_sec"]
+            optimizable_error = data.get("optimizable_error")
 
             if total_savings_sec > 0:
                 self.lbl_savings_val.set_markup(
@@ -318,8 +322,16 @@ class AnalysisPage:
                 self.lbl_savings_val.set_markup(f"{tr('savings_potansiyeli')}: <span color='{theme.color('muted')}'><b>0.00 {tr('select_lbl')}</b></span>")
                 self.btn_quick_optimize.set_label(tr("system_optimize_edilmis"))
                 self.btn_quick_optimize.set_sensitive(False)
+                if optimizable_error is not None:
+                    self.btn_quick_optimize.set_label(tr("error"))
 
-            if optimizable_services:
+            if optimizable_error is not None:
+                lbl_empty = Gtk.Label(label=tr("analysis_load_error").format(optimizable_error))
+                lbl_empty.get_style_context().add_class("error-text")
+                lbl_empty.set_line_wrap(True)
+                lbl_empty.set_margin_top(16)
+                self.opt_list_box.pack_start(lbl_empty, False, False, 0)
+            elif optimizable_services:
                 for item in optimizable_services:
                     name = item["name"]
                     time_str = item["time_str"]
@@ -430,13 +442,32 @@ class AnalysisPage:
             threading.Thread(target=task, daemon=True).start()
 
     def _on_quick_optimize_clicked(self, button):
-        opt_svcs, _ = self._get_optimizable_services()
+        self.btn_quick_optimize.set_sensitive(False)
+
+        def task():
+            try:
+                opt_svcs, _ = self._get_optimizable_services()
+                error = None
+            except Exception as e:
+                opt_svcs, error = [], e
+            GLib.idle_add(self._show_quick_optimize_dialog, opt_svcs, error)
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _show_quick_optimize_dialog(self, opt_svcs, error):
+        if self is not getattr(self.controller, "analysis_page", None):
+            return False
+        self.btn_quick_optimize.set_sensitive(True)
+        if error is not None:
+            self.set_status(f"{tr('error')}: {error}")
+            return False
         services_to_disable = [s["name"] for s in opt_svcs]
-                    
+
         if not services_to_disable:
             self.set_status(tr("kap_service_none"))
-            return
-            
+            self.btn_quick_optimize.set_sensitive(False)
+            return False
+
         dlg = Gtk.MessageDialog(
             transient_for=self.window, modal=True,
             message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
@@ -444,10 +475,10 @@ class AnalysisPage:
         )
         dlg.add_button(tr("no"), Gtk.ResponseType.NO)
         dlg.add_button(tr("yes"), Gtk.ResponseType.YES)
-        
+
         svc_list_str = "\n".join(f"- {s}" for s in services_to_disable)
         dlg.format_secondary_text(tr("quick_optimize_select").format(svc_list_str))
-        
+
         cmds = []
         for svc in services_to_disable:
             cmds.append(f"disable {svc}")
@@ -455,19 +486,20 @@ class AnalysisPage:
         self._add_command_expander(dlg, [
             (tr("quick_optimize_title"), cmds)
         ])
-        
+
         resp = dlg.run()
         dlg.hide()
         GLib.idle_add(dlg.destroy)
-        
+
         if resp != Gtk.ResponseType.YES:
-            return
-            
+            return False
+
         if not self._ensure_auth():
             self.set_status(tr("auth_cancel"))
-            return
-            
+            return False
+
         self._run_quick_optimize_batch(services_to_disable)
+        return False
 
     def _run_quick_optimize_batch(self, services_to_disable):
         loader = Gtk.Dialog(title=tr("quick_optimize_loader_title"), transient_for=self.window, modal=True)

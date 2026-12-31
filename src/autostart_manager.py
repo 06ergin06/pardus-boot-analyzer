@@ -138,12 +138,25 @@ class AutostartManager:
                 info["try_exec"] = value.strip()
 
         if localized_names:
-            lang = getattr(locale_mgr, "LANG", "tr")
-            info["name"] = (
-                localized_names.get(lang)
-                or localized_names.get("en")
-                or info["name"]
+            lang = getattr(locale_mgr, "LANG", "tr") or "tr"
+            lang = lang.split(".")[0].split("@")[0]
+            base_lang = lang.split("_")[0].lower()
+            candidates = [lang]
+            if base_lang != lang:
+                candidates.append(base_lang)
+            candidates.extend(
+                sorted(k for k in localized_names
+                       if k.split(".")[0].split("@")[0].split("_")[0].lower() == base_lang)
             )
+            candidates.append("en")
+            seen = set()
+            for candidate in candidates:
+                if candidate in seen:
+                    continue
+                seen.add(candidate)
+                if candidate in localized_names:
+                    info["name"] = localized_names[candidate]
+                    break
 
         legacy_delay, command = _split_legacy_delay(info["exec"])
         if legacy_delay:

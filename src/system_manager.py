@@ -122,7 +122,11 @@ class SystemManager:
                 ["systemd-analyze"], text=True, env=my_env, timeout=15
             )
 
-            first_line = output.strip().splitlines()[0]
+            lines = output.strip().splitlines()
+            if not lines:
+                self._total_boot_time_cache = ("--", "")
+                return self._total_boot_time_cache
+            first_line = lines[0]
 
             # If there is a "=", the total boot time is after "="
             if "=" in first_line:
@@ -165,14 +169,14 @@ class SystemManager:
         env["LC_ALL"] = "C"
         return env
 
-    def verify_sudo_password(self, password):
-        """Check a password without caching it.
+    def check_sudo_password(self, password):
+        """Check a password without caching it and return (ok, error_code).
 
         The caller decides whether to keep the password (for example only
         after the password dialog actually succeeded).
         """
         if not password:
-            return False
+            return False, "invalid_password"
         try:
             result = subprocess.run(
                 ["sudo", "-S", "-p", "", "-v"],
@@ -181,9 +185,20 @@ class SystemManager:
                 timeout=15,
                 env=self._c_env()
             )
-            return result.returncode == 0
-        except (subprocess.TimeoutExpired, OSError):
-            return False
+            if result.returncode == 0:
+                return True, None
+            return False, "invalid_password"
+        except FileNotFoundError:
+            return False, "sudo_not_found"
+        except subprocess.TimeoutExpired:
+            return False, "timeout"
+        except OSError:
+            return False, "error"
+
+    def verify_sudo_password(self, password):
+        """Check a password and return only the boolean result."""
+        ok, _error = self.check_sudo_password(password)
+        return ok
 
     def run_root_command(self, args, timeout=60):
         """Run an argv list as root through ``sudo -S``.

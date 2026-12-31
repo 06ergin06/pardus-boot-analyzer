@@ -3,6 +3,7 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
 import os
 import json
+import tempfile
 import threading
 
 from src import brand
@@ -14,32 +15,52 @@ from src.utils import profile_service_labels, _config_data
 from src.unit_states import is_enableable, is_disableable
 
 
-def _write_json_atomic(filepath, data, indent=2):
-    import tempfile
-    directory = os.path.dirname(os.path.abspath(filepath))
+def _write_unique_json(directory, base_name, data, indent=2):
+    """Atomically write data to a new uniquely named JSON file.
+
+    The content is written to a temporary file and then linked into place;
+    os.link fails if another worker or process already picked the same name,
+    in which case the next suffix is tried.  No partially written file is
+    ever visible and existing profiles are never overwritten.
+    """
+    os.makedirs(directory, exist_ok=True)
+    base = base_name or "custom"
     fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=directory)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=indent, ensure_ascii=False)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp_path, filepath)
-    except Exception:
+        counter = 0
+        while True:
+            filename = f"{base}.json" if counter == 0 else f"{base}-{counter}.json"
+            fpath = os.path.join(directory, filename)
+            try:
+                os.link(tmp_path, fpath)
+                return fpath
+            except FileExistsError:
+                counter += 1
+            except OSError:
+                try:
+                    fd_dst = os.open(fpath, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                except FileExistsError:
+                    counter += 1
+                    continue
+                os.close(fd_dst)
+                try:
+                    os.replace(tmp_path, fpath)
+                except Exception:
+                    try:
+                        os.unlink(fpath)
+                    except OSError:
+                        pass
+                    raise
+                return fpath
+    finally:
         try:
             os.unlink(tmp_path)
         except OSError:
             pass
-        raise
-
-
-def _unique_profile_path(directory, base_name):
-    base = base_name or "custom"
-    fpath = os.path.join(directory, f"{base}.json")
-    counter = 1
-    while os.path.exists(fpath):
-        fpath = os.path.join(directory, f"{base}-{counter}.json")
-        counter += 1
-    return fpath
 
 class ProfilesPage:
     def __init__(self, controller):
@@ -181,6 +202,7 @@ class ProfilesPage:
         box.pack_start(h_custom_bar, False, False, 0)
         
         btn_save_curr = Gtk.Button(label=tr("mevcut_durumu_save"))
+        self.btn_save_current = btn_save_curr
         btn_save_curr.connect("clicked", self._on_save_custom_profile_clicked)
         h_custom_bar.pack_start(btn_save_curr, False, False, 0)
         
@@ -203,6 +225,7 @@ class ProfilesPage:
         box.pack_start(h_backup_bar, False, False, 0)
         
         btn_create_backup = Gtk.Button(label=tr("yeni_backup_noktasi_btn"))
+        self.btn_create_backup = btn_create_backup
         btn_create_backup.connect("clicked", self._on_create_backup_clicked)
         h_backup_bar.pack_start(btn_create_backup, False, False, 0)
         
@@ -339,12 +362,34 @@ class ProfilesPage:
         self.load_profile_savings()
 
     def _on_create_backup_clicked(self, button):
-        ok, msg = self.manager.create_backup()
-        if ok:
-            self.set_status(tr("backup_olusturuldu"))
-            self.load_profiles_page()
-        else:
-            self.set_status(f"{tr('error')}: {msg}")
+        btn = getattr(self, "btn_create_backup", None)
+        if btn is not None:
+            btn.set_sensitive(False)
+        self.set_status(tr("backup_creating"))
+
+        def task():
+            try:
+                ok, msg = self.manager.create_backup()
+            except Exception as e:
+                ok, msg = False, str(e)
+            GLib.idle_add(done, ok, msg)
+
+        def done(ok, msg):
+            current = getattr(self.controller, "profiles_page", None)
+            if self is current:
+                if btn is not None:
+                    btn.set_sensitive(True)
+                if ok:
+                    self.load_profiles_page()
+            elif ok and current is not None:
+                current.load_profiles_page()
+            if ok:
+                self.set_status(tr("backup_olusturuldu"))
+            else:
+                self.set_status(f"{tr('error')}: {msg}")
+            return False
+
+        threading.Thread(target=task, daemon=True).start()
 
     def _on_restore_backup_clicked(self, button, fpath):
         dlg = Gtk.MessageDialog(
@@ -654,37 +699,57 @@ class ProfilesPage:
         
         if resp != Gtk.ResponseType.OK or not p_name:
             return
-            
-        try:
-            enabled_map = self.manager.get_unit_file_states()
-        except Exception as e:
-            self.set_status(f"{tr('error')}: {e}")
+        if getattr(self, "_saving_profile", False):
+            self.set_status(tr("profile_saving"))
             return
-            
-        from src.service_db import DESCRIPTIONS
-        profile_services = {}
-        for name, state in enabled_map.items():
-            if name in DESCRIPTIONS:
-                if state in ("enabled", "enabled-runtime"):
-                    profile_services[name] = "enable"
-                elif state in ("disabled", "disabled-runtime"):
-                    profile_services[name] = "disable"
-                    
-        p_dir = self.get_custom_profiles_dir()
-        safe_fname = "".join(c for c in p_name if c.isalnum() or c in ("-", "_")).lower()
-        fpath = _unique_profile_path(p_dir, safe_fname)
+        self._saving_profile = True
+        btn_save = getattr(self, "btn_save_current", None)
+        if btn_save is not None:
+            btn_save.set_sensitive(False)
 
-        profile_data = {
-            "name": p_name,
-            "services": profile_services
-        }
+        self.set_status(tr("profile_saving"))
 
-        try:
-            _write_json_atomic(fpath, profile_data)
-            self.set_status(f"'{p_name}' " + tr("profili_kaydedildi"))
-            self.load_profiles_page()
-        except Exception as e:
-            self.set_status(f"{tr('kaydetme_hatasi')}{e}")
+        def task():
+            try:
+                enabled_map = self.manager.get_unit_file_states()
+                from src.service_db import DESCRIPTIONS
+                profile_services = {}
+                for name, state in enabled_map.items():
+                    if name in DESCRIPTIONS:
+                        if state in ("enabled", "enabled-runtime"):
+                            profile_services[name] = "enable"
+                        elif state in ("disabled", "disabled-runtime"):
+                            profile_services[name] = "disable"
+
+                p_dir = self.get_custom_profiles_dir()
+                safe_fname = "".join(c for c in p_name if c.isalnum() or c in ("-", "_")).lower()
+                profile_data = {
+                    "name": p_name,
+                    "services": profile_services
+                }
+                _write_unique_json(p_dir, safe_fname, profile_data)
+                error = None
+            except Exception as e:
+                error = e
+            GLib.idle_add(done, error)
+
+        def done(error):
+            self._saving_profile = False
+            current = getattr(self.controller, "profiles_page", None)
+            if self is current:
+                if btn_save is not None:
+                    btn_save.set_sensitive(True)
+                if error is None:
+                    self.load_profiles_page()
+            elif error is None and current is not None:
+                current.load_profiles_page()
+            if error is not None:
+                self.set_status(f"{tr('kaydetme_hatasi')}{error}")
+            else:
+                self.set_status(f"'{p_name}' " + tr("profili_kaydedildi"))
+            return False
+
+        threading.Thread(target=task, daemon=True).start()
 
     def _on_delete_custom_profile_clicked(self, button, fpath):
         dlg = Gtk.MessageDialog(
@@ -723,9 +788,8 @@ class ProfilesPage:
             p_dir = self.get_custom_profiles_dir()
             clean_name = "".join(c for c in data["name"] if c.isalnum() or c in (" ", "_", "-")).strip()
             base_name = clean_name.replace(" ", "_").lower()
-            fpath = _unique_profile_path(p_dir, base_name)
             try:
-                _write_json_atomic(fpath, data, indent=4)
+                _write_unique_json(p_dir, base_name, data, indent=4)
                 self.set_status(tr("custom_profile_olusturuldu").format(data['name']))
                 self.load_profiles_page()
             except Exception as e:

@@ -84,12 +84,31 @@ class SystemManagerTest(unittest.TestCase):
         self.assertIn("No entries", out)
         self.assertIsNone(self.manager.password)
 
-    def test_verify_sudo_password_timeout_returns_false(self):
+    def test_check_sudo_password_timeout_returns_error_code(self):
         with mock.patch(
             "src.system_manager.subprocess.run",
             side_effect=subprocess.TimeoutExpired(cmd="sudo", timeout=15),
         ):
-            self.assertFalse(self.manager.verify_sudo_password("secret"))
+            self.assertEqual(self.manager.check_sudo_password("secret"), (False, "timeout"))
+
+    def test_check_sudo_password_missing_sudo_returns_error_code(self):
+        with mock.patch(
+            "src.system_manager.subprocess.run",
+            side_effect=FileNotFoundError("sudo"),
+        ):
+            self.assertEqual(self.manager.check_sudo_password("secret"), (False, "sudo_not_found"))
+
+    def test_check_sudo_password_success_and_failure_codes(self):
+        ok_result = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+        with mock.patch("src.system_manager.subprocess.run", return_value=ok_result):
+            self.assertEqual(self.manager.check_sudo_password("secret"), (True, None))
+        bad_result = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="Sorry, try again.")
+        with mock.patch("src.system_manager.subprocess.run", return_value=bad_result):
+            self.assertEqual(self.manager.check_sudo_password("wrong"), (False, "invalid_password"))
+
+    def test_get_total_boot_time_empty_output(self):
+        with mock.patch("src.system_manager.subprocess.check_output", return_value=""):
+            self.assertEqual(self.manager.get_total_boot_time(), ("--", ""))
 
     def test_run_root_command_requires_password(self):
         ok, msg = self.manager.run_root_command(["systemctl", "status", "foo.service"])

@@ -199,6 +199,23 @@ class PackagingConsistencyTest(unittest.TestCase):
             self.assertIn("rpm-build desktop-file-utils appstream", text)
             self.assertIn("rpm desktop-file-utils appstream", text)
 
+    def test_ci_runners_and_test_workflow(self):
+        release = self.read(".github/workflows/release.yml")
+        self.assertIn("runs-on: ubuntu-24.04", release)
+        self.assertNotIn("runs-on: ubuntu-22.04", release)
+        test_workflow = self.read(".github/workflows/test.yml")
+        self.assertIn("pull_request:", test_workflow)
+        self.assertIn("runs-on: ubuntu-24.04", test_workflow)
+        self.assertIn("python3 -m unittest discover -s tests -v", test_workflow)
+        self.assertIn("python3 -m pyflakes main.py src tests", test_workflow)
+        self.assertIn("desktop-file-validate bootfn-gui.desktop", test_workflow)
+        self.assertIn("appstreamcli validate --no-net io.github.06ergin06.BootFN.metainfo.xml", test_workflow)
+        self.assertIn("- main", test_workflow)
+        self.assertIn("- rebrand", test_workflow)
+
+    def test_monospaced_log_css_exists(self):
+        self.assertIn(".monospaced-log", self.read("ui/style.css"))
+
     def test_readmes_link_each_other_with_english_primary(self):
         en = self.read("README.md")
         tr = self.read("README_TR.md")

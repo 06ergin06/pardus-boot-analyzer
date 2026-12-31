@@ -28,6 +28,13 @@ class ParseBlameTimeTest(unittest.TestCase):
     def test_failed_status_has_a_label_key(self):
         self.assertEqual(STATUS_LABEL_KEYS.get("failed"), "failed_state")
 
+    def test_make_status_markup_escapes_translation(self):
+        from unittest import mock
+        from src.utils import make_status_markup
+        with mock.patch("src.utils.status_label", return_value="A & <B>"):
+            markup = make_status_markup("active")
+        self.assertIn("A &amp; &lt;B&gt;", markup)
+
 
 if __name__ == "__main__":
     unittest.main()

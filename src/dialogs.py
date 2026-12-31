@@ -1,6 +1,7 @@
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, GLib
+import threading
 
 from src.locale_mgr import tr
 from src import theme
@@ -10,6 +11,9 @@ class AddAutostartDialog(Gtk.Dialog):
         super().__init__(title=tr("startup_uygulamasi_add"), transient_for=parent, modal=True)
         self.set_default_size(520, 420)
         self.manager = manager
+        self._alive = True
+        self.apps = []
+        self.connect("destroy", self._on_destroy)
         
         self.add_button(tr("cancel"), Gtk.ResponseType.CANCEL)
         self.btn_ok = self.add_button(tr("add"), Gtk.ResponseType.OK)
@@ -29,7 +33,13 @@ class AddAutostartDialog(Gtk.Dialog):
         
         search_entry = Gtk.SearchEntry(placeholder_text=tr("app_search_placeholder"))
         tab1_box.pack_start(search_entry, False, False, 0)
-        
+
+        self.lbl_error = Gtk.Label(xalign=0)
+        self.lbl_error.get_style_context().add_class("error-text")
+        self.lbl_error.set_no_show_all(True)
+        self.lbl_error.set_line_wrap(True)
+        tab1_box.pack_start(self.lbl_error, False, False, 0)
+
         scrolled = Gtk.ScrolledWindow()
         tab1_box.pack_start(scrolled, True, True, 0)
         
@@ -56,11 +66,8 @@ class AddAutostartDialog(Gtk.Dialog):
         
         self.search_text = ""
         search_entry.connect("changed", self._on_search_changed)
-        
-        self.apps = self.manager.get_installed_applications()
-        for app in self.apps:
-            self.apps_liststore.append([app["name"], app["exec"], app["icon"] or "system-run", app])
-            
+        self.search_entry = search_entry
+
         notebook.append_page(tab1_box, Gtk.Label(label=tr("tab_desktop_apps")))
         
         # Tab 2: Custom Command
@@ -94,6 +101,35 @@ class AddAutostartDialog(Gtk.Dialog):
         
         self.notebook = notebook
         self.show_all()
+        self._load_apps_async()
+
+    def _on_destroy(self, *_args):
+        self._alive = False
+
+    def _load_apps_async(self):
+        def task():
+            try:
+                apps = self.manager.get_installed_applications()
+                error = None
+            except Exception as e:
+                apps, error = [], e
+            GLib.idle_add(self._apply_apps, apps, error)
+
+        threading.Thread(target=task, daemon=True).start()
+
+    def _apply_apps(self, apps, error):
+        if not self._alive:
+            return False
+        if error is not None:
+            self.lbl_error.set_text(tr("log_error").format(error))
+            self.lbl_error.show()
+            return False
+        self.lbl_error.hide()
+        self.apps = apps
+        for app in apps:
+            self.apps_liststore.append([app["name"], app["exec"], app["icon"] or "system-run", app])
+        self.filter_model.refilter()
+        return False
 
     def _visible_filter(self, model, iter, data):
         if not self.search_text:
@@ -226,12 +262,15 @@ class PasswordDialog(Gtk.Dialog):
         self.btn_auth.set_label(tr("yetkilendiriliyor"))
 
         def verify():
-            valid = self.manager.verify_sudo_password(pwd)
-            GLib.idle_add(self._on_auth_done, valid, pwd, generation)
+            if hasattr(self.manager, "check_sudo_password"):
+                valid, auth_error = self.manager.check_sudo_password(pwd)
+            else:
+                valid, auth_error = self.manager.verify_sudo_password(pwd), None
+            GLib.idle_add(self._on_auth_done, valid, pwd, generation, auth_error)
 
         threading.Thread(target=verify, daemon=True).start()
 
-    def _on_auth_done(self, valid, pwd, generation=None):
+    def _on_auth_done(self, valid, pwd, generation=None, auth_error=None):
         if self._cancelled or generation != self._auth_generation:
             return False
         self.entry_pwd.set_sensitive(True)
@@ -244,8 +283,16 @@ class PasswordDialog(Gtk.Dialog):
             self.entered_password = pwd
             self.response(Gtk.ResponseType.OK)
         else:
+            if auth_error == "sudo_not_found":
+                message = tr("sudo_not_found")
+            elif auth_error == "timeout":
+                message = tr("err_timeout_auth")
+            elif auth_error == "error":
+                message = tr("auth_error_generic")
+            else:
+                message = tr("hatali_password")
             self.lbl_error.set_markup(
-                f"<span foreground='{theme.color('danger')}'>{tr('hatali_password')}</span>"
+                f"<span foreground='{theme.color('danger')}'>{GLib.markup_escape_text(message)}</span>"
             )
             self.entry_pwd.grab_focus()
         return False
