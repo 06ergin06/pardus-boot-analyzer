@@ -310,6 +310,11 @@ class AutostartManager:
     def _application_dirs(self):
         data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
         dirs = [os.path.join(data_home, "applications")]
+        # Older versions always scanned ~/.local/share even when XDG_DATA_HOME
+        # pointed elsewhere; keep those entries visible.
+        legacy_user_apps = os.path.expanduser("~/.local/share/applications")
+        if legacy_user_apps not in dirs:
+            dirs.append(legacy_user_apps)
         data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
         for data_dir in data_dirs.split(":"):
             data_dir = data_dir.strip()

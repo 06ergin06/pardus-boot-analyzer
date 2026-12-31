@@ -87,7 +87,7 @@ class BackupTest(unittest.TestCase):
             {"a.service": "enabled"}, {"a.service": "active"}
         )
         with tempfile.TemporaryDirectory() as home:
-            with mock.patch.dict(os.environ, {"HOME": home}):
+            with mock.patch.dict(os.environ, {"HOME": home, "XDG_CONFIG_HOME": ""}):
                 ok1, path1 = manager.create_backup()
                 ok2, path2 = manager.create_backup()
                 self.assertTrue(ok1 and ok2)
@@ -100,7 +100,7 @@ class BackupTest(unittest.TestCase):
     def test_get_backups_skips_malformed_files(self):
         _, manager = self.make_manager({}, {})
         with tempfile.TemporaryDirectory() as home:
-            with mock.patch.dict(os.environ, {"HOME": home}):
+            with mock.patch.dict(os.environ, {"HOME": home, "XDG_CONFIG_HOME": ""}):
                 bdir = manager._backup_dir()
                 os.makedirs(bdir)
                 with open(os.path.join(bdir, "backup_bad.json"), "w", encoding="utf-8") as f:
@@ -113,7 +113,7 @@ class BackupTest(unittest.TestCase):
     def test_get_backups_tolerates_non_string_timestamp(self):
         _, manager = self.make_manager({}, {})
         with tempfile.TemporaryDirectory() as home:
-            with mock.patch.dict(os.environ, {"HOME": home}):
+            with mock.patch.dict(os.environ, {"HOME": home, "XDG_CONFIG_HOME": ""}):
                 bdir = manager._backup_dir()
                 os.makedirs(bdir)
                 with open(os.path.join(bdir, "backup_a.json"), "w", encoding="utf-8") as f:

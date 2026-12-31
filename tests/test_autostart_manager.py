@@ -280,11 +280,16 @@ class InstalledAppsTest(unittest.TestCase):
             os.makedirs(os.path.join(data_home, "applications"))
             with open(os.path.join(data_home, "applications", "custom.desktop"), "w", encoding="utf-8") as f:
                 f.write("[Desktop Entry]\nType=Application\nName=CustomXDG\nExec=custom\n")
+            legacy_dir = os.path.join(tmp, "home", ".local", "share", "applications")
+            os.makedirs(legacy_dir)
+            with open(os.path.join(legacy_dir, "legacy.desktop"), "w", encoding="utf-8") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=LegacyUserApp\nExec=legacy\n")
             env = {"HOME": os.path.join(tmp, "home"), "XDG_DATA_HOME": data_home,
                    "XDG_DATA_DIRS": "", "XDG_CURRENT_DESKTOP": "GNOME"}
             with mock.patch.dict(os.environ, env):
                 apps = AutostartManager(None).get_installed_applications()
             self.assertIn("CustomXDG", [a["name"] for a in apps])
+            self.assertIn("LegacyUserApp", [a["name"] for a in apps])
             self.assertTrue(any(d == "/usr/share/applications"
                                 for d in AutostartManager(None)._application_dirs()))
 

@@ -66,6 +66,109 @@ class BrandConfigTest(unittest.TestCase):
                     os.path.join(tmp, "bootfn-gui", "backups"),
                 )
 
+    def test_relative_xdg_config_home_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": "relative/cfg"}
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(
+                    brand.config_dir(), os.path.join(tmp, ".config", "bootfn-gui")
+                )
+
+    def test_legacy_home_config_is_migrated_when_xdg_config_home_is_set(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            os.makedirs(legacy)
+            with open(os.path.join(legacy, "config.json"), "w", encoding="utf-8") as f:
+                json.dump({"lang": "en"}, f)
+            xdg = os.path.join(tmp, "xdg")
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": xdg}
+            with mock.patch.dict(os.environ, env):
+                copied = brand.migrate_legacy_config()
+                self.assertEqual(len(copied), 1)
+                target = os.path.join(xdg, "bootfn-gui", "config.json")
+                with open(target, encoding="utf-8") as f:
+                    self.assertEqual(json.load(f), {"lang": "en"})
+                # Old file stays in place
+                self.assertTrue(os.path.exists(os.path.join(legacy, "config.json")))
+
+    def test_migration_continues_after_one_failing_file(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            os.makedirs(legacy)
+            for name in ("bad.json", "good.json"):
+                with open(os.path.join(legacy, name), "w", encoding="utf-8") as f:
+                    f.write("{}")
+            real_copy = shutil.copy2
+
+            def fake_copy(src, dst):
+                if os.path.basename(src) == "bad.json":
+                    raise OSError("simulated read error")
+                return real_copy(src, dst)
+
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": ""}
+            with mock.patch.dict(os.environ, env):
+                with mock.patch("src.brand.shutil.copy2", side_effect=fake_copy):
+                    with self.assertLogs("src.brand", level="WARNING") as logs:
+                        copied = brand.migrate_legacy_config()
+                self.assertIn("simulated read error", "\n".join(logs.output))
+                self.assertEqual(len(copied), 1)
+                new = os.path.join(tmp, ".config", "bootfn-gui")
+                self.assertFalse(os.path.exists(os.path.join(new, "bad.json")))
+                self.assertTrue(os.path.exists(os.path.join(new, "good.json")))
+
+    def test_failed_copy_leaves_no_partial_file(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            os.makedirs(legacy)
+            with open(os.path.join(legacy, "config.json"), "w", encoding="utf-8") as f:
+                f.write('{"lang": "tr"}')
+            real_copy = shutil.copy2
+
+            def partial_copy(src, dst):
+                with open(dst, "w", encoding="utf-8") as f:
+                    f.write('{"lang":')
+                raise OSError("disk full")
+
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": ""}
+            with mock.patch.dict(os.environ, env):
+                with mock.patch("src.brand.shutil.copy2", side_effect=partial_copy):
+                    with self.assertLogs("src.brand", level="WARNING") as logs:
+                        copied = brand.migrate_legacy_config()
+                self.assertIn("disk full", "\n".join(logs.output))
+                self.assertEqual(copied, [])
+                new = os.path.join(tmp, ".config", "bootfn-gui")
+                self.assertFalse(os.path.exists(os.path.join(new, "config.json")))
+                self.assertEqual(
+                    [n for n in os.listdir(new) if n.startswith(".tmp")]
+                    if os.path.isdir(new) else [],
+                    [],
+                )
+                # A later run can still copy the file successfully
+                with mock.patch("src.brand.shutil.copy2", side_effect=real_copy):
+                    copied = brand.migrate_legacy_config()
+                self.assertEqual(len(copied), 1)
+                with open(os.path.join(new, "config.json"), encoding="utf-8") as f:
+                    self.assertEqual(f.read(), '{"lang": "tr"}')
+
+    def test_dangling_symlink_at_destination_is_left_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            os.makedirs(legacy)
+            with open(os.path.join(legacy, "config.json"), "w", encoding="utf-8") as f:
+                f.write('{"lang": "en"}')
+            new = os.path.join(tmp, ".config", "bootfn-gui")
+            os.makedirs(new)
+            outside = os.path.join(tmp, "outside.json")
+            os.symlink(outside, os.path.join(new, "config.json"))
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": ""}
+            with mock.patch.dict(os.environ, env):
+                copied = brand.migrate_legacy_config()
+            self.assertEqual(copied, [])
+            self.assertFalse(os.path.exists(outside))
+            self.assertTrue(os.path.islink(os.path.join(new, "config.json")))
+
 
 if __name__ == "__main__":
     unittest.main()
