@@ -31,6 +31,11 @@ jobs:
             libgdk-pixbuf2.0-bin \
             adwaita-icon-theme \
             hicolor-icon-theme \
+            debhelper \
+            devscripts \
+            lintian \
+            appstream \
+            desktop-file-utils \
             file \
             binutils \
             wget \
@@ -40,13 +45,22 @@ jobs:
       - name: Run tests
         run: python3 -m unittest discover -s tests -v
 
-      - name: Verify version matches tag
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Verify version matches tag and Debian changelog
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
           FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
-          echo "tag=$TAG_VERSION VERSION=$FILE_VERSION"
-          test "$TAG_VERSION" = "$FILE_VERSION"
+          CHANGELOG_VERSION="$(dpkg-parsechangelog -l debian/changelog -SVersion)"
+          echo "VERSION=$FILE_VERSION changelog=$CHANGELOG_VERSION"
+          test "$FILE_VERSION" = "$CHANGELOG_VERSION"
+          if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
+            TAG_VERSION="${GITHUB_REF_NAME#v}"
+            echo "tag=$TAG_VERSION"
+            test "$TAG_VERSION" = "$FILE_VERSION"
+          fi
+
+      - name: Validate desktop entry and AppStream metadata
+        run: |
+          desktop-file-validate bootfn-gui.desktop
+          appstreamcli validate --no-net bootfn-gui.metainfo.xml
 
       - name: Build AppImage
         run: |
@@ -56,8 +70,9 @@ jobs:
 
       - name: Build Debian package
         run: |
-          chmod +x build_deb.sh
-          ./build_deb.sh
+          dpkg-buildpackage -us -uc -b
+          mv ../bootfn-gui_*.deb .
+          lintian --fail-on error bootfn-gui_*.deb
 
       - name: Generate checksums
         run: sha256sum BootFN-GUI-*.AppImage *.deb > SHA256SUMS

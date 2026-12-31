@@ -1,0 +1,10 @@
+main.py usr/share/bootfn-gui
+VERSION usr/share/bootfn-gui
+src usr/share/bootfn-gui
+ui usr/share/bootfn-gui
+locale usr/share/bootfn-gui
+bootfn-gui.svg usr/share/bootfn-gui
+bootfn-gui.svg usr/share/pixmaps
+bootfn-gui.svg usr/share/icons/hicolor/scalable/apps
+bootfn-gui.desktop usr/share/applications
+bootfn-gui.metainfo.xml usr/share/metainfo

@@ -94,9 +94,20 @@ paru -S bootfn-gui-git
 
 ### Building Debian and AppImage Packages
 
-To rebuild the packages from source:
+The native Debian package is built with debhelper from the `debian/` directory:
+```bash
+sudo apt install debhelper devscripts
+dpkg-buildpackage -us -uc -b
+# output: ../bootfn-gui_2.0.0_all.deb
+```
+
+Quick fallback (works on non-Debian hosts without debhelper):
 ```bash
 ./build_deb.sh
+```
+
+To build the AppImage:
+```bash
 ./build_appimage.sh
 ```
 

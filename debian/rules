@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	@true
+
+override_dh_auto_install:
+	@true
+
+override_dh_install:
+	dh_install -X__pycache__ -X*.pyc -X*.pyo
+	install -Dm755 debian/launcher/bootfn-gui debian/bootfn-gui/usr/bin/bootfn-gui
+	install -Dm644 debian/bootfn-gui.1 debian/bootfn-gui/usr/share/man/man1/bootfn-gui.1

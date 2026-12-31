@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /usr/share/bootfn-gui
+exec python3 main.py "$@"

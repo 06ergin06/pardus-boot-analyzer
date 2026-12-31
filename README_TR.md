@@ -94,9 +94,20 @@ paru -S bootfn-gui-git
 
 ### Debian ve AppImage Paketi Oluşturma
 
-Projeyi yeniden derlemek ve paketlemek için dizindeki paketleme betiklerini çalıştırabilirsiniz:
+Yerel Debian paketi `debian/` dizini ve debhelper ile üretilir:
+```bash
+sudo apt install debhelper devscripts
+dpkg-buildpackage -us -uc -b
+# çıktı: ../bootfn-gui_2.0.0_all.deb
+```
+
+Hızlı fallback (debhelper olmayan sistemlerde):
 ```bash
 ./build_deb.sh
+```
+
+AppImage oluşturmak için:
+```bash
 ./build_appimage.sh
 ```
 

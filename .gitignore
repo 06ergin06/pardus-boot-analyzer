@@ -32,5 +32,13 @@ Thumbs.db
 *.deb
 *.AppImage
 
+# Debian build artifacts
+debian/.debhelper/
+debian/files
+debian/debhelper-build-stamp
+debian/bootfn-gui/
+debian/*.substvars
+debian/*.debhelper.log
+
 
 screenshots/shared/.Trash-*

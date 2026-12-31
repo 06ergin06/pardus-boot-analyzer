@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.06ergin06.BootFN</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>BootFN</name>
+  <summary>Analyze boot time and optimize systemd services</summary>
+  <summary xml:lang="tr">Açılış süresini analiz et ve systemd servislerini optimize et</summary>
+  <description>
+    <p>
+      BootFN analyzes your system's boot time, breaks it down into boot phases and
+      systemd services, and helps you manage services and startup applications.
+    </p>
+    <p>Features include:</p>
+    <ul>
+      <li>Boot time and boot phase analysis</li>
+      <li>systemd service management with descriptions and suggestions</li>
+      <li>Optimization profiles and custom profiles</li>
+      <li>Autostart application management</li>
+      <li>PDF boot reports and a journal log viewer</li>
+    </ul>
+    <p xml:lang="tr">
+      BootFN sisteminizin açılış süresini analiz eder, açılış aşamalarına ve systemd
+      servislerine ayırır; servisleri ve başlangıç uygulamalarını yönetmenize yardımcı olur.
+    </p>
+  </description>
+  <launchable type="desktop-id">bootfn-gui.desktop</launchable>
+  <provides>
+    <binary>bootfn-gui</binary>
+  </provides>
+  <url type="homepage">https://bootfn.ihakkiergin.com</url>
+  <url type="bugtracker">https://github.com/06ergin06/bootfn-gui/issues</url>
+  <url type="vcs-browser">https://github.com/06ergin06/bootfn-gui</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Boot time analysis</caption>
+      <image>https://raw.githubusercontent.com/06ergin06/bootfn-gui/main/screenshots/shared/l1.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Service management</caption>
+      <image>https://raw.githubusercontent.com/06ergin06/bootfn-gui/main/screenshots/shared/l3.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Optimization profiles</caption>
+      <image>https://raw.githubusercontent.com/06ergin06/bootfn-gui/main/screenshots/shared/l4.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="2.0.0" date="2026-12-31"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

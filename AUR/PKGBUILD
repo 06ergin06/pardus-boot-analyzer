@@ -26,6 +26,7 @@ package() {
   install -d "$pkgdir/usr/share/$_pkgname"
   install -d "$pkgdir/usr/bin"
   install -d "$pkgdir/usr/share/applications"
+  install -d "$pkgdir/usr/share/metainfo"
   install -d "$pkgdir/usr/share/pixmaps"
   install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps"
 
@@ -54,4 +55,7 @@ EOF
   # Icon
   install -Dm644 bootfn-gui.svg "$pkgdir/usr/share/pixmaps/$_pkgname.svg"
   install -Dm644 bootfn-gui.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_pkgname.svg"
+
+  # AppStream metadata
+  install -Dm644 bootfn-gui.metainfo.xml "$pkgdir/usr/share/metainfo/$_pkgname.metainfo.xml"
 }

@@ -1,0 +1,34 @@
+.TH BOOTFN-GUI 1 "2026-12-31" "bootfn-gui 2.0.0" "User Commands"
+.SH NAME
+bootfn-gui \- BootFN boot time analyzer and systemd service optimizer
+.SH SYNOPSIS
+.B bootfn-gui
+.SH DESCRIPTION
+.B BootFN
+("Boot Faster Now") is a graphical tool that analyzes the system boot time,
+breaks it down into boot phases and systemd services, and helps manage
+systemd services, optimization profiles and autostart applications.
+.PP
+It can generate a PDF boot report and display systemd journal logs for
+individual services.
+.SH ENVIRONMENT
+.TP
+.I PARDUS_BA_DARK
+Legacy internal marker (kept for backwards compatibility) that selects the
+dark colour palette.
+.TP
+.I XDG_CONFIG_HOME
+If set to an absolute path, BootFN stores its data in
+.IR $XDG_CONFIG_HOME/bootfn-gui .
+.SH FILES
+.TP
+.I ~/.config/bootfn-gui
+Configuration, custom profiles and backups. Legacy data in
+.I ~/.config/pardus-boot-analyzer
+and
+.I ~/.config/boot-manager-profiles
+is copied here on first launch without deleting the old files.
+.SH HOMEPAGE
+https://bootfn.ihakkiergin.com
+.SH LICENSE
+GPL-3.0

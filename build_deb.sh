@@ -17,6 +17,7 @@ mkdir -p "$BUILD_DIR/DEBIAN"
 mkdir -p "$BUILD_DIR/usr/bin"
 mkdir -p "$BUILD_DIR/usr/share/$PKG_NAME"
 mkdir -p "$BUILD_DIR/usr/share/applications"
+mkdir -p "$BUILD_DIR/usr/share/metainfo"
 mkdir -p "$BUILD_DIR/usr/share/pixmaps"
 mkdir -p "$BUILD_DIR/usr/share/icons/hicolor/scalable/apps"
 
@@ -28,6 +29,7 @@ cp -r locale "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp bootfn-gui.svg "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp bootfn-gui.svg "$BUILD_DIR/usr/share/pixmaps/"
 cp bootfn-gui.svg "$BUILD_DIR/usr/share/icons/hicolor/scalable/apps/"
+cp bootfn-gui.metainfo.xml "$BUILD_DIR/usr/share/metainfo/"
 
 # Remove pycache if any
 find "$BUILD_DIR" -type d -name "__pycache__" -exec rm -rf {} + || true
