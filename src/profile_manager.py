@@ -1,5 +1,6 @@
 import os
 import json
+from src import brand
 from src.locale_mgr import tr
 from src.unit_states import (
     is_enabled, is_masked, is_enableable, is_disableable, enable_args, mask_args
@@ -62,7 +63,7 @@ class ProfileManager:
 
     @staticmethod
     def _backup_dir():
-        return os.path.expanduser("~/.config/pardus-boot-analyzer/backups")
+        return brand.config_path("backups")
 
     @staticmethod
     def _write_json_atomic(filepath, data):

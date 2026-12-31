@@ -5,6 +5,7 @@ import os
 import json
 import threading
 
+from src import brand
 from src import locale_mgr
 from src.locale_mgr import tr
 from src.dialogs import ProfileCreatorDialog
@@ -212,28 +213,8 @@ class ProfilesPage:
         return main_scrolled
 
     def get_custom_profiles_dir(self):
-        old_path = os.path.expanduser("~/.config/boot-manager-profiles")
-        new_path = os.path.expanduser("~/.config/pardus-boot-analyzer/profiles")
-        
-        # Migrate old profiles if they exist
-        if os.path.exists(old_path) and os.path.isdir(old_path):
-            os.makedirs(new_path, exist_ok=True)
-            for item in os.listdir(old_path):
-                old_file = os.path.join(old_path, item)
-                new_file = os.path.join(new_path, item)
-                if os.path.isfile(old_file) and not os.path.exists(new_file):
-                    try:
-                        import shutil
-                        shutil.move(old_file, new_file)
-                    except Exception:
-                        pass
-            try:
-                os.rmdir(old_path)
-            except Exception:
-                pass
-                
-        if not os.path.exists(new_path):
-            os.makedirs(new_path, exist_ok=True)
+        new_path = brand.config_path("profiles")
+        os.makedirs(new_path, exist_ok=True)
         return new_path
 
     def load_profiles_page(self):

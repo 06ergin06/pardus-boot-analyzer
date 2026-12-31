@@ -1,8 +1,10 @@
 import os
 import json
 
-CONFIG_DIR = os.path.expanduser("~/.config/pardus-boot-analyzer")
-CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
+from src import brand
+
+CONFIG_DIR = brand.config_dir()
+CONFIG_PATH = brand.config_path("config.json")
 
 # Default: auto-detect language from system environment variables
 LANG = "tr"

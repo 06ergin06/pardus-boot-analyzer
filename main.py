@@ -1,5 +1,6 @@
 import os
-import json
+
+from src import brand
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -12,29 +13,13 @@ def _read_version():
         return "dev"
 
 
-# Tell gettext/GTK which application language to use without overriding the
-# user's locale. Internal commands force LC_ALL=C where they parse output.
-locale_value = (
-    os.environ.get("LC_ALL")
-    or os.environ.get("LC_MESSAGES")
-    or os.environ.get("LANG")
-    or "tr"
-)
-lang = locale_value.split(".")[0].split("_")[0].lower()
-if lang not in ("en", "tr"):
-    lang = "tr"
-try:
-    config_path = os.path.join(
-        os.path.expanduser("~/.config/pardus-boot-analyzer"), "config.json"
-    )
-    if os.path.exists(config_path):
-        with open(config_path, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
-        if isinstance(cfg, dict) and cfg.get("lang") in ("en", "tr"):
-            lang = cfg["lang"]
-except Exception:
-    pass
-os.environ["LANGUAGE"] = lang
+# Copy legacy Pardus config/data into the BootFN config directory first
+# (non-destructive), then expose the chosen language to gettext/GTK without
+# overriding the user's locale. Internal commands force LC_ALL=C where they
+# parse output.
+brand.migrate_legacy_config()
+from src import locale_mgr  # noqa: E402
+os.environ["LANGUAGE"] = locale_mgr.LANG
 
 def _read_gtk_settings():
     """Read the user's GTK3 settings.ini without importing GTK."""
