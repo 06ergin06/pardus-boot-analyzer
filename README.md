@@ -82,6 +82,18 @@ chmod +x BootFN-GUI-x86_64.AppImage
 ./BootFN-GUI-x86_64.AppImage
 ```
 
+### Fedora / openSUSE (RPM) Installation
+
+Install the RPM package with your package manager:
+```bash
+sudo dnf install ./bootfn-gui-2.0.0-1*.noarch.rpm
+```
+or
+```bash
+sudo rpm -Uvh ./bootfn-gui-2.0.0-1*.noarch.rpm
+```
+The spec file is at `packaging/rpm/bootfn-gui.spec`.
+
 ### Arch Linux (AUR) Installation
 
 You can install the application on Arch Linux or Arch-based distributions (Manjaro, EndeavourOS, etc.) directly via the AUR:
@@ -111,6 +123,19 @@ To build the AppImage:
 ```bash
 ./build_appimage.sh
 ```
+
+To build the RPM package:
+```bash
+# Fedora / openSUSE
+sudo dnf install rpm-build desktop-file-utils appstream
+# or openSUSE: sudo zypper install rpm-build desktop-file-utils AppStream
+
+# Debian / Ubuntu
+sudo apt install rpm desktop-file-utils appstream
+
+./build_rpm.sh
+```
+Output: `bootfn-gui-2.0.0-1*.noarch.rpm` (the `%check` step validates the desktop entry and AppStream metadata).
 
 ### Configuration and Migration
 

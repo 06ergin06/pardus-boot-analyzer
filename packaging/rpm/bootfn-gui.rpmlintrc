@@ -1,0 +1,21 @@
+# Local and CI builds are unsigned; release signing is external.
+addFilter("no-signature")
+# Fedora discourages Packager: and ignores Group:.
+addFilter("no-packager-tag")
+addFilter("no-group-tag")
+# The target distro's brp-compress compresses man pages; older/Ubuntu
+# rpmlint configurations expect a different compression format.
+addFilter("manpage-not-compressed")
+# GPL-3.0-only is valid SPDX; old rpmlint license tables do not know it.
+addFilter("invalid-license")
+# The icon is intentionally present next to the app (loaded at runtime),
+# in the hicolor theme (desktop entries) and in pixmaps (legacy fallback).
+addFilter("files-duplicate")
+# Catalogs are loaded from the application's own locale/ directory by
+# src/locale_mgr.py, not from the system locale directories.
+addFilter("file-not-in-%lang")
+# gtk3 and librsvg2 are loaded from Python/GdkPixbuf at runtime, so
+# explicit Requires are needed even though they are library packages.
+addFilter("explicit-lib-dependency")
+# Ubuntu's rpmlint configuration asks for a locales-gui dependency.
+addFilter("no-dependency-on locales-gui")

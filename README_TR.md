@@ -82,6 +82,18 @@ chmod +x BootFN-GUI-x86_64.AppImage
 ./BootFN-GUI-x86_64.AppImage
 ```
 
+### Fedora / openSUSE (RPM) Kurulumu
+
+RPM paketini paket yöneticisiyle kurabilirsiniz:
+```bash
+sudo dnf install ./bootfn-gui-2.0.0-1*.noarch.rpm
+```
+veya
+```bash
+sudo rpm -Uvh ./bootfn-gui-2.0.0-1*.noarch.rpm
+```
+Spec dosyası: `packaging/rpm/bootfn-gui.spec`.
+
 ### Arch Linux (AUR) Kurulumu
 
 Uygulamayı Arch Linux veya tabanlı dağıtımlarda (Manjaro, EndeavourOS vb.) doğrudan AUR üzerinden kurabilirsiniz:
@@ -111,6 +123,19 @@ AppImage oluşturmak için:
 ```bash
 ./build_appimage.sh
 ```
+
+RPM paketi oluşturmak için:
+```bash
+# Fedora / openSUSE
+sudo dnf install rpm-build desktop-file-utils appstream
+# openSUSE: sudo zypper install rpm-build desktop-file-utils AppStream
+
+# Debian / Ubuntu
+sudo apt install rpm desktop-file-utils appstream
+
+./build_rpm.sh
+```
+Çıktı: `bootfn-gui-2.0.0-1*.noarch.rpm` (`%check` adımı desktop entry ve AppStream metadata'sını doğrular).
 
 ### Yapılandırma ve Veri Taşıma
 

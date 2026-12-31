@@ -36,6 +36,8 @@ jobs:
             lintian \
             appstream \
             desktop-file-utils \
+            rpm \
+            rpmlint \
             file \
             binutils \
             wget \
@@ -81,10 +83,16 @@ jobs:
           appstreamcli validate-tree --no-net "$EXTRACT_DIR"
           rm -rf "$EXTRACT_DIR"
 
+      - name: Build RPM package
+        run: |
+          chmod +x build_rpm.sh
+          ./build_rpm.sh
+          rpmlint -r packaging/rpm/bootfn-gui.rpmlintrc bootfn-gui-*.noarch.rpm
+
       - name: Generate checksums
         run: |
-          sha256sum BootFN-GUI-*.AppImage *.deb > SHA256SUMS
-          for f in BootFN-GUI-*.AppImage *.deb; do
+          sha256sum BootFN-GUI-*.AppImage *.deb *.rpm > SHA256SUMS
+          for f in BootFN-GUI-*.AppImage *.deb *.rpm; do
             sha256sum "$f" > "$f.sha256"
           done
 
@@ -95,6 +103,7 @@ jobs:
           files: |
             BootFN-GUI-*.AppImage
             *.deb
+            *.rpm
             SHA256SUMS
             *.sha256
         env:

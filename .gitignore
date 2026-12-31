@@ -30,6 +30,7 @@ Thumbs.db
 
 # Packages
 *.deb
+*.rpm
 *.AppImage
 
 # Debian build artifacts
