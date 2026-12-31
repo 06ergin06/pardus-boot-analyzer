@@ -115,19 +115,22 @@ class TutorialOverlay:
                 "page": "autostart",
                 "title_key": "tutorial_autostart_title",
                 "text_key": "tutorial_autostart_text",
-                "target": lambda: getattr(self.controller.autostart_page, "page_header", None),
+                "target": lambda: getattr(self.controller.autostart_page, "autostart_listbox", None),
+                "max_height": 300,
             },
             {
                 "page": "services",
                 "title_key": "tutorial_services_title",
                 "text_key": "tutorial_services_text",
-                "target": lambda: getattr(self.controller.services_page, "search_entry", None),
+                "target": lambda: getattr(self.controller.services_page, "treeview", None),
+                "max_height": 300,
             },
             {
                 "page": "profiles",
                 "title_key": "tutorial_profiles_title",
                 "text_key": "tutorial_profiles_text",
-                "target": lambda: getattr(self.controller.profiles_page, "title_label", None),
+                "target": lambda: getattr(self.controller.profiles_page, "profiles_grid", None),
+                "max_height": 330,
             },
             {
                 "page": None,
@@ -386,6 +389,9 @@ class TutorialOverlay:
         y = max(0, min(y, bh - 1))
         width = max(1, min(tw, bw - x))
         height = max(1, min(th, bh - y))
+        max_height = step.get("max_height")
+        if max_height:
+            height = min(height, int(max_height))
         pad = 4
         x = max(0, x - pad)
         y = max(0, y - pad)
