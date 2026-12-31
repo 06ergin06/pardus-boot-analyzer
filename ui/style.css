@@ -531,3 +531,32 @@ treeview.view header button:hover {
 .sidebar-item-label {
     font-size: 0.93em;
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   FIRST-RUN TUTORIAL
+   ═══════════════════════════════════════════════════════════ */
+.tutorial-card {
+    background-color: @pardus_surface;
+    border: 1px solid @pardus_border_strong;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+
+.tutorial-step {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: @pardus_accent;
+}
+
+.tutorial-title {
+    font-size: 1.18em;
+    font-weight: 700;
+    color: @pardus_fg;
+}
+
+.tutorial-text {
+    font-size: 0.95em;
+    color: @pardus_fg_dim;
+}

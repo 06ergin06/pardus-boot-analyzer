@@ -116,7 +116,9 @@ class Controller:
 
     def _build_ui(self):
         main_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        self.window.add(main_box)
+        self.overlay = Gtk.Overlay()
+        self.overlay.add(main_box)
+        self.window.add(self.overlay)
 
         # ── Sidebar ─────────────────────────────────────────────
         sidebar_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)

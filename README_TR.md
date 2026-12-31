@@ -36,6 +36,7 @@ BootFN, bağımsız bir geliştirici tarafından 2026 TEKNOFEST Pardus Hata Yaka
 * **Başlangıç Uygulamaları:** Kullanıcı oturumu başladığında otomatik çalışan uygulamaları listeleyebilir, yenilerini ekleyebilir veya kaldırabilirsiniz.
 * **PDF Raporlama:** Açılış aşamalarını, en yavaş başlayan 10 hizmeti ve kapatılabilecek hizmetleri içeren bir PDF raporu oluşturur.
 * **Yerel Log İzleyici:** Yetki gerektiğinde otomatik olarak yönetici doğrulaması talep ederek servislerin systemd günlük kayıtlarını (journalctl) gösterir.
+* **İlk Açılış Turu:** İlk açılışta ilgili bölümleri açarak arayüzün her parçasını oklarla gösteren bir tur başlar. "Bir daha gösterme" seçeneğiyle kapatılabilir; son sayfası GitHub'da yıldız ister.
 
 ## Gereksinimler
 

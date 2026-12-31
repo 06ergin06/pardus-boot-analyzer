@@ -36,6 +36,7 @@ BootFN was originally developed as **Pardus Boot Analyzer** for the 2026 TEKNOFE
 * **Startup Applications:** List, add, or remove applications configured to auto-start when the user session begins.
 * **PDF Reporting:** Generates a PDF report with the boot phases, the 10 slowest services, and the services you can turn off.
 * **Native Log Viewer:** Displays systemd journal logs (journalctl) with automatic administrator privilege prompt when needed.
+* **First-Run Tutorial:** A guided tour opens the relevant sections and points at each part of the interface on first launch. It can be hidden with the "Don't show again" option, and its last page asks for a star on GitHub.
 
 ## Requirements
 

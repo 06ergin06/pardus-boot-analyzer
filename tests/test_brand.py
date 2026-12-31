@@ -56,6 +56,22 @@ class BrandConfigTest(unittest.TestCase):
                 with open(os.path.join(new, "config.json"), encoding="utf-8") as f:
                     self.assertEqual(json.load(f), {"lang": "tr"})
 
+    def test_should_show_tutorial_defaults_true_and_can_be_disabled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": ""}
+            with mock.patch.dict(os.environ, env):
+                self.assertTrue(brand.should_show_tutorial())
+                path = brand.config_file()
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump({"lang": "tr", "other": 1}, f)
+                brand.update_config(show_tutorial=False)
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+                self.assertEqual(data, {"lang": "tr", "other": 1, "show_tutorial": False})
+                self.assertFalse(brand.should_show_tutorial())
+                self.assertEqual(os.listdir(os.path.dirname(path)), ["config.json"])
+
     def test_xdg_config_home_is_used(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = {"HOME": "/nonexistent-home", "XDG_CONFIG_HOME": tmp}

@@ -922,6 +922,66 @@ msgstr "Toplam Açılış Süresi"
 msgid "tum_onerilenleri_disable"
 msgstr "Tüm Önerilenleri Kapat"
 
+msgid "tutorial_analysis_text"
+msgstr "Toplam açılış süresi ve firmware, loader, kernel, initrd ve userspace aşamaları burada gösterilir. Renkli çubuk her aşamanın açılış süresindeki payını gösterir."
+
+msgid "tutorial_analysis_title"
+msgstr "Açılış süresi ve aşamaları"
+
+msgid "tutorial_autostart_text"
+msgstr "Oturum açıldığında otomatik başlayan uygulamaları buradan ekleyebilir, kaldırabilir ve gecikme sürelerini değiştirebilirsiniz."
+
+msgid "tutorial_autostart_title"
+msgstr "Otomatik Uygulamalar"
+
+msgid "tutorial_back"
+msgstr "Geri"
+
+msgid "tutorial_dont_show"
+msgstr "Bir daha gösterme"
+
+msgid "tutorial_finish"
+msgstr "Bitir"
+
+msgid "tutorial_next"
+msgstr "İleri"
+
+msgid "tutorial_optimize_text"
+msgstr "Güvenli olduğu belirlenen servisler, tahmini kazanç ve 'Tüm Önerilenleri Kapat' butonu burada yer alır. Tek tıkla kapatmadan önce onay istenir."
+
+msgid "tutorial_optimize_title"
+msgstr "Hızlı optimizasyon"
+
+msgid "tutorial_pdf_text"
+msgstr "Sistem bilgilerini görebilir, 'PDF Raporu Oluştur' ile açılış analizini bir PDF dosyasına kaydedebilirsiniz."
+
+msgid "tutorial_pdf_title"
+msgstr "Sistem bilgisi ve PDF raporu"
+
+msgid "tutorial_profiles_text"
+msgstr "Ofis, Yazılımcı ve Minimum Servis gibi hazır profilleri tek tıkla uygulayabilir; kendi özel profilinizi ve geri yükleme noktanızı oluşturabilirsiniz."
+
+msgid "tutorial_profiles_title"
+msgstr "Hizmet Profilleri"
+
+msgid "tutorial_services_text"
+msgstr "Servisleri arayabilir; açılış ayarlarını ve anlık çalışma durumlarını ayrı ayrı yönetebilirsiniz. Bir servisi seçtiğinizde açıklaması, açılış süresi, günlük kayıtları ve bağımlılıkları alt panelde görünür."
+
+msgid "tutorial_services_title"
+msgstr "Sistem Hizmetleri"
+
+msgid "tutorial_skip"
+msgstr "Atla"
+
+msgid "tutorial_star_button"
+msgstr "GitHub'da yıldız ver"
+
+msgid "tutorial_star_text"
+msgstr "BootFN açık kaynak ve ücretsiz bir proje. İşinize yaradıysa GitHub deposuna yıldız vererek destek olabilirsiniz."
+
+msgid "tutorial_star_title"
+msgstr "GitHub'da bize yıldız verir misiniz?"
+
 msgid "type"
 msgstr "Tür"
 

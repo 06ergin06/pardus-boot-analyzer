@@ -22,6 +22,7 @@ class AutostartPage:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         
         h_title = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        self.page_header = h_title
         box.pack_start(h_title, False, False, 0)
         
         lbl_title = Gtk.Label(xalign=0)

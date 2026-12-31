@@ -922,6 +922,66 @@ msgstr ""
 msgid "tum_onerilenleri_disable"
 msgstr ""
 
+msgid "tutorial_analysis_text"
+msgstr ""
+
+msgid "tutorial_analysis_title"
+msgstr ""
+
+msgid "tutorial_autostart_text"
+msgstr ""
+
+msgid "tutorial_autostart_title"
+msgstr ""
+
+msgid "tutorial_back"
+msgstr ""
+
+msgid "tutorial_dont_show"
+msgstr ""
+
+msgid "tutorial_finish"
+msgstr ""
+
+msgid "tutorial_next"
+msgstr ""
+
+msgid "tutorial_optimize_text"
+msgstr ""
+
+msgid "tutorial_optimize_title"
+msgstr ""
+
+msgid "tutorial_pdf_text"
+msgstr ""
+
+msgid "tutorial_pdf_title"
+msgstr ""
+
+msgid "tutorial_profiles_text"
+msgstr ""
+
+msgid "tutorial_profiles_title"
+msgstr ""
+
+msgid "tutorial_services_text"
+msgstr ""
+
+msgid "tutorial_services_title"
+msgstr ""
+
+msgid "tutorial_skip"
+msgstr ""
+
+msgid "tutorial_star_button"
+msgstr ""
+
+msgid "tutorial_star_text"
+msgstr ""
+
+msgid "tutorial_star_title"
+msgstr ""
+
 msgid "type"
 msgstr ""
 

@@ -99,6 +99,7 @@ class ProfilesPage:
         lbl_title = Gtk.Label(xalign=0)
         lbl_title.set_text(tr("profiller_title"))
         lbl_title.get_style_context().add_class("content-title")
+        self.title_label = lbl_title
         box.pack_start(lbl_title, False, False, 0)
         
         lbl_sub = Gtk.Label(xalign=0)
@@ -107,6 +108,7 @@ class ProfilesPage:
         box.pack_start(lbl_sub, False, False, 0)
         
         grid = Gtk.Grid(column_spacing=16, row_spacing=16, column_homogeneous=True)
+        self.profiles_grid = grid
         box.pack_start(grid, False, False, 0)
         
         lang = locale_mgr.LANG

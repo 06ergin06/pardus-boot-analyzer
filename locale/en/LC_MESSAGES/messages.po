@@ -922,6 +922,66 @@ msgstr "Total Boot Time"
 msgid "tum_onerilenleri_disable"
 msgstr "Disable All Recommended"
 
+msgid "tutorial_analysis_text"
+msgstr "This card shows the total boot time and the firmware, loader, kernel, initrd and userspace phases. The coloured bar shows each phase's share of the boot time."
+
+msgid "tutorial_analysis_title"
+msgstr "Boot time and phases"
+
+msgid "tutorial_autostart_text"
+msgstr "Add, remove and configure startup applications and their delay from this page."
+
+msgid "tutorial_autostart_title"
+msgstr "Startup Applications"
+
+msgid "tutorial_back"
+msgstr "Back"
+
+msgid "tutorial_dont_show"
+msgstr "Don't show again"
+
+msgid "tutorial_finish"
+msgstr "Finish"
+
+msgid "tutorial_next"
+msgstr "Next"
+
+msgid "tutorial_optimize_text"
+msgstr "Safe-to-disable services, the estimated gain and the 'Disable All Recommended' button are here. You are asked to confirm before anything is changed."
+
+msgid "tutorial_optimize_title"
+msgstr "Quick optimization"
+
+msgid "tutorial_pdf_text"
+msgstr "See your system details and use 'Generate PDF Report' to save the boot analysis as a PDF file."
+
+msgid "tutorial_pdf_title"
+msgstr "System info and PDF report"
+
+msgid "tutorial_profiles_text"
+msgstr "Apply ready-made Office, Developer and Minimum Services profiles with one click, or create your own custom profile and restore points."
+
+msgid "tutorial_profiles_title"
+msgstr "Service Profiles"
+
+msgid "tutorial_services_text"
+msgstr "Search services and manage their boot configuration and current running state separately. Selecting a service shows its description, boot time, journal logs and dependencies in the panel below."
+
+msgid "tutorial_services_title"
+msgstr "System Services"
+
+msgid "tutorial_skip"
+msgstr "Skip"
+
+msgid "tutorial_star_button"
+msgstr "Star on GitHub"
+
+msgid "tutorial_star_text"
+msgstr "BootFN is an open-source and free project. If it is useful to you, please support it by starring the repository on GitHub."
+
+msgid "tutorial_star_title"
+msgstr "Would you star us on GitHub?"
+
 msgid "type"
 msgstr "Type"
 

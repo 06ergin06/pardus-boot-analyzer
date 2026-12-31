@@ -64,6 +64,14 @@ class LocaleTest(unittest.TestCase):
         finally:
             locale_mgr.init_locale(original)
 
+    def test_tutorial_keys_exist_in_both_languages(self):
+        from src.tutorial import TUTORIAL_STEP_KEYS
+        fb = locale_mgr.FALLBACK_DICT
+        self.assertTrue(TUTORIAL_STEP_KEYS)
+        for key in TUTORIAL_STEP_KEYS:
+            self.assertIn(key, fb["tr"], key)
+            self.assertIn(key, fb["en"], key)
+
     def test_edge_newlines_are_restored(self):
         original = locale_mgr.LANG
         try:

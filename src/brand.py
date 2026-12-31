@@ -6,6 +6,7 @@ profiles under ``~/.config/boot-manager-profiles``).  These helpers keep the
 new BootFN paths centralized and provide a non-destructive migration from the
 legacy locations.
 """
+import json
 import logging
 import os
 import shutil
@@ -41,6 +42,49 @@ def config_dir():
 
 def config_path(*parts):
     return os.path.join(config_dir(), *parts)
+
+
+def config_file():
+    return config_path("config.json")
+
+
+def load_config():
+    path = config_file()
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def update_config(**values):
+    """Merge values into config.json atomically, preserving other keys."""
+    data = load_config()
+    data.update(values)
+    directory = config_dir()
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", suffix=".json", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, config_file())
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+    return data
+
+
+def should_show_tutorial():
+    """Show the tutorial until the user explicitly disables it."""
+    return load_config().get("show_tutorial", True) is not False
 
 
 def _legacy_bases():

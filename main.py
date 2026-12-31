@@ -212,6 +212,16 @@ class BootFNApp:
         
         self.window.connect("destroy", Gtk.main_quit)
         self.window.show_all()
+        self._tutorial = None
+        if brand.should_show_tutorial():
+            GLib.timeout_add(500, self._show_tutorial)
+
+    def _show_tutorial(self):
+        if self._tutorial is None:
+            from src.tutorial import TutorialOverlay
+            self._tutorial = TutorialOverlay(self.controller)
+            self._tutorial.show()
+        return False
 
     def _on_about_clicked(self, button):
         dlg = BootFNAboutDialog(self.window)
@@ -239,6 +249,8 @@ class BootFNApp:
         
         # 3. Dynamic UI Rebuilding on Controller
         self.controller.rebuild_ui_for_language()
+        if self._tutorial is not None:
+            self._tutorial.retranslate()
 
 if __name__ == "__main__":
     app = BootFNApp()
