@@ -31,7 +31,7 @@ find "$APP_DIR" -type d -name "__pycache__" -exec rm -rf {} + || true
 echo "Installing desktop entry..."
 cp bootfn-gui.desktop "$APP_DIR/usr/share/applications/$PKG_NAME.desktop"
 cp bootfn-gui.desktop "$APP_DIR/$PKG_NAME.desktop"
-cp bootfn-gui.metainfo.xml "$APP_DIR/usr/share/metainfo/$PKG_NAME.metainfo.xml"
+cp io.github.06ergin06.BootFN.metainfo.xml "$APP_DIR/usr/share/metainfo/io.github.06ergin06.BootFN.metainfo.xml"
 
 echo "Copying application icon..."
 cp bootfn-gui.svg "$APP_DIR/usr/share/icons/hicolor/scalable/apps/$PKG_NAME.svg"

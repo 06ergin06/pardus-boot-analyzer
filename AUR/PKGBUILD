@@ -7,7 +7,7 @@ pkgdesc="Graphical (GUI) tool to analyze system boot time and manage startup app
 arch=('any')
 url="https://github.com/06ergin06/bootfn-gui"
 license=('GPL3')
-depends=('python' 'gtk3' 'python-gobject' 'python-cairo' 'sudo' 'systemd')
+depends=('python' 'gtk3' 'python-gobject' 'python-cairo' 'librsvg' 'sudo' 'systemd')
 makedepends=('git')
 provides=("$_pkgname")
 conflicts=("$_pkgname")
@@ -57,5 +57,9 @@ EOF
   install -Dm644 bootfn-gui.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_pkgname.svg"
 
   # AppStream metadata
-  install -Dm644 bootfn-gui.metainfo.xml "$pkgdir/usr/share/metainfo/$_pkgname.metainfo.xml"
+  install -Dm644 io.github.06ergin06.BootFN.metainfo.xml "$pkgdir/usr/share/metainfo/io.github.06ergin06.BootFN.metainfo.xml"
+
+  # Man page and license
+  install -Dm644 debian/bootfn-gui.1 "$pkgdir/usr/share/man/man1/bootfn-gui.1"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$_pkgname/LICENSE"
 }

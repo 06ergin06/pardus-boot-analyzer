@@ -25,7 +25,7 @@ class PackagingConsistencyTest(unittest.TestCase):
         self.assertEqual(match.group(1), version)
         aur = self.read("AUR/PKGBUILD")
         self.assertIn(f"pkgver={version}", aur)
-        tree = ET.parse(os.path.join(ROOT, "bootfn-gui.metainfo.xml"))
+        tree = ET.parse(os.path.join(ROOT, "io.github.06ergin06.BootFN.metainfo.xml"))
         releases = tree.getroot().findall("./releases/release")
         self.assertTrue(releases)
         self.assertEqual(releases[0].get("version"), version)
@@ -43,7 +43,7 @@ class PackagingConsistencyTest(unittest.TestCase):
         self.assertEqual(entry["Type"], "Application")
 
     def test_metainfo_is_valid_and_matches_brand(self):
-        tree = ET.parse(os.path.join(ROOT, "bootfn-gui.metainfo.xml"))
+        tree = ET.parse(os.path.join(ROOT, "io.github.06ergin06.BootFN.metainfo.xml"))
         root = tree.getroot()
         self.assertEqual(root.tag, "component")
         self.assertEqual(root.get("type"), "desktop-application")
@@ -78,7 +78,7 @@ class PackagingConsistencyTest(unittest.TestCase):
             ("bootfn-gui.svg", "usr/share/pixmaps"),
             ("bootfn-gui.svg", "usr/share/icons/hicolor/scalable/apps"),
             ("bootfn-gui.desktop", "usr/share/applications"),
-            ("bootfn-gui.metainfo.xml", "usr/share/metainfo"),
+            ("io.github.06ergin06.BootFN.metainfo.xml", "usr/share/metainfo"),
         }
         seen = set()
         for line in install.splitlines():
@@ -99,7 +99,49 @@ class PackagingConsistencyTest(unittest.TestCase):
 
     def test_scripts_reference_metainfo(self):
         for path in ("build_deb.sh", "build_appimage.sh", "AUR/PKGBUILD"):
-            self.assertIn("bootfn-gui.metainfo.xml", self.read(path), path)
+            self.assertIn("io.github.06ergin06.BootFN.metainfo.xml", self.read(path), path)
+
+    def test_metainfo_filename_matches_component_id(self):
+        tree = ET.parse(os.path.join(ROOT, "io.github.06ergin06.BootFN.metainfo.xml"))
+        component_id = tree.getroot().findtext("id")
+        self.assertEqual(
+            os.path.basename("io.github.06ergin06.BootFN.metainfo.xml"),
+            component_id + ".metainfo.xml",
+        )
+        install = self.read("debian/bootfn-gui.install")
+        self.assertIn(
+            "io.github.06ergin06.BootFN.metainfo.xml usr/share/metainfo", install
+        )
+
+    def test_man_page_version_matches(self):
+        version = self.read("VERSION").strip()
+        man = self.read("debian/bootfn-gui.1")
+        self.assertIn(f'"bootfn-gui {version}"', man)
+
+    def test_metadata_license_is_declared_in_copyright(self):
+        self.assertIn("License: CC0-1.0", self.read("debian/copyright"))
+        self.assertIn("<metadata_license>CC0-1.0</metadata_license>",
+                      self.read("io.github.06ergin06.BootFN.metainfo.xml"))
+
+    def test_appstream_validate_tree_when_available(self):
+        import shutil
+        import subprocess
+        import tempfile
+        cli = shutil.which("appstreamcli")
+        if not cli:
+            self.skipTest("appstreamcli not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = os.path.join(tmp, "usr/share/metainfo")
+            apps = os.path.join(tmp, "usr/share/applications")
+            os.makedirs(meta)
+            os.makedirs(apps)
+            shutil.copy(os.path.join(ROOT, "io.github.06ergin06.BootFN.metainfo.xml"), meta)
+            shutil.copy(os.path.join(ROOT, "bootfn-gui.desktop"), apps)
+            result = subprocess.run(
+                [cli, "validate-tree", "--no-net", tmp],
+                capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_readmes_link_each_other_with_english_primary(self):
         en = self.read("README.md")

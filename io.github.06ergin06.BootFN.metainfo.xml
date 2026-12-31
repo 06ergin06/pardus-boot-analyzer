@@ -30,7 +30,6 @@
   </provides>
   <url type="homepage">https://bootfn.ihakkiergin.com</url>
   <url type="bugtracker">https://github.com/06ergin06/bootfn-gui/issues</url>
-  <url type="vcs-browser">https://github.com/06ergin06/bootfn-gui</url>
   <screenshots>
     <screenshot type="default">
       <caption>Boot time analysis</caption>

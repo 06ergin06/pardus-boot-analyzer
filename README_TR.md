@@ -46,12 +46,13 @@ Uygulamanın çalışması için aşağıdaki paketlerin sisteminizde kurulu olm
 * python3-gi-cairo
 * gir1.2-gtk-3.0
 * python3-cairo
+* librsvg2-common (SVG ikon görüntüleme)
 * systemd (`systemd-analyze`, `systemctl`, `journalctl`)
 * sudo
 
 Debian/Ubuntu üzerinde yüklemek için:
 ```bash
-sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo systemd sudo
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo librsvg2-common systemd sudo
 ```
 
 ## Kurulum ve Çalıştırma

@@ -60,7 +60,7 @@ jobs:
       - name: Validate desktop entry and AppStream metadata
         run: |
           desktop-file-validate bootfn-gui.desktop
-          appstreamcli validate --no-net bootfn-gui.metainfo.xml
+          appstreamcli validate --no-net io.github.06ergin06.BootFN.metainfo.xml
 
       - name: Build AppImage
         run: |
@@ -75,7 +75,11 @@ jobs:
           lintian --fail-on error bootfn-gui_*.deb
 
       - name: Generate checksums
-        run: sha256sum BootFN-GUI-*.AppImage *.deb > SHA256SUMS
+        run: |
+          sha256sum BootFN-GUI-*.AppImage *.deb > SHA256SUMS
+          for f in BootFN-GUI-*.AppImage *.deb; do
+            sha256sum "$f" > "$f.sha256"
+          done
 
       - name: Upload artifacts to Release
         uses: softprops/action-gh-release@v2
@@ -85,5 +89,6 @@ jobs:
             BootFN-GUI-*.AppImage
             *.deb
             SHA256SUMS
+            *.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
