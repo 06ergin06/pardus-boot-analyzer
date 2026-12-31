@@ -263,7 +263,7 @@ done
 
 # Explicit search for SVG loader if not already copied
 if [ ! -f "$APP_DIR/usr/lib/gdk-pixbuf-2.0/loaders/libpixbufloader-svg.so" ]; then
-    SVG_LOADER=$(find /usr/lib /usr/lib64 /lib /usr/lib/x86_64-linux-gnu -name "libpixbufloader-svg.so" 2>/dev/null | head -n 1)
+    SVG_LOADER=$({ find /usr/lib /usr/lib64 /lib /usr/lib/x86_64-linux-gnu -name "libpixbufloader-svg.so" 2>/dev/null || true; } | head -n 1)
     if [ -n "$SVG_LOADER" ] && [ -f "$SVG_LOADER" ]; then
         echo "Found SVG loader at $SVG_LOADER"
         cp -d "$SVG_LOADER" "$APP_DIR/usr/lib/gdk-pixbuf-2.0/loaders/" 2>/dev/null || true
