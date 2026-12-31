@@ -1,0 +1,40 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+      - rebrand
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            python3 \
+            python3-gi \
+            python3-gi-cairo \
+            gir1.2-gtk-3.0 \
+            python3-cairo \
+            appstream \
+            desktop-file-utils \
+            pyflakes3
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run pyflakes
+        run: python3 -m pyflakes main.py src tests
+
+      - name: Validate desktop and AppStream metadata
+        run: |
+          desktop-file-validate bootfn-gui.desktop
+          appstreamcli validate --no-net io.github.06ergin06.BootFN.metainfo.xml
