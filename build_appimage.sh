@@ -1,10 +1,10 @@
 #!/bin/bash
-# AppImage Packaging Script for Pardus Boot Analyzer
+# AppImage Packaging Script for BootFN
 set -eo pipefail
 
-PKG_NAME="pardus-boot-analyzer"
+PKG_NAME="bootfn-gui"
 APP_DIR="AppDir"
-OUTPUT_IMAGE="Pardus_Boot_Analyzer-x86_64.AppImage"
+OUTPUT_IMAGE="BootFN-GUI-x86_64.AppImage"
 
 echo "Creating clean AppDir structure..."
 rm -rf "$APP_DIR"
@@ -22,20 +22,20 @@ cp -r main.py VERSION "$APP_DIR/usr/share/$PKG_NAME/"
 cp -r src "$APP_DIR/usr/share/$PKG_NAME/"
 cp -r ui "$APP_DIR/usr/share/$PKG_NAME/"
 cp -r locale "$APP_DIR/usr/share/$PKG_NAME/"
-cp pardus-boot-analyzer.svg "$APP_DIR/usr/share/$PKG_NAME/"
+cp bootfn-gui.svg "$APP_DIR/usr/share/$PKG_NAME/"
 
 # Remove pycache if any
 find "$APP_DIR" -type d -name "__pycache__" -exec rm -rf {} + || true
 
 echo "Installing desktop entry..."
-cp pardus-boot-analyzer.desktop "$APP_DIR/usr/share/applications/$PKG_NAME.desktop"
-cp pardus-boot-analyzer.desktop "$APP_DIR/$PKG_NAME.desktop"
+cp bootfn-gui.desktop "$APP_DIR/usr/share/applications/$PKG_NAME.desktop"
+cp bootfn-gui.desktop "$APP_DIR/$PKG_NAME.desktop"
 
 echo "Copying application icon..."
-cp pardus-boot-analyzer.svg "$APP_DIR/usr/share/icons/hicolor/scalable/apps/$PKG_NAME.svg"
-cp pardus-boot-analyzer.svg "$APP_DIR/usr/share/pixmaps/$PKG_NAME.svg"
-cp pardus-boot-analyzer.svg "$APP_DIR/$PKG_NAME.svg"
-cp pardus-boot-analyzer.svg "$APP_DIR/.DirIcon"
+cp bootfn-gui.svg "$APP_DIR/usr/share/icons/hicolor/scalable/apps/$PKG_NAME.svg"
+cp bootfn-gui.svg "$APP_DIR/usr/share/pixmaps/$PKG_NAME.svg"
+cp bootfn-gui.svg "$APP_DIR/$PKG_NAME.svg"
+cp bootfn-gui.svg "$APP_DIR/.DirIcon"
 
 echo "Bundling GObject Introspection typelibs..."
 mkdir -p "$APP_DIR/usr/lib/girepository-1.0"
@@ -372,7 +372,7 @@ export GI_TYPELIB_PATH="$HERE/usr/lib/girepository-1.0:$HERE/usr/lib/x86_64-linu
 
 # Complete Python runtime isolation
 export PYTHONHOME="$HERE/usr"
-export PYTHONPATH="$HERE/usr/share/pardus-boot-analyzer:$HERE/usr/lib/python3/dist-packages:$HERE/usr/lib/python3/site-packages"
+export PYTHONPATH="$HERE/usr/share/bootfn-gui:$HERE/usr/lib/python3/dist-packages:$HERE/usr/lib/python3/site-packages"
 for sdir in "$HERE"/usr/lib/python*/site-packages "$HERE"/usr/lib/python*/dist-packages; do
     if [ -d "$sdir" ]; then
         PYTHONPATH="$PYTHONPATH:$sdir"
@@ -398,7 +398,7 @@ fi
 export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
 # Execute application using isolated AppDir python3
-exec "$HERE/usr/bin/python3" "$HERE/usr/share/pardus-boot-analyzer/main.py" "$@"
+exec "$HERE/usr/bin/python3" "$HERE/usr/share/bootfn-gui/main.py" "$@"
 EOF
 chmod +x "$APP_DIR/AppRun"
 

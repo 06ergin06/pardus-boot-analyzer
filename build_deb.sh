@@ -1,12 +1,13 @@
 #!/bin/bash
-# Debian Packaging Script for Pardus Boot Analyzer
+# Debian Packaging Script for BootFN
 # Builds a standard Debian package (.deb) using native ar and tar,
 # allowing compilation on non-Debian distributions (e.g. Arch, Fedora).
 
 set -e
 
 # Package variables
-PKG_NAME="pardus-boot-analyzer"
+PKG_NAME="bootfn-gui"
+LEGACY_PKG="pardus-boot-analyzer"
 PKG_VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD_DIR="build_pkg"
 
@@ -24,9 +25,9 @@ cp -r main.py VERSION "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp -r src "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp -r ui "$BUILD_DIR/usr/share/$PKG_NAME/"
 cp -r locale "$BUILD_DIR/usr/share/$PKG_NAME/"
-cp pardus-boot-analyzer.svg "$BUILD_DIR/usr/share/$PKG_NAME/"
-cp pardus-boot-analyzer.svg "$BUILD_DIR/usr/share/pixmaps/"
-cp pardus-boot-analyzer.svg "$BUILD_DIR/usr/share/icons/hicolor/scalable/apps/"
+cp bootfn-gui.svg "$BUILD_DIR/usr/share/$PKG_NAME/"
+cp bootfn-gui.svg "$BUILD_DIR/usr/share/pixmaps/"
+cp bootfn-gui.svg "$BUILD_DIR/usr/share/icons/hicolor/scalable/apps/"
 
 # Remove pycache if any
 find "$BUILD_DIR" -type d -name "__pycache__" -exec rm -rf {} + || true
@@ -34,13 +35,13 @@ find "$BUILD_DIR" -type d -name "__pycache__" -exec rm -rf {} + || true
 echo "Creating launcher wrapper script..."
 cat << 'EOF' > "$BUILD_DIR/usr/bin/$PKG_NAME"
 #!/bin/bash
-cd /usr/share/pardus-boot-analyzer
+cd /usr/share/bootfn-gui
 exec python3 main.py "$@"
 EOF
 chmod +x "$BUILD_DIR/usr/bin/$PKG_NAME"
 
 echo "Installing desktop entry..."
-cp pardus-boot-analyzer.desktop "$BUILD_DIR/usr/share/applications/$PKG_NAME.desktop"
+cp bootfn-gui.desktop "$BUILD_DIR/usr/share/applications/$PKG_NAME.desktop"
 
 echo "Creating debian control file..."
 cat << EOF > "$BUILD_DIR/DEBIAN/control"
@@ -50,8 +51,11 @@ Section: utils
 Priority: optional
 Architecture: all
 Depends: python3, python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, python3-cairo, systemd, sudo
+Provides: $LEGACY_PKG
+Replaces: $LEGACY_PKG
+Conflicts: $LEGACY_PKG
 Maintainer: İbrahim Hakkı Ergin <ibrahimh.ergin@gmail.com>
-Description: Pardus Boot Analyzer and Optimizer
+Description: BootFN — Boot Faster Now
  A system tool to analyze boot times, manage autostart programs, and optimize systemd services for faster boot.
 EOF
 
@@ -92,6 +96,6 @@ echo "===================================================="
 echo "Debian package successfully built:"
 echo "-> ${PKG_NAME}_${PKG_VERSION}_all.deb"
 echo ""
-echo "You can install it on any Debian/Pardus system using:"
+echo "You can install it on any Debian-based system using:"
 echo "   sudo dpkg -i ${PKG_NAME}_${PKG_VERSION}_all.deb"
 echo "===================================================="

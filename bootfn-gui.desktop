@@ -1,11 +1,12 @@
 [Desktop Entry]
-Name=Pardus Boot Analyzer
-Name[tr]=Pardus Başlangıç Yöneticisi
+Name=BootFN
+Name[tr]=BootFN
 Comment=Analyze system boot time and manage startup applications
 Comment[tr]=Sistem açılış süresini analiz et ve başlangıç programlarını yönet
-Exec=pardus-boot-analyzer
-Icon=pardus-boot-analyzer
+Exec=bootfn-gui
+Icon=bootfn-gui
 Terminal=false
 Type=Application
 Categories=System;Settings;GTK;
 StartupNotify=true
+Keywords=boot;startup;systemd;optimizer;

@@ -1,12 +1,12 @@
-# Turkish translations for Pardus Boot Analyzer.
+# Turkish translations for BootFN.
 # Copyright (C) 2026 İbrahim Hakkı Ergin
-# This file is distributed under the same license as the pardus-boot-analyzer package.
+# This file is distributed under the same license as the bootfn-gui package.
 # İbrahim Hakkı Ergin <ibrahimh.ergin@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: pardus-boot-analyzer 1.3.1\n"
-"Report-Msgid-Bugs-To: https://github.com/06ergin06/pardus-boot-analyzer/issues\n"
+"Project-Id-Version: bootfn-gui 1.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/06ergin06/bootfn-gui/issues\n"
 "POT-Creation-Date: 2026-12-31 00:00+0300\n"
 "PO-Revision-Date: 2026-12-31 00:00+0300\n"
 "Last-Translator: İbrahim Hakkı Ergin <ibrahimh.ergin@gmail.com>\n"
@@ -20,7 +20,7 @@ msgid "about"
 msgstr "Hakkında"
 
 msgid "about_comments"
-msgstr "Pardus Başlangıç Analiz ve Optimizasyon Aracı"
+msgstr "BootFN — Boot Faster Now. Sistem başlangıç süresini analiz edin ve systemd servislerini optimize edin."
 
 msgid "action_basarili"
 msgstr "{} başarılı"
@@ -524,7 +524,7 @@ msgid "pdf_create"
 msgstr "PDF Raporu Oluştur"
 
 msgid "pdf_default_filename"
-msgstr "Pardus_Baslangic_Raporu.pdf"
+msgstr "BootFN_Baslangic_Raporu.pdf"
 
 msgid "pdf_done_select"
 msgstr "Sistem başlangıç raporunuz başarıyla kaydedildi:\n\n{}"
@@ -683,7 +683,7 @@ msgid "report_suggestions_title"
 msgstr "Kapatılabilecek hizmetler"
 
 msgid "report_title"
-msgstr "Açılış Analiz Raporu"
+msgstr "BootFN Açılış Analiz Raporu"
 
 msgid "restore_load"
 msgstr "Geri Yükle"
@@ -911,7 +911,7 @@ msgid "time"
 msgstr "Süre"
 
 msgid "title"
-msgstr "Pardus Başlangıç Yöneticisi"
+msgstr "BootFN"
 
 msgid "toplam_boot"
 msgstr "Toplam Açılış Süresi"

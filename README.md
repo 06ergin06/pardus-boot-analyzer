@@ -1,43 +1,45 @@
 <p align="center">
-  <img src="pardus-boot-analyzer.svg" width="128" height="128" alt="Pardus Boot Analyzer Logo">
+  <img src="bootfn-gui.svg" width="128" height="128" alt="BootFN Logo">
 </p>
 
-# Pardus Başlangıç Yöneticisi
+# BootFN
 
-[English Version (İngilizce Sürüm)](README_EN.md)
+**Boot Faster Now**
 
-Pardus Başlangıç Yöneticisi, sisteminizin açılış süresini analiz etmek, başlangıçta çalışan gereksiz servisleri ve uygulamaları optimize etmek amacıyla geliştirilmiş bir masaüstü uygulamasıdır.
+[Türkçe Sürüm (Turkish Version)](README_TR.md)
 
-### Proje Hakkında
-Bu uygulama, bağımsız bir geliştirici tarafından 2026 TEKNOFEST Pardus Hata Yakalama ve Öneri Yarışması kapsamında Geliştirme Kategorisi için hazırlanmıştır.
+BootFN is a desktop application that analyzes your system's boot time and helps you optimize unnecessary services and applications that run at startup.
 
-### Geliştirici
+### About the Project
+BootFN was originally developed as **Pardus Boot Analyzer** for the 2026 TEKNOFEST Pardus Bug Catching and Suggestion Competition (Development Category) by an independent developer.
+
+### Developer
 * [**İbrahim Hakkı Ergin**](https://github.com/06ergin06)
 
-### Ekran Görüntüleri
+### Screenshots
 
-| Sayfa | Açık Tema | Koyu Tema |
+| Page | Light Mode | Dark Mode |
 | :---: | :---: | :---: |
-| **Analiz (Dashboard)** | ![Dashboard Light](screenshots/shared/l1.png) | ![Dashboard Dark](screenshots/shared/d1.png) |
-| **Başlangıç (Autostart)** | ![Autostart Light](screenshots/shared/l2.png) | ![Autostart Dark](screenshots/shared/d2.png) |
-| **Hizmetler (Services)** | ![Services Light](screenshots/shared/l3.png) | ![Services Dark](screenshots/shared/d3.png) |
-| **Profiller (Profiles)** | ![Profiles Light](screenshots/shared/l4.png) | ![Profiles Dark](screenshots/shared/d4.png) |
+| **Dashboard** | ![Dashboard Light](screenshots/shared/l1.png) | ![Dashboard Dark](screenshots/shared/d1.png) |
+| **Autostart** | ![Autostart Light](screenshots/shared/l2.png) | ![Autostart Dark](screenshots/shared/d2.png) |
+| **Services** | ![Services Light](screenshots/shared/l3.png) | ![Services Dark](screenshots/shared/d3.png) |
+| **Profiles** | ![Profiles Light](screenshots/shared/l4.png) | ![Profiles Dark](screenshots/shared/d4.png) |
 
 ---
 
-## Özellikler
+## Features
 
-* **Açılış Süresi Analizi:** Sisteminizin açılışındaki donanım, önyükleyici (loader), çekirdek (kernel), initrd (erken başlangıç) ve kullanıcı alanı (userspace) yüklenme sürelerini grafiksel olarak görüntüler.
-* **Hizmet Optimizasyonu (systemd):** Sistem servislerinin açılış sürelerini sıralar ve tek tıkla kapatılabilecek güvenli servisleri tespit ederek hızlandırma potansiyeli sunar.
-* **Açılış ve Anlık Durum Ayrımı:** Servislerin başlangıç ayarlarını (açılışta çalışsın/çalışmasın) ve o anki çalışma durumlarını (şimdi başlat/durdur) ayrı ayrı yönetebilmenizi sağlar. Çift yönlü işlem önerileri sunar.
-* **Özel Profil Yönetimi:** Ofis, Yazılımcı ve Minimum Servis gibi hazır optimizasyon profillerini uygulayabilir veya kendi özel profilinizi oluşturup yedekleyebilirsiniz.
-* **Başlangıç Uygulamaları:** Kullanıcı oturumu başladığında otomatik çalışan uygulamaları listeleyebilir, yenilerini ekleyebilir veya kaldırabilirsiniz.
-* **PDF Raporlama:** Açılış aşamalarını, en yavaş başlayan 10 hizmeti ve kapatılabilecek hizmetleri içeren bir PDF raporu oluşturur.
-* **Yerel Log İzleyici:** Yetki gerektiğinde otomatik olarak yönetici doğrulaması talep ederek servislerin systemd günlük kayıtlarını (journalctl) gösterir.
+* **Boot Time Analysis:** Graphically displays loading times for firmware, loader, kernel, initrd (early boot), and userspace.
+* **Service Optimization (systemd):** Lists boot times of system services and highlights safe services that can be disabled for faster boot.
+* **Boot & Current State Separation:** Allows managing service startup configuration (start at boot / do not start) and current runtime state (start now / stop now) independently. Offers dual-action prompt options.
+* **Custom Profile Management:** Apply presets like Office, Developer, and Minimum Services, or create and back up your own custom profiles.
+* **Startup Applications:** List, add, or remove applications configured to auto-start when the user session begins.
+* **PDF Reporting:** Generates a PDF report with the boot phases, the 10 slowest services, and the services you can turn off.
+* **Native Log Viewer:** Displays systemd journal logs (journalctl) with automatic administrator privilege prompt when needed.
 
-## Gereksinimler
+## Requirements
 
-Uygulamanın çalışması için aşağıdaki paketlerin sisteminizde kurulu olması gerekmektedir:
+The following packages must be installed on your system:
 
 * python3
 * python3-gi (PyGObject)
@@ -47,55 +49,60 @@ Uygulamanın çalışması için aşağıdaki paketlerin sisteminizde kurulu olm
 * systemd (`systemd-analyze`, `systemctl`, `journalctl`)
 * sudo
 
-Pardus/Debian üzerinde yüklemek için:
+To install them on Debian/Ubuntu:
 ```bash
 sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-3.0 python3-cairo systemd sudo
 ```
 
-## Kurulum ve Çalıştırma
+## Installation and Usage
 
-### Kaynak Koddan Çalıştırma
+### Running from Source Code
 
-Depoyu klonladıktan sonra proje dizininde şu komutla uygulamayı çalıştırabilirsiniz:
+After cloning the repository, run the application from the project directory:
 ```bash
 python3 main.py
 ```
 
-### Debian Paketi (.deb) Kurulumu
+### Debian Package (.deb) Installation
 
-* **Arayüz ile Kurulum (Pardus):** `.deb` paketine çift tıklayarak **Pardus Paket Kurucu** ile kolayca yükleyebilirsiniz.
-* **Terminal ile Kurulum:**
+* **GUI Installation:** You can double-click the `.deb` file to install it with a graphical package installer.
+* **Terminal Installation:**
   ```bash
-  sudo dpkg -i pardus-boot-analyzer_1.3.1_all.deb
+  sudo dpkg -i bootfn-gui_2.0.0_all.deb
   sudo apt install -f
   ```
+  The package declares `Provides`, `Replaces` and `Conflicts` for the old `pardus-boot-analyzer` package, so it can take over an existing installation.
 
-### AppImage Taşınabilir Paket Kurulumu
+### AppImage Portable Package
 
-Uygulamayı herhangi bir kuruluma gerek kalmadan taşınabilir AppImage olarak çalıştırmak için:
+To run the application as a standalone AppImage without installation:
 ```bash
-chmod +x Pardus_Boot_Analyzer-x86_64.AppImage
-./Pardus_Boot_Analyzer-x86_64.AppImage
+chmod +x BootFN-GUI-x86_64.AppImage
+./BootFN-GUI-x86_64.AppImage
 ```
 
-### Arch Linux (AUR) Kurulumu
+### Arch Linux (AUR) Installation
 
-Uygulamayı Arch Linux veya tabanlı dağıtımlarda (Manjaro, EndeavourOS vb.) doğrudan AUR üzerinden kurabilirsiniz:
+You can install the application on Arch Linux or Arch-based distributions (Manjaro, EndeavourOS, etc.) directly via the AUR:
 ```bash
-yay -S pardus-boot-analyzer-git
+yay -S bootfn-gui-git
 ```
-veya
+or
 ```bash
-paru -S pardus-boot-analyzer-git
+paru -S bootfn-gui-git
 ```
 
-### Debian ve AppImage Paketi Oluşturma
+### Building Debian and AppImage Packages
 
-Projeyi yeniden derlemek ve paketlemek için dizindeki paketleme betiklerini çalıştırabilirsiniz:
+To rebuild the packages from source:
 ```bash
 ./build_deb.sh
 ./build_appimage.sh
 ```
 
-## Lisans
-Bu proje [GPL-3.0 Lisansı](LICENSE) altında lisanslanmıştır.
+### Configuration and Migration
+
+BootFN stores its settings under `~/.config/bootfn-gui`. On first launch, settings from the previous `~/.config/pardus-boot-analyzer` directory (and custom profiles from `~/.config/boot-manager-profiles`) are **copied** to the new location. The old files are left untouched and are never deleted.
+
+## License
+This project is licensed under the [GPL-3.0 License](LICENSE).

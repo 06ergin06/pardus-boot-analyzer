@@ -59,12 +59,16 @@ jobs:
           chmod +x build_deb.sh
           ./build_deb.sh
 
+      - name: Generate checksums
+        run: sha256sum BootFN-GUI-*.AppImage *.deb > SHA256SUMS
+
       - name: Upload artifacts to Release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |
-            Pardus_Boot_Analyzer-*.AppImage
+            BootFN-GUI-*.AppImage
             *.deb
+            SHA256SUMS
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

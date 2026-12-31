@@ -1,11 +1,11 @@
 # Maintainer: İbrahim Hakkı Ergin <ibrahimh.ergin@gmail.com>
-pkgname=pardus-boot-analyzer-git
-_pkgname=pardus-boot-analyzer
+pkgname=bootfn-gui-git
+_pkgname=bootfn-gui
 pkgver=1.3.1
 pkgrel=1
 pkgdesc="Graphical (GUI) tool to analyze system boot time and manage startup applications"
 arch=('any')
-url="https://github.com/06ergin06/pardus-boot-analyzer"
+url="https://github.com/06ergin06/bootfn-gui"
 license=('GPL3')
 depends=('python' 'gtk3' 'python-gobject' 'python-cairo' 'sudo' 'systemd')
 makedepends=('git')
@@ -30,7 +30,7 @@ package() {
   install -d "$pkgdir/usr/share/icons/hicolor/scalable/apps"
 
   # Copy files
-  cp -r main.py src ui locale pardus-boot-analyzer.svg "$pkgdir/usr/share/$_pkgname/"
+  cp -r main.py src ui locale bootfn-gui.svg "$pkgdir/usr/share/$_pkgname/"
   if [ -f VERSION ]; then
     install -Dm644 VERSION "$pkgdir/usr/share/$_pkgname/VERSION"
   else
@@ -43,15 +43,15 @@ package() {
   # Launcher script
   cat << 'EOF' > "$pkgdir/usr/bin/$_pkgname"
 #!/bin/bash
-cd /usr/share/pardus-boot-analyzer
+cd /usr/share/bootfn-gui
 exec python3 main.py "$@"
 EOF
   chmod +x "$pkgdir/usr/bin/$_pkgname"
 
   # Desktop entry
-  install -Dm644 pardus-boot-analyzer.desktop "$pkgdir/usr/share/applications/$_pkgname.desktop"
+  install -Dm644 bootfn-gui.desktop "$pkgdir/usr/share/applications/$_pkgname.desktop"
 
   # Icon
-  install -Dm644 pardus-boot-analyzer.svg "$pkgdir/usr/share/pixmaps/$_pkgname.svg"
-  install -Dm644 pardus-boot-analyzer.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_pkgname.svg"
+  install -Dm644 bootfn-gui.svg "$pkgdir/usr/share/pixmaps/$_pkgname.svg"
+  install -Dm644 bootfn-gui.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/$_pkgname.svg"
 }

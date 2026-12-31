@@ -1,5 +1,5 @@
 /*
- * Pardus Boot Analyzer — fixed Pardus 25 / GNOME look on every desktop.
+ * BootFN — fixed Pardus 25 / GNOME look on every desktop.
  *
  * The app forces an Adwaita base and draws all colours from
  * ui/tokens.css / ui/tokens-dark.css (mirrored in src/theme.py).  No

@@ -116,20 +116,20 @@ except Exception:
 import gi
 from gi.repository import GLib
 # Desktops find the panel icon by matching this name to the .desktop file; GTK reads it on import.
-GLib.set_prgname("pardus-boot-analyzer")
+GLib.set_prgname(brand.APP_ID)
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk, Gdk, GdkPixbuf
 from src.controller import Controller
 from src.locale_mgr import tr
 
-class PardusAboutDialog(Gtk.AboutDialog):
+class BootFNAboutDialog(Gtk.AboutDialog):
     def __init__(self, parent):
         super().__init__(transient_for=parent, modal=True)
         self.set_program_name(tr("title"))
         self.set_version(_read_version())
         self.set_comments(tr("about_comments"))
         self.set_copyright("© 2026 İbrahim Hakkı Ergin")
-        self.set_website("https://github.com/06ergin06/pardus-boot-analyzer")
+        self.set_website("https://bootfn.ihakkiergin.com")
         self.set_website_label("Website")
         
         self.set_license(tr("lisans"))
@@ -138,17 +138,15 @@ class PardusAboutDialog(Gtk.AboutDialog):
         # Load logo for AboutDialog
         import os
         current_dir = os.path.dirname(os.path.abspath(__file__))
-        icon_path = os.path.join(current_dir, "pardus-boot-analyzer.svg")
+        icon_path = os.path.join(current_dir, "bootfn-gui.svg")
         
         try:
             pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(icon_path, 64, 64, True)
             self.set_logo(pixbuf)
         except Exception:
             icon_theme = Gtk.IconTheme.get_default()
-            if icon_theme.has_icon("pardus-boot-analyzer"):
-                self.set_logo_icon_name("pardus-boot-analyzer")
-            elif icon_theme.has_icon("pardus"):
-                self.set_logo_icon_name("pardus")
+            if icon_theme.has_icon(brand.APP_ID):
+                self.set_logo_icon_name(brand.APP_ID)
             else:
                 self.set_logo_icon_name("utilities-system-monitor")
             
@@ -159,7 +157,7 @@ class PardusAboutDialog(Gtk.AboutDialog):
             ["Ali Haydar Sucu", "Huzeyfe Çağılcı"],
         )
 
-class PardusBootManager:
+class BootFNApp:
     def __init__(self):
         # We construct the Window programmatically to enable a modern layout
         self.window = Gtk.Window(title=tr("title"))
@@ -169,15 +167,15 @@ class PardusBootManager:
         # Load the custom SVG logo path safely
         import os
         current_dir = os.path.dirname(os.path.abspath(__file__))
-        icon_path = os.path.join(current_dir, "pardus-boot-analyzer.svg")
+        icon_path = os.path.join(current_dir, "bootfn-gui.svg")
         
-        # Construct HeaderBar matching native Pardus design
+        # Construct HeaderBar matching native desktop design
         self.hb = hb = Gtk.HeaderBar()
         hb.set_show_close_button(True)
         hb.set_title(tr("title"))
         self.window.set_titlebar(hb)
         
-        # Logo and name on the left of the header, like Pardus Software Center
+        # Logo and name on the left of the header, like GNOME Software
         try:
             Gtk.Window.set_default_icon_from_file(icon_path)
             scale = self.window.get_scale_factor()
@@ -215,7 +213,7 @@ class PardusBootManager:
         self.window.show_all()
 
     def _on_about_clicked(self, button):
-        dlg = PardusAboutDialog(self.window)
+        dlg = BootFNAboutDialog(self.window)
         dlg.run()
         dlg.destroy()
 
@@ -242,5 +240,5 @@ class PardusBootManager:
         self.controller.rebuild_ui_for_language()
 
 if __name__ == "__main__":
-    app = PardusBootManager()
+    app = BootFNApp()
     Gtk.main()
