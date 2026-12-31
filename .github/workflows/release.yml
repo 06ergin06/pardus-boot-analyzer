@@ -74,6 +74,13 @@ jobs:
           mv ../bootfn-gui_*.deb .
           lintian --fail-on error bootfn-gui_*.deb
 
+      - name: Validate packaged AppStream metadata
+        run: |
+          EXTRACT_DIR="$(mktemp -d)"
+          dpkg-deb -x bootfn-gui_*.deb "$EXTRACT_DIR"
+          appstreamcli validate-tree --no-net "$EXTRACT_DIR"
+          rm -rf "$EXTRACT_DIR"
+
       - name: Generate checksums
         run: |
           sha256sum BootFN-GUI-*.AppImage *.deb > SHA256SUMS
