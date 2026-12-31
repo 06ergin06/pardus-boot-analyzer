@@ -169,6 +169,101 @@ class BrandConfigTest(unittest.TestCase):
             self.assertFalse(os.path.exists(outside))
             self.assertTrue(os.path.islink(os.path.join(new, "config.json")))
 
+    def test_legacy_sources_include_xdg_config_home(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home_legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            xdg = os.path.join(tmp, "xdg")
+            xdg_legacy = os.path.join(xdg, "pardus-boot-analyzer", "profiles")
+            os.makedirs(home_legacy)
+            os.makedirs(xdg_legacy)
+            with open(os.path.join(home_legacy, "config.json"), "w", encoding="utf-8") as f:
+                json.dump({"lang": "tr"}, f)
+            with open(os.path.join(xdg_legacy, "x.json"), "w", encoding="utf-8") as f:
+                json.dump({"name": "X", "services": {}}, f)
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": xdg}
+            with mock.patch.dict(os.environ, env):
+                copied = brand.migrate_legacy_config()
+                self.assertEqual(len(copied), 2)
+                new = os.path.join(xdg, "bootfn-gui")
+                self.assertTrue(os.path.exists(os.path.join(new, "config.json")))
+                self.assertTrue(os.path.exists(os.path.join(new, "profiles", "x.json")))
+                self.assertTrue(os.path.exists(os.path.join(home_legacy, "config.json")))
+
+    def test_legacy_bases_are_deduplicated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": os.path.join(tmp, ".config")}
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(brand.legacy_config_dirs(), [os.path.join(tmp, ".config", "pardus-boot-analyzer")])
+
+    def test_falls_back_to_replace_when_hardlink_is_unsupported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            os.makedirs(legacy)
+            with open(os.path.join(legacy, "config.json"), "w", encoding="utf-8") as f:
+                f.write('{"lang": "en"}')
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": ""}
+            with mock.patch.dict(os.environ, env):
+                with mock.patch("src.brand.os.link", side_effect=OSError("no hardlinks")):
+                    copied = brand.migrate_legacy_config()
+                self.assertEqual(len(copied), 1)
+                new = os.path.join(tmp, ".config", "bootfn-gui")
+                with open(os.path.join(new, "config.json"), encoding="utf-8") as f:
+                    self.assertEqual(f.read(), '{"lang": "en"}')
+
+    def test_link_race_does_not_overwrite_existing_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            new = os.path.join(tmp, ".config", "bootfn-gui")
+            os.makedirs(legacy)
+            os.makedirs(new)
+            with open(os.path.join(legacy, "config.json"), "w", encoding="utf-8") as f:
+                f.write('{"lang": "en"}')
+            with open(os.path.join(new, "config.json"), "w", encoding="utf-8") as f:
+                f.write('{"lang": "tr"}')
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": ""}
+            real_lexists = os.path.lexists
+            calls = {"n": 0}
+
+            def first_check_lies(path):
+                # Pretend the destination is absent once, then let os.link report the race.
+                if path.endswith("bootfn-gui/config.json") and calls["n"] == 0:
+                    calls["n"] += 1
+                    return False
+                return real_lexists(path)
+
+            with mock.patch.dict(os.environ, env):
+                with mock.patch("src.brand.os.path.lexists", side_effect=first_check_lies):
+                    with mock.patch("src.brand.os.link", side_effect=FileExistsError):
+                        copied = brand.migrate_legacy_config()
+                self.assertEqual(copied, [])
+                with open(os.path.join(new, "config.json"), encoding="utf-8") as f:
+                    self.assertEqual(f.read(), '{"lang": "tr"}')
+
+    def test_listdir_error_on_one_legacy_source_does_not_stop_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home_legacy = os.path.join(tmp, ".config", "pardus-boot-analyzer")
+            xdg = os.path.join(tmp, "xdg")
+            xdg_legacy = os.path.join(xdg, "pardus-boot-analyzer")
+            os.makedirs(home_legacy)
+            os.makedirs(xdg_legacy)
+            with open(os.path.join(xdg_legacy, "config.json"), "w", encoding="utf-8") as f:
+                f.write('{"lang": "en"}')
+            env = {"HOME": tmp, "XDG_CONFIG_HOME": xdg}
+            real_listdir = os.listdir
+
+            def listdir(path):
+                if path == home_legacy:
+                    raise PermissionError("denied")
+                return real_listdir(path)
+
+            with mock.patch.dict(os.environ, env):
+                with mock.patch("src.brand.os.listdir", side_effect=listdir):
+                    with self.assertLogs("src.brand", level="WARNING") as logs:
+                        copied = brand.migrate_legacy_config()
+                self.assertIn("denied", "\n".join(logs.output))
+                self.assertEqual(len(copied), 1)
+                self.assertTrue(os.path.exists(os.path.join(xdg, "bootfn-gui", "config.json")))
+
 
 if __name__ == "__main__":
     unittest.main()

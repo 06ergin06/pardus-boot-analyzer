@@ -308,7 +308,9 @@ class AutostartManager:
         return True
 
     def _application_dirs(self):
-        data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+        data_home = os.environ.get("XDG_DATA_HOME")
+        if not (data_home and os.path.isabs(data_home)):
+            data_home = os.path.expanduser("~/.local/share")
         dirs = [os.path.join(data_home, "applications")]
         # Older versions always scanned ~/.local/share even when XDG_DATA_HOME
         # pointed elsewhere; keep those entries visible.

@@ -129,7 +129,7 @@ class BootFNAboutDialog(Gtk.AboutDialog):
         self.set_version(_read_version())
         self.set_comments(tr("about_comments"))
         self.set_copyright("© 2026 İbrahim Hakkı Ergin")
-        self.set_website("https://bootfn.ihakkiergin.com")
+        self.set_website(brand.WEBSITE)
         self.set_website_label("Website")
         
         self.set_license(tr("lisans"))
@@ -156,6 +156,7 @@ class BootFNAboutDialog(Gtk.AboutDialog):
             tr("contributors"),
             ["Ali Haydar Sucu", "Huzeyfe Çağılcı"],
         )
+        self.add_credit_section(tr("source_code"), [brand.REPO_URL])
 
 class BootFNApp:
     def __init__(self):

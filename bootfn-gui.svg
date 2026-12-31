@@ -1,5 +1,5 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-<!-- Tile: same 54x50 face, 4px side and light edge as the pardus-gnome icon set -->
+<!-- BootFN icon: 54x50 tile with 4px side and light edge -->
 <rect x="5" y="9" width="54" height="50" rx="8" fill="url(#side)"/>
 <rect x="5" y="5" width="54" height="50" rx="8" fill="url(#face)"/>
 <rect x="5.7" y="5.7" width="52.6" height="48.6" rx="7.3" stroke="url(#edge)" stroke-width="1.4" style="mix-blend-mode:soft-light"/>

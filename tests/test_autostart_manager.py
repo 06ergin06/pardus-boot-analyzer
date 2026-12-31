@@ -95,7 +95,9 @@ class AutostartWriteTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = self.tmp.name
         self.manager = AutostartManager(None)
-        self.patcher = mock.patch.dict(os.environ, {"HOME": self.dir})
+        self.patcher = mock.patch.dict(os.environ, {
+            "HOME": self.dir, "XDG_CONFIG_HOME": "", "XDG_DATA_HOME": "",
+        })
         self.patcher.start()
 
     def tearDown(self):
@@ -263,6 +265,8 @@ class InstalledAppsTest(unittest.TestCase):
             write(sys_dir, "action.desktop", "[Desktop Entry]\nType=Application\nName=Action App\nExec=app %U\n\n[Desktop Action x]\nName=X\nExec=wrong\n")
             env = {
                 "HOME": home,
+                "XDG_CONFIG_HOME": "",
+                "XDG_DATA_HOME": "",
                 "XDG_DATA_DIRS": os.path.join(tmp, "sysdir"),
                 "XDG_CURRENT_DESKTOP": "GNOME",
             }
@@ -292,6 +296,18 @@ class InstalledAppsTest(unittest.TestCase):
             self.assertIn("LegacyUserApp", [a["name"] for a in apps])
             self.assertTrue(any(d == "/usr/share/applications"
                                 for d in AutostartManager(None)._application_dirs()))
+
+    def test_relative_xdg_data_home_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = os.path.join(tmp, "home")
+            apps = os.path.join(home, ".local", "share", "applications")
+            os.makedirs(apps)
+            with open(os.path.join(apps, "local.desktop"), "w", encoding="utf-8") as f:
+                f.write("[Desktop Entry]\nType=Application\nName=Local App\nExec=local\n")
+            env = {"HOME": home, "XDG_DATA_HOME": "relative/data", "XDG_DATA_DIRS": ""}
+            with mock.patch.dict(os.environ, env):
+                names = [a["name"] for a in AutostartManager(None).get_installed_applications()]
+            self.assertIn("Local App", names)
 
     def test_only_show_in_is_filtered_when_desktop_is_unknown(self):
         with mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": ""}, clear=False):

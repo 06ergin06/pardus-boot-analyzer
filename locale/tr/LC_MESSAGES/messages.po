@@ -817,6 +817,9 @@ msgstr "Şimdiki Durum"
 msgid "software_guncelleme"
 msgstr "Yazılım güncellemeleri kontrol ediliyor..."
 
+msgid "source_code"
+msgstr "Kaynak Kodu"
+
 msgid "ssh_desc"
 msgstr "SSH Uzaktan Erişim"
 

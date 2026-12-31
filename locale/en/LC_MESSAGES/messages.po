@@ -817,6 +817,9 @@ msgstr "Current State"
 msgid "software_guncelleme"
 msgstr "Checking for software updates..."
 
+msgid "source_code"
+msgstr "Source Code"
+
 msgid "ssh_desc"
 msgstr "SSH Remote Access"
 

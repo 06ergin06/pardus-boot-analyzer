@@ -1,5 +1,5 @@
 /*
- * Pardus Boot Analyzer — light colour tokens (Pardus 25 / adw-gtk3 palette).
+ * BootFN — light colour tokens (Pardus 25 / adw-gtk3 palette).
  *
  * Self-contained values: no @theme_* reference, so the look is identical on
  * every desktop and even when no GTK theme package is installed.  Mirrors

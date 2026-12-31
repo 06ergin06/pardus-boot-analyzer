@@ -7,6 +7,6 @@ Exec=bootfn-gui
 Icon=bootfn-gui
 Terminal=false
 Type=Application
-Categories=System;Settings;GTK;
+Categories=System;
 StartupNotify=true
 Keywords=boot;startup;systemd;optimizer;
