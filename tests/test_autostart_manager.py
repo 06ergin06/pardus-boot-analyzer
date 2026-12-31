@@ -309,6 +309,19 @@ class InstalledAppsTest(unittest.TestCase):
                 names = [a["name"] for a in AutostartManager(None).get_installed_applications()]
             self.assertIn("Local App", names)
 
+    def test_relative_xdg_data_dirs_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {
+                "HOME": tmp,
+                "XDG_DATA_HOME": "",
+                "XDG_DATA_DIRS": "relative/share:/usr/share",
+            }
+            with mock.patch.dict(os.environ, env):
+                dirs = AutostartManager(None)._application_dirs()
+            self.assertTrue(all(os.path.isabs(d) for d in dirs), dirs)
+            self.assertNotIn(os.path.abspath("relative/share/applications"), dirs)
+            self.assertIn("/usr/share/applications", dirs)
+
     def test_only_show_in_is_filtered_when_desktop_is_unknown(self):
         with mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": ""}, clear=False):
             os.environ.pop("XDG_CURRENT_DESKTOP", None)

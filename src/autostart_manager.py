@@ -320,8 +320,10 @@ class AutostartManager:
         data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
         for data_dir in data_dirs.split(":"):
             data_dir = data_dir.strip()
-            if data_dir:
-                dirs.append(os.path.join(data_dir, "applications"))
+            if data_dir and os.path.isabs(data_dir):
+                apps_dir = os.path.join(data_dir, "applications")
+                if apps_dir not in dirs:
+                    dirs.append(apps_dir)
         dirs.append("/var/lib/flatpak/exports/share/applications")
         dirs.append(os.path.expanduser("~/.local/share/flatpak/exports/share/applications"))
         return dirs

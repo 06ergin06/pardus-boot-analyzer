@@ -209,6 +209,13 @@ class BrandConfigTest(unittest.TestCase):
                 new = os.path.join(tmp, ".config", "bootfn-gui")
                 with open(os.path.join(new, "config.json"), encoding="utf-8") as f:
                     self.assertEqual(f.read(), '{"lang": "en"}')
+                # Existing destination must not be overwritten on the fallback path either
+                with open(os.path.join(legacy, "config.json"), "w", encoding="utf-8") as f:
+                    f.write('{"lang": "tr"}')
+                with mock.patch("src.brand.os.link", side_effect=OSError("no hardlinks")):
+                    self.assertEqual(brand.migrate_legacy_config(), [])
+                with open(os.path.join(new, "config.json"), encoding="utf-8") as f:
+                    self.assertEqual(f.read(), '{"lang": "en"}')
 
     def test_link_race_does_not_overwrite_existing_file(self):
         with tempfile.TemporaryDirectory() as tmp:

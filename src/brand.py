@@ -84,8 +84,13 @@ def _copy_file_missing(src, dst):
         except FileExistsError:
             return None
         except OSError:
-            if os.path.lexists(dst):
+            # Filesystem without hardlink support: atomically reserve the
+            # destination with O_EXCL, then replace our own placeholder.
+            try:
+                fd_dst = os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except FileExistsError:
                 return None
+            os.close(fd_dst)
             os.replace(tmp_path, dst)
             return dst
         return dst
